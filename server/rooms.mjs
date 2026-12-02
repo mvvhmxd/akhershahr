@@ -9,6 +9,7 @@ export const CONFIG = {
   nameMax: 16,
   ttlMs: (Number(process.env.ROOM_TTL) > 0 ? Number(process.env.ROOM_TTL) : 2 * 60 * 60) * 1000,
   connectedWindowMs: 20_000,
+  maxWeek: 5,
   sweepMs: 5_000,
   keepAliveMs: 15_000,
   bodyMaxBytes: 4096,
@@ -61,6 +62,8 @@ export function cleanName(raw, max = CONFIG.nameMax) {
   return [...s].slice(0, max).join('')
 }
 
+/** Length of the player-profile feature vector (`features` in src/sim/profile.ts). */
+const FEATURE_COUNT = 9
 const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi
 const isNum = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi
 
@@ -95,7 +98,7 @@ export function createRooms({ config = CONFIG, onChange = () => {}, now = Date.n
   function stateOf(room) {
     const players = [...room.players.values()].map(p => ({
       id: p.id, name: p.name, floor: p.floor, joinedAt: p.joinedAt, day: p.day, total: p.total, tier: p.tier,
-      ranked: p.ranked, net: p.net, stats: p.stats, ended: p.ended, connected: isConnected(p),
+      ranked: p.ranked, net: p.net, stats: p.stats, ended: p.ended, weekStyle: p.weekStyle, connected: isConnected(p),
     }))
     return { code: room.code, phase: room.phase, seed: room.seed, players, standings: standings(players) }
   }
@@ -121,7 +124,7 @@ export function createRooms({ config = CONFIG, onChange = () => {}, now = Date.n
       if (rooms.size >= config.maxRooms) throw new RoomError(503, 'too_many_rooms')
       const room = {
         code: newCode(), hostToken: randomBytes(16).toString('hex'), seed: 1 + randomInt(config.seedMax),
-        phase: 'lobby', players: new Map(), createdAt: now(), lastActivity: now(), sig: '',
+        phase: 'lobby', frozen: {}, players: new Map(), createdAt: now(), lastActivity: now(), sig: '',
       }
       rooms.set(room.code, room)
       return { code: room.code, hostToken: room.hostToken, seed: room.seed }
@@ -145,7 +148,7 @@ export function createRooms({ config = CONFIG, onChange = () => {}, now = Date.n
         while (used.has(floor)) floor++
         p = {
           id: randomUUID().replaceAll('-', '').slice(0, 16), name, floor, joinedAt: now(), lastSeen: now(), streams: 0,
-          day: 0, total: 0, tier: 'finished', ranked: true, net: 0, stats: { health: 0, morale: 0, education: 0 }, ended: false,
+          day: 0, total: 0, tier: 'finished', ranked: true, net: 0, stats: { health: 0, morale: 0, education: 0 }, ended: false, features: null, weekStyle: null,
         }
         room.players.set(p.id, p)
       }
@@ -185,18 +188,38 @@ export function createRooms({ config = CONFIG, onChange = () => {}, now = Date.n
       const ok = isInt(b.day, 0, config.maxDay) && isInt(b.total, -config.totalAbs, config.totalAbs) &&
         (b.tier === 'finished' || b.tier === 'rent') && typeof b.ranked === 'boolean' && typeof b.ended === 'boolean' &&
         isNum(b.net, -1e9, 1e9) && st && typeof st === 'object' &&
-        isNum(st.health, 0, 100) && isNum(st.morale, 0, 100) && isNum(st.education, 0, 100)
+        isNum(st.health, 0, 100) && isNum(st.morale, 0, 100) && isNum(st.education, 0, 100) &&
+        Array.isArray(b.features) && b.features.length === FEATURE_COUNT && b.features.every(v => isNum(v, -1e9, 1e9)) &&
+        (b.weekStyle == null || (typeof b.weekStyle === 'string' && /^[a-z]{1,16}$/.test(b.weekStyle)))
       if (!ok) throw new RoomError(400, 'bad_progress')
       if (room.phase !== 'running') throw new RoomError(409, 'not_running')
       if (p.ended) throw new RoomError(409, 'already_ended')
       if (b.day < p.day) throw new RoomError(409, 'day_went_back')
       Object.assign(p, {
-        day: b.day, total: b.total, tier: b.tier, ranked: b.ranked, net: Math.round(b.net), ended: b.ended, lastSeen: now(),
+        day: b.day, total: b.total, tier: b.tier, ranked: b.ranked, net: Math.round(b.net), ended: b.ended, lastSeen: now(), features: [...b.features], weekStyle: b.weekStyle ?? null,
         stats: { health: Math.round(st.health), morale: Math.round(st.morale), education: Math.round(st.education) },
       })
       touch(room)
       changed(room)
       return { ok: true }
+    },
+
+    /**
+     * The room's style reading for a week (2..5). The first call freezes the mean of every reporting player's latest
+     * feature vector (null when nobody has reported); every later call returns the same frozen vector, so all phones
+     * classify the same numbers. The server never classifies.
+     */
+    week(c, b) {
+      const room = get(c)
+      if (typeof b.playerId !== 'string' || !room.players.has(b.playerId)) throw new RoomError(404, 'player_not_found')
+      if (!isInt(b.week, 2, config.maxWeek)) throw new RoomError(400, 'bad_week')
+      if (room.phase !== 'running') throw new RoomError(409, 'not_running')
+      if (!(b.week in room.frozen)) {
+        const rows = [...room.players.values()].map(p => p.features).filter(f => f && f.some(v => v !== 0))
+        room.frozen[b.week] = rows.length ? Array.from({ length: FEATURE_COUNT }, (_, i) => rows.reduce((n, r) => n + r[i], 0) / rows.length) : null
+      }
+      touch(room)
+      return { week: b.week, features: room.frozen[b.week] }
     },
 
     /** A phone's SSE stream opened (+1) or closed (-1). Unknown player ids throw; null playerId is a host/viewer. */

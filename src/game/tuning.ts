@@ -33,6 +33,8 @@ number('run', 'salary', "Mahmoud's salary", 'Monthly salary paid on day 1.', 500
 number('run', 'shockRate', 'Shock frequency', 'Multiplier on the chance of random shock events.', 0, 2, 0.05, '×', 'run')
 number('run', 'orderChance', "Hanan's order chance", 'Daily chance of a home-cooking order.', 0, 0.5, 0.01, '', 'run')
 
+number('run', 'adapt', 'Month reads the player', '1 lets the month adapt its shocks to your style from week 2; 0 turns it off (an unranked month).', 0, 1, 1, '', 'run')
+
 const byId = new Map(bindings.map(binding => [binding.control.id, binding]))
 let requested = Object.fromEntries(bindings.map(({ control }) => [control.id, control.default]))
 let unranked = false

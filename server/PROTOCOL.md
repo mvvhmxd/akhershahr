@@ -18,7 +18,11 @@ All bodies are JSON (`content-type: application/json`, max 4 KB). Errors are `{ 
 | `POST /api/rooms/:code/join` | `{name, playerId?}` | 200 `{playerId, floor, seed, state}` | 404, 409 `room_full`, 409 `already_started` |
 | `POST /api/rooms/:code/start` | `{hostToken}` | 200 room state (lobby -> running) | 403 `bad_host_token`, 409 `not_in_lobby`, 409 `no_players` |
 | `POST /api/rooms/:code/finish` | `{hostToken}` | 200 room state (running -> finished) | 403, 409 `not_running` |
-| `POST /api/rooms/:code/progress` | `{playerId, day, total, tier, ranked, net, stats:{health,morale,education}, ended}` | 200 `{ok:true}` | 400 `bad_progress`, 404 `player_not_found`, 409 `not_running` / `already_ended` / `day_went_back` |
+| `POST /api/rooms/:code/progress` | `{playerId, day, total, tier, ranked, net, stats:{health,morale,education}, ended, features, weekStyle?}` (`features` = 9 finite numbers, the player's style-profile vector; `weekStyle` = style name the phone used for the latest week, or null) | 200 `{ok:true}` | 400 `bad_progress`, 404 `player_not_found`, 409 `not_running` / `already_ended` / `day_went_back` |
+
+| `POST /api/rooms/:code/week` | `{playerId, week}` (week 2..5) | 200 `{week, features}` | 400 `bad_week`, 404 `player_not_found`, 409 `not_running` |
+
+**Room style reading (story 003).** The month adapts its random shocks from week 2 to the *room*, never to one player. Before the `nextDay` that begins week w, every phone calls `/week`. The first call for a week freezes the mean of the latest `features` of all players who have reported (players whose vector is all zeros, i.e. no choices yet, are ignored; `features: null` if none remain); every later call returns the same frozen vector. The server never classifies: each phone runs the shipped model on that vector (`classifyFeatures`), so all phones pick the same style. A phone keeps retrying about once a second while the room is live; only a gone room (404) or a room that is not running (409) makes it use `balanced`, and it then reports that as `weekStyle` (also in each player of the room state), so a mismatch is visible.
 
 Codes are 4 uppercase letters from `ABCDEFGHJKMNPQRSTUVWXYZ` (no I, L, O). `:code` is case-insensitive. The host reads the QR URL as `<origin>/?room=<code>`.
 

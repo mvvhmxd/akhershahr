@@ -94,6 +94,7 @@ export async function startServer({ port = Number(process.env.PORT) || 8787, con
     if (code && action === 'start') return json(res, 200, rooms.start(code, body.hostToken))
     if (code && action === 'finish') return json(res, 200, rooms.finish(code, body.hostToken))
     if (code && action === 'progress') return json(res, 200, rooms.progress(code, body))
+    if (code && action === 'week') return json(res, 200, rooms.week(code, body))
     throw new RoomError(404, 'not_found')
   }
 

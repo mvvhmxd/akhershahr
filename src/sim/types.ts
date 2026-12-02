@@ -12,6 +12,29 @@ export type DebtSource = 'brother' | 'grocer' | 'gameya'
 export type Member = 'mahmoud' | 'hanan' | 'youssef' | 'mariam' | 'teta' | 'family'
 export type PlanKey = 'commute' | 'food' | 'tutoring'
 
+export type AdaptGroup = 'family' | 'debt'
+
+/** Running totals of how a player has chosen so far; see `profile.ts`. Pure counters, no randomness. */
+export type Profile = {
+  /** Choices recorded. */
+  n: number
+  /** Choices that had at least two affordable options. */
+  multi: number
+  /** Of those, how many took the cheapest / the dearest option. */
+  cheapest: number
+  priciest: number
+  spent: number
+  familySpent: number
+  /** Loans taken from the borrow card. */
+  borrows: number
+  /** Options that put the family on an installment or other debt. */
+  debtOptions: number
+  /** Sums sampled after each choice; divide by n for the averages. */
+  statSum: number
+  moneySum: number
+  debtSum: number
+}
+
 export type Price = { value: number; unit: string; category: PriceCategory; source: string }
 
 export type PlanEffect = { price?: string; health?: number; morale?: number; education?: number; late?: number }
@@ -39,6 +62,19 @@ export type Config = {
   credit: { brotherMax: number; grocerMax: number; ringValue: number; source: string }
   /** End-of-month score weights. Read only by `score.ts`, never by the sim. */
   score: { money: number; stats: Record<StatKey, number>; zeroPenalty: number; source: string }
+  /** Month-reads-the-player settings: which weeks adapt, which cards count as family needs or debt, and how hard each style shifts them. */
+  adapt: {
+    enabled: boolean
+    startWeek: number
+    weekDays: number
+    minChoices: number
+    minConfidence: number
+    groups: Record<AdaptGroup, string[]>
+    /** "card:option" pairs that put the family on an installment or other debt. */
+    debtOptions: string[]
+    multipliers: Record<string, Record<AdaptGroup, number>>
+    source: string
+  }
   plans: Record<PlanKey, Record<string, PlanEffect>>
   defaults: Record<PlanKey, string>
   prices: Record<string, Price>
@@ -200,6 +236,14 @@ export type RunState = {
   choices: number
   unranked: boolean
   log: { day: number; card: string; option: string }[]
+  /** The player's choices so far, summarised for the style classifier. */
+  profile: Profile
+  /** Whether this month adapts its shocks (fixed when the month starts, so a resumed month keeps it). */
+  adapt: boolean
+  /** True for a live-room month: the style comes from the room (`setWeekStyle`), never from this player's own profile. */
+  roomRun: boolean
+  /** Style the month used for each week (keyed by week number); a room host may set it before the week's first beginDay. */
+  styleByWeek: Record<number, string>
 }
 
 /** A card ready for display: resolved costs, availability and visible effect hints. */

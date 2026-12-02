@@ -82,6 +82,22 @@ export function validateContent(content: Content): string[] {
     for (const [k, v] of weights) if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) problems.push(`score.${k}: must be a number >= 0`)
     if (!sc.source?.trim()) problems.push('score: missing source')
   }
+  const ad = config.adapt
+  if (!ad) problems.push('missing config.adapt')
+  else {
+    for (const k of ['startWeek', 'weekDays', 'minChoices'] as const) if (!Number.isInteger(ad[k]) || ad[k] < 1) problems.push(`adapt.${k}: must be an integer >= 1`)
+    if (!(ad.minConfidence >= 0 && ad.minConfidence <= 1)) problems.push('adapt.minConfidence: must be 0..1')
+    for (const [g, list] of Object.entries(ad.groups ?? {})) for (const id of list) if (!ids.has(id)) problems.push(`adapt.groups.${g}: unknown card ${id}`)
+    for (const key of ad.debtOptions ?? []) {
+      const [cid, oid] = key.split(':')
+      if (!cards.find(c => c.id === cid)?.options.some(o => o.id === oid)) problems.push(`adapt.debtOptions: unknown option ${key}`)
+    }
+    for (const [style, m] of Object.entries(ad.multipliers ?? {})) for (const g of ['family', 'debt'] as const) {
+      if (typeof m[g] !== 'number' || !Number.isFinite(m[g]) || m[g] < 0) problems.push(`adapt.multipliers.${style}.${g}: must be a number >= 0`)
+    }
+    if (!ad.multipliers?.balanced) problems.push('adapt.multipliers: missing the neutral "balanced" style')
+    if (!ad.source?.trim()) problems.push('adapt: missing source')
+  }
   for (const key of ['staples', 'breadMarketDaily']) if (!prices[key]) problems.push(`missing price ${key}`)
   for (const [k, p] of Object.entries(prices)) if (!p.source?.trim()) problems.push(`price ${k}: missing source`)
   for (const l of Object.values(config.labels)) textOk(l, 'label')

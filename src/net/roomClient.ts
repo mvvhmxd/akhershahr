@@ -7,6 +7,8 @@ export type RoomPlayer = {
   day: number; total: number; tier: 'finished' | 'rent'; ranked: boolean; net: number
   stats: { health: number; morale: number; education: number }
   ended: boolean; connected: boolean
+  /** Style the phone used for its latest adapted week (null before week 2). */
+  weekStyle: string | null
 }
 
 /** The whole room, pushed over SSE. `standings` holds player ids, best first (unranked players last). */
@@ -16,7 +18,10 @@ export type RoomState = {
 }
 
 /** What a phone reports after each day and at the end of the month. */
-export type RoomProgress = Pick<RoomPlayer, 'day' | 'total' | 'tier' | 'ranked' | 'net' | 'stats' | 'ended'>
+export type RoomProgress = Pick<RoomPlayer, 'day' | 'total' | 'tier' | 'ranked' | 'net' | 'stats' | 'ended' | 'weekStyle'> & {
+  /** The 9-number style-profile vector (`features` in src/sim/profile.ts). */
+  features: number[]
+}
 
 /** What `join` resolves to. */
 export type JoinResult = { playerId: string; floor: number; seed: number; state: RoomState }
@@ -81,6 +86,28 @@ export class RoomClient {
   report(p: RoomProgress): void {
     this.unsent = p
     void this.flush()
+  }
+
+  /**
+   * The room's frozen feature vector for a week (2..5): the first call freezes it on the server, later calls return the same.
+   * Keeps asking about once a second (network errors, rate limits, server errors, even 400s, which are logged) until the room
+   * answers. Resolves with `gone` when the room no longer exists (404) or is not running (409), and with `aborted` when
+   * `keepGoing()` turns false (the phone left that month or room).
+   */
+  async weekFeatures(week: number, keepGoing: () => boolean = () => true): Promise<{ features: number[] | null; gone: boolean; aborted: boolean }> {
+    while (keepGoing()) {
+      try {
+        const r = await this.post<{ features: number[] | null }>('week', { playerId: this.playerId, week })
+        return { features: r.features, gone: false, aborted: false }
+      } catch (err) {
+        if (err instanceof RoomRequestError) {
+          if (err.status === 404 || err.status === 409) return { features: null, gone: true, aborted: false }
+          if (err.status === 400) console.error('Room week request rejected:', err.error)
+        }
+        await new Promise(r => setTimeout(r, 1000))
+      }
+    }
+    return { features: null, gone: false, aborted: true }
   }
 
   /** Closes the stream. */

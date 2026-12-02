@@ -38,7 +38,7 @@ try {
   }
   await post(`/api/rooms/${room.code}/start`, { hostToken: room.hostToken })
   const total = r => r.net + 30 * (r.stats.health + r.stats.morale + r.stats.education)
-  const report = (p, day, ended) => post(`/api/rooms/${room.code}/progress`, { playerId: p.id, day, ended, total: total(p.report), ...p.report })
+  const report = (p, day, ended) => post(`/api/rooms/${room.code}/progress`, { playerId: p.id, day, ended, total: total(p.report), features: Array(9).fill(0.5), ...p.report })
   for (const p of people) await report(p, p.endDay ?? 15, !!p.endDay)
 
   const host = await browser.newPage({ viewport: { width: 1280, height: 720 } })

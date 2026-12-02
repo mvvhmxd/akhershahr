@@ -20,6 +20,8 @@ export const DEFAULT_CONFIG = {
     salary: contentConfig.salary.value,
     shockRate: contentConfig.rules.shockRate,
     orderChance: contentConfig.rules.orderChance,
+    /** 1 = the month reads the player and adapts from week 2; 0 = off. */
+    adapt: contentConfig.adapt.enabled ? 1 : 0,
   },
 }
 

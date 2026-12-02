@@ -1,6 +1,7 @@
 import {
   choose, createRun, currentView, endDay, nextDay, random, startCards, cardById,
 } from './engine'
+import { takesDebt } from './profile'
 import { STATS, type CardView, type Content, type Effects, type Option, type RunState, type StatKey } from './types'
 
 /**
@@ -8,9 +9,12 @@ import { STATS, type CardView, type Content, type Effects, type Option, type Run
  * - careful: the cheapest option that keeps every stat comfortably above zero
  * - typical: weighted random, leaning toward the middle option
  * - comfortable: the option that is best for the family, money second
+ * - borrower: like comfortable, but takes any installment or debt option offered and prefers choices that need a loan
+ * The salary tuning (`BOTS`) uses the first three; the style model also trains on `borrower` (`STYLE_BOTS`).
  */
-export type BotName = 'careful' | 'typical' | 'comfortable'
+export type BotName = 'careful' | 'typical' | 'comfortable' | 'borrower'
 export const BOTS: BotName[] = ['careful', 'typical', 'comfortable']
+export const STYLE_BOTS: BotName[] = ['careful', 'typical', 'comfortable', 'borrower']
 
 function planImpact(content: Content, s: RunState, e: Effects | undefined, st: StatKey, days: number): number {
   let v = 0
@@ -82,7 +86,7 @@ function carefulScore(content: Content, s: RunState, o: Option, cost: number, ne
 }
 
 function statWeight(bot: BotName, value: number): number {
-  if (bot === 'comfortable') return 30
+  if (bot === 'comfortable' || bot === 'borrower') return 30
   if (value < 22) return 60
   if (value < 35) return 14
   if (value < 50) return 3
@@ -91,7 +95,7 @@ function statWeight(bot: BotName, value: number): number {
 
 function pickBorrow(bot: BotName, s: RunState, view: CardView): string {
   const ids = view.options.map(o => o.id).filter(id => id !== 'back')
-  const order = bot === 'comfortable' ? ['brother', 'grocer', 'ring'] : bot === 'careful' ? ['grocer', 'brother', 'ring'] : null
+  const order = bot === 'comfortable' || bot === 'borrower' ? ['brother', 'grocer', 'ring'] : bot === 'careful' ? ['grocer', 'brother', 'ring'] : null
   if (order) return order.find(id => ids.includes(id)) ?? ids[0] ?? 'back'
   // A person facing the ring as the only source usually goes back and picks something cheaper.
   if (ids.length === 1 && ids[0] === 'ring' && view.options.some(o => o.id === 'back') && random(s) < 0.75) return 'back'
@@ -118,6 +122,10 @@ export function pick(bot: BotName, content: Content, s: RunState, view: CardView
     }
     return choices[choices.length - 1].id
   }
+  if (bot === 'borrower') {
+    const debt = choices.find(v => takesDebt(content, card.id, card.options.find(x => x.id === v.id)!))
+    if (debt) return debt.id
+  }
   let best = choices[0].id
   let bestScore = -Infinity
   for (const v of choices) {
@@ -129,8 +137,8 @@ export function pick(bot: BotName, content: Content, s: RunState, view: CardView
       continue
     }
     const d = expectedDeltas(content, s, o)
-    let score = expectedMoney(content, s, o, v.cost) * (bot === 'comfortable' ? 0.35 : 1)
-    if (v.needsBorrow) score -= 150
+    let score = expectedMoney(content, s, o, v.cost) * (bot === 'comfortable' ? 0.35 : bot === 'borrower' ? 0.15 : 1)
+    if (v.needsBorrow) score += bot === 'borrower' ? 250 : -150
     for (const st of STATS) score += d[st] * statWeight(bot, s.stats[st] + Math.min(0, d[st]))
     if (score > bestScore) { bestScore = score; best = v.id }
   }

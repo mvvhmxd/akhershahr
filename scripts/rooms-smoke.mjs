@@ -45,7 +45,7 @@ async function sse(path) {
   })()
   return { status: res.status, log, last: () => log.at(-1), close: () => ac.abort() }
 }
-const prog = (day, total, extra = {}) => ({ day, total, tier: 'finished', ranked: true, net: total * 2, stats: { health: 60, morale: 55, education: 50 }, ended: false, ...extra })
+const prog = (day, total, extra = {}) => ({ day, total, tier: 'finished', ranked: true, net: total * 2, stats: { health: 60, morale: 55, education: 50 }, ended: false, features: Array(9).fill(0.3), ...extra })
 
 try {
   // ── room A: the scripted month ────────────────────────────────────────────
@@ -102,6 +102,43 @@ try {
   eq((await post(`${R}/progress`, { playerId: nour.playerId, ...prog(4, 5), stats: { health: 500, morale: 1, education: 1 } })).status, 400, 'out-of-range stats are rejected')
   eq((await post(`${R}/progress`, { playerId: 'ghost', ...prog(4, 5) })).status, 404, 'unknown player is rejected')
   eq((await post(`${R}/progress`, { padding: 'x'.repeat(5000) })).status, 413, 'body over 4 KB is rejected (413)')
+
+  // ── story 003: the room's style reading is frozen on first call and identical for every player ──
+  const w = (await post('/api/rooms')).body
+  const W = `/api/rooms/${w.code}`
+  const wa = (await post(`${W}/join`, { name: 'Wa' })).body
+  const wb = (await post(`${W}/join`, { name: 'Wb' })).body
+  await post(`${W}/start`, { hostToken: w.hostToken })
+  const rep = (p, day, features) => post(`${W}/progress`, { playerId: p.playerId, ...prog(day, 5), features })
+  eq((await rep(wa, 1, Array(9).fill(1))).status, 200, 'progress with 9 features is accepted')
+  eq((await rep(wb, 1, Array(9).fill(3))).status, 200, 'second player reports different features')
+  eq((await rep(wa, 2, [1, 2, 3])).status, 400, 'features of the wrong length are rejected')
+  eq((await rep(wa, 2, [...Array(8).fill(1), null])).status, 400, 'a non-finite feature (null) is rejected')
+  eq((await rep(wa, 2, undefined)).status, 400, 'missing features are rejected')
+  const f1 = await post(`${W}/week`, { playerId: wa.playerId, week: 2 })
+  eq([f1.status, f1.body.week, f1.body.features], [200, 2, Array(9).fill(2)], 'first week call freezes the mean of the latest vectors')
+  await rep(wa, 2, Array(9).fill(9))
+  const f2 = await post(`${W}/week`, { playerId: wb.playerId, week: 2 })
+  eq(f2.body.features, f1.body.features, 'a later call by another player returns the same frozen vector')
+  eq((await post(`${W}/week`, { playerId: wa.playerId, week: 3 })).body.features, Array(9).fill(6), 'the next week freezes a fresh mean')
+  eq([(await post(`${W}/week`, { playerId: wa.playerId, week: 1 })).status, (await post(`${W}/week`, { playerId: wa.playerId, week: 6 })).status], [400, 400], 'weeks outside 2..5 are rejected')
+  eq((await post(`${W}/week`, { playerId: 'ghost', week: 2 })).status, 404, 'week for an unknown player is rejected')
+
+  // /week ignores players whose vector is all zeros (no choices yet)
+  const z = (await post('/api/rooms')).body
+  const Z = `/api/rooms/${z.code}`
+  const za = (await post(`${Z}/join`, { name: 'Za' })).body
+  const zb = (await post(`${Z}/join`, { name: 'Zb' })).body
+  eq((await post(`${Z}/week`, { playerId: za.playerId, week: 2 })).status, 409, '/week before the room runs is rejected (409)')
+  await post(`${Z}/start`, { hostToken: z.hostToken })
+  await post(`${Z}/progress`, { playerId: za.playerId, ...prog(1, 5), features: Array(9).fill(0) })
+  await post(`${Z}/progress`, { playerId: zb.playerId, ...prog(1, 5), features: Array(9).fill(4) })
+  eq((await post(`${Z}/week`, { playerId: za.playerId, week: 2 })).body.features, Array(9).fill(4), 'an all-zero vector is ignored in the frozen mean')
+  const z2 = (await post('/api/rooms')).body
+  const zc = (await post(`/api/rooms/${z2.code}/join`, { name: 'Zc' })).body
+  await post(`/api/rooms/${z2.code}/start`, { hostToken: z2.hostToken })
+  await post(`/api/rooms/${z2.code}/progress`, { playerId: zc.playerId, ...prog(1, 5), features: Array(9).fill(0) })
+  eq((await post(`/api/rooms/${z2.code}/week`, { playerId: zc.playerId, week: 2 })).body.features, null, 'only all-zero vectors freeze null')
 
   // kill and reconnect a phone: same floor, same progress
   phone.close()

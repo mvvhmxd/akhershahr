@@ -3,6 +3,7 @@ import { content } from '../content'
 import { CONFIG } from '../game/config'
 import { tuning } from '../game/tuning'
 import type { Mood, Reaction } from '../scene/apartment'
+import { classifyFeatures, features, setWeekStyle, weekOf } from '../sim/profile'
 import { cardById, choose, createRun, currentView, endDay, net, nextDay, normalizeSeed, price, startCards, totalDebt } from '../sim/engine'
 import type { CardView, Lang, LedgerLine, Member, RunState, StatKey, Text } from '../sim/types'
 import { STATS } from '../sim/types'
@@ -11,7 +12,7 @@ import { defaultSave, loadSave, writeSave, type Saved } from '../store'
 import { RoomClient, RoomRequestError, loadSession, roomCodeFromUrl, saveSession, type RoomState } from '../net/roomClient'
 import { icon } from './icons'
 import { shareResult } from './share'
-import { dateLine, esc, fill, money, num, t, WHO } from './strings'
+import { dateLine, esc, fill, money, num, t, WHO, type UiKey } from './strings'
 
 /** What the UI needs from the 3D apartment. The scene may arrive late or not at all. */
 export type SceneHooks = {
@@ -49,6 +50,7 @@ export class App {
   private toastTimer = 0
   private busy = false
   /** Live-room state; null in solo play (no ?room= in the address). */
+  private reading = false
   private room: { code: string; client: RoomClient; joined: boolean; joining: boolean; link: boolean; error: string; draft: string; players: number } | null = null
   onRetryLoad?: () => void
 
@@ -162,6 +164,7 @@ export class App {
     const sc = scoreRun(content, s)
     r.client.report({
       day: s.day, total: sc.total, tier: sc.tier, ranked: sc.ranked, net: net(s), ended,
+      features: features(s.profile), weekStyle: lastStyle(s),
       stats: { health: Math.round(s.stats.health), morale: Math.round(s.stats.morale), education: Math.round(s.stats.education) },
     })
   }
@@ -305,7 +308,10 @@ export class App {
     c.salary.value = CONFIG.run.salary
     c.rules.shockRate = CONFIG.run.shockRate
     c.rules.orderChance = CONFIG.run.orderChance
-    this.save.run = createRun(content, seed, tuning.unranked)
+    const urlAdapt = new URLSearchParams(location.search).get('adapt')
+    // A live room always adapts, so every phone plays by the same rules.
+    const adapt = this.room ? true : urlAdapt === 'off' ? false : urlAdapt === 'on' ? true : CONFIG.run.adapt >= 0.5
+    this.save.run = createRun(content, seed, tuning.unranked, adapt, !!this.room)
     this.save.played += 1
     this.urlSeed = seed
     const url = new URL(location.href)
@@ -393,11 +399,11 @@ export class App {
         break
       case 'sleep':
         if (!s) return
-        nextDay(content, s)
-        this.persist()
-        if (s.phase === 'ended') return this.toEnd()
-        this.audio.play('morning')
-        this.route('morning')
+        if (s.roomRun && this.needsRoomStyle(s)) {
+          void this.readRoomThenSleep(s)
+          break
+        }
+        this.sleep(s)
         break
       case 'share':
         void this.share()
@@ -406,6 +412,50 @@ export class App {
         this.onRetryLoad?.()
         break
     }
+  }
+
+  private sleep(s: RunState): void {
+    nextDay(content, s)
+    this.persist()
+    if (s.phase === 'ended') return this.toEnd()
+    this.audio.play('morning')
+    this.route('morning')
+  }
+
+  /** True on the evening before a new adapted week, in a room, when the room's style for it is not yet set. */
+  private needsRoomStyle(s: RunState): boolean {
+    const week = weekOf(content, s.day + 1)
+    return s.adapt && s.phase === 'evening' && s.day < content.config.month.days && week >= content.config.adapt.startWeek &&
+      weekOf(content, s.day) < week && s.styleByWeek[week] === undefined
+  }
+
+  /**
+   * Room fairness: fetch the room's frozen feature vector, classify it (same minConfidence rule as a solo month), and
+   * set it as the week's style before the new day is dealt. Keeps asking until the room answers; falls back to "balanced" only when the room is gone or finished, and says so in progress.
+   */
+  private async readRoomThenSleep(s: RunState): Promise<void> {
+    const r = this.room
+    if (!r || this.reading) return
+    this.reading = true
+    this.el.sheet.insertAdjacentHTML('beforeend', `<p class="room-reading" role="status">${esc(t('readingRoom', this.lang))}</p>`)
+    const week = weekOf(content, s.day + 1)
+    let style = 'balanced'
+    try {
+      // Retries until the room answers; only a room that is gone or finished falls back to "balanced".
+      const got = await r.client.weekFeatures(week, () => this.save.run === s && this.room === r)
+      if (got.aborted) return
+      if (got.features) {
+        const c = classifyFeatures(got.features)
+        if (c.confidence >= content.config.adapt.minConfidence) style = c.style
+      }
+    } finally {
+      this.reading = false
+      this.el.sheet.querySelector('.room-reading')?.remove()
+    }
+    if (this.save.run !== s || this.room !== r) return
+    setWeekStyle(s, week, style)
+    this.sleep(s)
+    this.reportProgress()
   }
 
   private onKey(e: KeyboardEvent): void {
@@ -823,6 +873,7 @@ export class App {
         <p class="eyebrow">${esc(s.endReason === 'rent' ? t('endEarly', L) : t('payday', L))}</p>
         <h2 class="end-title">${esc(ending.title[L])}</h2>
         <p class="end-text">${esc(ending.text[L])}</p>
+        ${lastStyle(s) ? `<p class="end-read">${esc(t(this.room ? 'readRoom' : 'readYou', L, { style: t(`style_${lastStyle(s)}` as UiKey, L) }))}</p>` : ''}
         <div class="net"><span>${esc(t('monthNet', L))}</span><b class="${result < 0 ? 'neg' : 'pos'}">${money(result, L, true)}</b></div>
         <ul class="breakdown">
           <li><span>${esc(t('cash', L))}</span><b>${money(s.money + s.savings, L)}</b></li>
@@ -842,6 +893,12 @@ export class App {
         ${this.room ? '' : `<button class="link-btn" data-act="quit">${esc(t('quit', L))}</button>`}
       </div>`
   }
+}
+
+/** The style the month used in the latest adapted week, or null when adaptation never applied. */
+function lastStyle(s: RunState): string | null {
+  const weeks = Object.keys(s.styleByWeek).map(Number)
+  return weeks.length ? s.styleByWeek[Math.max(...weeks)] : null
 }
 
 function randomSeed(): number {

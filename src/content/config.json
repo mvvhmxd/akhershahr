@@ -73,6 +73,25 @@
     "ringValue": 11800,
     "source": "Game estimates for family and grocer credit. Ring: 2 g of 21-karat gold at 6,145/g (Youm7, 2 Nov 2026) minus the dealer's cut."
   },
+  "adapt": {
+    "enabled": true,
+    "startWeek": 2,
+    "weekDays": 7,
+    "minChoices": 8,
+    "minConfidence": 0.45,
+    "groups": {
+      "family": ["D12", "D16", "D17", "D18", "D19", "D21", "D22", "D23", "D44", "D46", "D47", "S06", "S08", "S10"],
+      "debt": ["D15", "D29", "D38", "S13", "S14", "S15"]
+    },
+    "debtOptions": ["D33:early", "D38:installment", "D42:installments"],
+    "multipliers": {
+      "saver": { "family": 1.8, "debt": 0.7 },
+      "borrower": { "family": 0.8, "debt": 2 },
+      "spender": { "family": 1, "debt": 1.3 },
+      "balanced": { "family": 1, "debt": 1 }
+    },
+    "source": "Design choice, not a statistic. From week 2 the month leans on what the player (or the whole room) has shown: a saver meets more of the family's needs (school, medicine, the kids' things), a borrower meets more of the big-ticket and forced-payment cards that call for credit or installments. Only weights change, never the number of random draws. Style names come from the bots the model was trained on (src/content/styleModel.json)."
+  },
   "plans": {
     "commute": {
       "microbus": {

@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860" font-family="Cairo, Segoe UI, Tahoma, sans-serif">
+<rect width="1400" height="860" fill="#f6f2ea"/>
+<text x="700" y="52" text-anchor="middle" font-size="34" font-weight="800" fill="#2b2622">The month reads the player: adaptation on vs off</text>
+<text x="700" y="84" text-anchor="middle" font-size="17" fill="#5a524a">Four bot players, 300 months each (seeds 1-300). From week 2 the shocks lean toward what the player has shown.</text>
+<rect x="550" y="102" width="20" height="20" rx="4" fill="#8fb3a5"/><text x="578" y="119" font-size="18" fill="#2b2622">Adaptation off</text>
+<rect x="740" y="102" width="20" height="20" rx="4" fill="#d98a1f"/><text x="768" y="119" font-size="18" fill="#2b2622">Adaptation on</text>
+<g><rect x="40" y="150" width="420" height="310" rx="14" fill="#fffaf0" stroke="#d6cdbd"/>
+<text x="250" y="180" text-anchor="middle" font-size="19" font-weight="700" fill="#2b2622">Family-need cards shown per month</text>
+<line x1="80" y1="386" x2="444" y2="386" stroke="#2b2622" stroke-width="1.5"/>
+<line x1="80" y1="222" x2="80" y2="386" stroke="#2b2622" stroke-width="1.5"/>
+<text x="74" y="227" text-anchor="end" font-size="12" fill="#5a524a">10.1</text>
+<text x="74" y="390" text-anchor="end" font-size="12" fill="#5a524a">0</text>
+
+<rect x="92" y="251.22772277227722" width="30" height="134.77227722772278" rx="3" fill="#8fb3a5"/>
+<text x="107" y="246.22772277227722" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">8.3</text>
+<rect x="126" y="222" width="30" height="164" rx="3" fill="#d98a1f"/>
+<text x="141" y="217" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">10.1</text>
+<text x="124" y="426" text-anchor="middle" font-size="14" fill="#2b2622">careful</text>
+<rect x="182" y="244.73267326732673" width="30" height="141.26732673267327" rx="3" fill="#8fb3a5"/>
+<text x="197" y="239.73267326732673" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">8.7</text>
+<rect x="216" y="243.1089108910891" width="30" height="142.8910891089109" rx="3" fill="#d98a1f"/>
+<text x="231" y="238.1089108910891" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">8.8</text>
+<text x="214" y="426" text-anchor="middle" font-size="14" fill="#2b2622">typical</text>
+<rect x="272" y="256.0990099009901" width="30" height="129.9009900990099" rx="3" fill="#8fb3a5"/>
+<text x="287" y="251.0990099009901" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">8</text>
+<rect x="306" y="257.7227722772277" width="30" height="128.2772277227723" rx="3" fill="#d98a1f"/>
+<text x="321" y="252.7227722772277" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">7.9</text>
+<text x="304" y="426" text-anchor="middle" font-size="14" fill="#2b2622">comfortable</text>
+<rect x="362" y="260.970297029703" width="30" height="125.02970297029702" rx="3" fill="#8fb3a5"/>
+<text x="377" y="255.97029702970298" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">7.7</text>
+<rect x="396" y="278.83168316831683" width="30" height="107.16831683168317" rx="3" fill="#d98a1f"/>
+<text x="411" y="273.83168316831683" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">6.6</text>
+<text x="394" y="426" text-anchor="middle" font-size="14" fill="#2b2622">borrower</text>
+</g>
+<g><rect x="490" y="150" width="420" height="310" rx="14" fill="#fffaf0" stroke="#d6cdbd"/>
+<text x="700" y="180" text-anchor="middle" font-size="19" font-weight="700" fill="#2b2622">Debt-pressure cards shown per month</text>
+<line x1="530" y1="386" x2="894" y2="386" stroke="#2b2622" stroke-width="1.5"/>
+<line x1="530" y1="222" x2="530" y2="386" stroke="#2b2622" stroke-width="1.5"/>
+<text x="524" y="227" text-anchor="end" font-size="12" fill="#5a524a">5.1</text>
+<text x="524" y="390" text-anchor="end" font-size="12" fill="#5a524a">0</text>
+
+<rect x="542" y="270.2352941176471" width="30" height="115.76470588235293" rx="3" fill="#8fb3a5"/>
+<text x="557" y="265.2352941176471" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">3.6</text>
+<rect x="576" y="299.1764705882353" width="30" height="86.8235294117647" rx="3" fill="#d98a1f"/>
+<text x="591" y="294.1764705882353" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">2.7</text>
+<text x="574" y="426" text-anchor="middle" font-size="14" fill="#2b2622">careful</text>
+<rect x="632" y="263.80392156862746" width="30" height="122.19607843137254" rx="3" fill="#8fb3a5"/>
+<text x="647" y="258.80392156862746" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">3.8</text>
+<rect x="666" y="263.80392156862746" width="30" height="122.19607843137254" rx="3" fill="#d98a1f"/>
+<text x="681" y="258.80392156862746" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">3.8</text>
+<text x="664" y="426" text-anchor="middle" font-size="14" fill="#2b2622">typical</text>
+<rect x="722" y="270.2352941176471" width="30" height="115.76470588235293" rx="3" fill="#8fb3a5"/>
+<text x="737" y="265.2352941176471" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">3.6</text>
+<rect x="756" y="254.15686274509804" width="30" height="131.84313725490196" rx="3" fill="#d98a1f"/>
+<text x="771" y="249.15686274509804" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">4.1</text>
+<text x="754" y="426" text-anchor="middle" font-size="14" fill="#2b2622">comfortable</text>
+<rect x="812" y="267.01960784313724" width="30" height="118.98039215686276" rx="3" fill="#8fb3a5"/>
+<text x="827" y="262.01960784313724" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">3.7</text>
+<rect x="846" y="222" width="30" height="164" rx="3" fill="#d98a1f"/>
+<text x="861" y="217" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">5.1</text>
+<text x="844" y="426" text-anchor="middle" font-size="14" fill="#2b2622">borrower</text>
+</g>
+<g><rect x="940" y="150" width="420" height="310" rx="14" fill="#fffaf0" stroke="#d6cdbd"/>
+<text x="1150" y="180" text-anchor="middle" font-size="19" font-weight="700" fill="#2b2622">Months ending in debt</text>
+<line x1="980" y1="386" x2="1344" y2="386" stroke="#2b2622" stroke-width="1.5"/>
+<line x1="980" y1="222" x2="980" y2="386" stroke="#2b2622" stroke-width="1.5"/>
+<text x="974" y="227" text-anchor="end" font-size="12" fill="#5a524a">100</text>
+<text x="974" y="390" text-anchor="end" font-size="12" fill="#5a524a">0</text>
+
+<rect x="992" y="297.44" width="30" height="88.56" rx="3" fill="#8fb3a5"/>
+<text x="1007" y="292.44" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">54%</text>
+<rect x="1026" y="284.32" width="30" height="101.68" rx="3" fill="#d98a1f"/>
+<text x="1041" y="279.32" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">62%</text>
+<text x="1024" y="426" text-anchor="middle" font-size="14" fill="#2b2622">careful</text>
+<rect x="1082" y="225.28" width="30" height="160.72" rx="3" fill="#8fb3a5"/>
+<text x="1097" y="220.28" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">98%</text>
+<rect x="1116" y="226.92" width="30" height="159.08" rx="3" fill="#d98a1f"/>
+<text x="1131" y="221.92" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">97%</text>
+<text x="1114" y="426" text-anchor="middle" font-size="14" fill="#2b2622">typical</text>
+<rect x="1172" y="222" width="30" height="164" rx="3" fill="#8fb3a5"/>
+<text x="1187" y="217" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">100%</text>
+<rect x="1206" y="222" width="30" height="164" rx="3" fill="#d98a1f"/>
+<text x="1221" y="217" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">100%</text>
+<text x="1204" y="426" text-anchor="middle" font-size="14" fill="#2b2622">comfortable</text>
+<rect x="1262" y="222" width="30" height="164" rx="3" fill="#8fb3a5"/>
+<text x="1277" y="217" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">100%</text>
+<rect x="1296" y="222" width="30" height="164" rx="3" fill="#d98a1f"/>
+<text x="1311" y="217" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">100%</text>
+<text x="1294" y="426" text-anchor="middle" font-size="14" fill="#2b2622">borrower</text>
+</g>
+<g><rect x="40" y="495" width="420" height="310" rx="14" fill="#fffaf0" stroke="#d6cdbd"/>
+<text x="250" y="525" text-anchor="middle" font-size="19" font-weight="700" fill="#2b2622">Median month result (EGP)</text>
+<line x1="80" y1="567" x2="444" y2="567" stroke="#2b2622" stroke-width="1.5"/>
+<line x1="80" y1="567" x2="80" y2="731" stroke="#2b2622" stroke-width="1.5"/>
+<text x="74" y="572" text-anchor="end" font-size="12" fill="#5a524a">0</text>
+<text x="74" y="571" text-anchor="end" font-size="12" fill="#5a524a">0</text>
+<text x="74" y="735" text-anchor="end" font-size="12" fill="#5a524a">-9170</text>
+<rect x="92" y="567" width="30" height="1.466521264994526" rx="3" fill="#8fb3a5"/>
+<text x="107" y="581.4665212649945" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">-82</text>
+<rect x="126" y="567" width="30" height="4.596292257360915" rx="3" fill="#d98a1f"/>
+<text x="141" y="584.5962922573609" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">-257</text>
+<text x="124" y="771" text-anchor="middle" font-size="14" fill="#2b2622">careful</text>
+<rect x="182" y="567" width="30" height="66.02922573609601" rx="3" fill="#8fb3a5"/>
+<text x="197" y="646.029225736096" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">-3692</text>
+<rect x="216" y="567" width="30" height="63.75790621592148" rx="3" fill="#d98a1f"/>
+<text x="231" y="643.7579062159215" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">-3565</text>
+<text x="214" y="771" text-anchor="middle" font-size="14" fill="#2b2622">typical</text>
+<rect x="272" y="567" width="30" height="79.81810250817887" rx="3" fill="#8fb3a5"/>
+<text x="287" y="659.8181025081789" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">-4463</text>
+<rect x="306" y="567" width="30" height="79.03118865866963" rx="3" fill="#d98a1f"/>
+<text x="321" y="659.0311886586696" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">-4419</text>
+<text x="304" y="771" text-anchor="middle" font-size="14" fill="#2b2622">comfortable</text>
+<rect x="362" y="567" width="30" height="158.52737186477646" rx="3" fill="#8fb3a5"/>
+<text x="377" y="738.5273718647765" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">-8864</text>
+<rect x="396" y="567" width="30" height="164" rx="3" fill="#d98a1f"/>
+<text x="411" y="744" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">-9170</text>
+<text x="394" y="771" text-anchor="middle" font-size="14" fill="#2b2622">borrower</text>
+</g>
+<g><rect x="490" y="495" width="420" height="310" rx="14" fill="#fffaf0" stroke="#d6cdbd"/>
+<text x="700" y="525" text-anchor="middle" font-size="19" font-weight="700" fill="#2b2622">Median wellbeing score</text>
+<line x1="530" y1="685.573264781491" x2="894" y2="685.573264781491" stroke="#2b2622" stroke-width="1.5"/>
+<line x1="530" y1="567" x2="530" y2="731" stroke="#2b2622" stroke-width="1.5"/>
+<text x="524" y="572" text-anchor="end" font-size="12" fill="#5a524a">3375</text>
+<text x="524" y="689.573264781491" text-anchor="end" font-size="12" fill="#5a524a">0</text>
+<text x="524" y="735" text-anchor="end" font-size="12" fill="#5a524a">-1293</text>
+<rect x="542" y="567" width="30" height="118.57326478149105" rx="3" fill="#8fb3a5"/>
+<text x="557" y="562" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">3375</text>
+<rect x="576" y="574.7994858611826" width="30" height="110.77377892030847" rx="3" fill="#d98a1f"/>
+<text x="591" y="569.7994858611826" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">3153</text>
+<text x="574" y="771" text-anchor="middle" font-size="14" fill="#2b2622">careful</text>
+<rect x="632" y="679.3898886032562" width="30" height="6.18337617823488" rx="3" fill="#8fb3a5"/>
+<text x="647" y="674.3898886032562" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">176</text>
+<rect x="666" y="677.879177377892" width="30" height="7.694087403599042" rx="3" fill="#d98a1f"/>
+<text x="681" y="672.879177377892" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">219</text>
+<text x="664" y="771" text-anchor="middle" font-size="14" fill="#2b2622">typical</text>
+<rect x="722" y="587.095972579263" width="30" height="98.477292202228" rx="3" fill="#8fb3a5"/>
+<text x="737" y="582.095972579263" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">2803</text>
+<rect x="756" y="587.5878320479862" width="30" height="97.98543273350481" rx="3" fill="#d98a1f"/>
+<text x="771" y="582.5878320479862" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">2789</text>
+<text x="754" y="771" text-anchor="middle" font-size="14" fill="#2b2622">comfortable</text>
+<rect x="812" y="685.573264781491" width="30" height="32.70865467009423" rx="3" fill="#8fb3a5"/>
+<text x="827" y="731.2819194515853" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">-931</text>
+<rect x="846" y="685.573264781491" width="30" height="45.42673521850895" rx="3" fill="#d98a1f"/>
+<text x="861" y="744" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">-1293</text>
+<text x="844" y="771" text-anchor="middle" font-size="14" fill="#2b2622">borrower</text>
+</g>
+<g><rect x="940" y="495" width="420" height="310" rx="14" fill="#fffaf0" stroke="#d6cdbd"/>
+<text x="1150" y="525" text-anchor="middle" font-size="19" font-weight="700" fill="#2b2622">Median family stat (avg of 3)</text>
+<line x1="980" y1="731" x2="1344" y2="731" stroke="#2b2622" stroke-width="1.5"/>
+<line x1="980" y1="567" x2="980" y2="731" stroke="#2b2622" stroke-width="1.5"/>
+<text x="974" y="572" text-anchor="end" font-size="12" fill="#5a524a">89.5</text>
+<text x="974" y="735" text-anchor="end" font-size="12" fill="#5a524a">0</text>
+
+<rect x="992" y="660.8189944134078" width="30" height="70.18100558659216" rx="3" fill="#8fb3a5"/>
+<text x="1007" y="655.8189944134078" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">38.3</text>
+<rect x="1026" y="661.0022346368715" width="30" height="69.99776536312845" rx="3" fill="#d98a1f"/>
+<text x="1041" y="656.0022346368715" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">38.2</text>
+<text x="1024" y="771" text-anchor="middle" font-size="14" fill="#2b2622">careful</text>
+<rect x="1082" y="645.2435754189944" width="30" height="85.7564245810056" rx="3" fill="#8fb3a5"/>
+<text x="1097" y="640.2435754189944" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">46.8</text>
+<rect x="1116" y="645.0603351955307" width="30" height="85.93966480446932" rx="3" fill="#d98a1f"/>
+<text x="1131" y="640.0603351955307" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">46.9</text>
+<text x="1114" y="771" text-anchor="middle" font-size="14" fill="#2b2622">typical</text>
+<rect x="1172" y="582.758659217877" width="30" height="148.24134078212296" rx="3" fill="#8fb3a5"/>
+<text x="1187" y="577.758659217877" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">80.9</text>
+<rect x="1206" y="584.4078212290502" width="30" height="146.59217877094977" rx="3" fill="#d98a1f"/>
+<text x="1221" y="579.4078212290502" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">80</text>
+<text x="1204" y="771" text-anchor="middle" font-size="14" fill="#2b2622">comfortable</text>
+<rect x="1262" y="567" width="30" height="164" rx="3" fill="#8fb3a5"/>
+<text x="1277" y="562" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">89.5</text>
+<rect x="1296" y="570.1150837988827" width="30" height="160.88491620111733" rx="3" fill="#d98a1f"/>
+<text x="1311" y="565.1150837988827" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2622">87.8</text>
+<text x="1294" y="771" text-anchor="middle" font-size="14" fill="#2b2622">borrower</text>
+</g>
+<text x="700" y="842" text-anchor="middle" font-size="14" fill="#5a524a">Source: node scripts/adapt-chart.mjs. Bots: careful (saver), typical (balanced), comfortable (spender), borrower. Score = wellbeing score (scoreRun).</text></svg>

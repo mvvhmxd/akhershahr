@@ -1,5 +1,6 @@
 import { content } from './content'
 import { hasCard } from './sim/engine'
+import { migrateRun } from './sim/profile'
 import type { Lang, RunState } from './sim/types'
 
 /** Everything kept between visits: settings, the month in progress, and a little history. */
@@ -34,7 +35,7 @@ export function loadSave(): Saved {
     return {
       ...base,
       muted: d.muted === true,
-      run: validRun(d.run) ? d.run : null,
+      run: validRun(d.run) ? migrateRun(d.run, content.config.adapt.enabled) : null,
       best: typeof d.best === 'number' ? d.best : null,
       played: typeof d.played === 'number' ? d.played : 0,
     }

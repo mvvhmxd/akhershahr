@@ -1,3 +1,4 @@
+import { cardFactor, emptyProfile, recordBorrow, recordChoice, resolveWeekStyle } from './profile'
 import {
   CATEGORIES, STATS,
   type Card, type CardView, type Content, type Cond, type CostSpec, type DayResult, type DebtSource, type Effects,
@@ -136,7 +137,7 @@ export function check(content: Content, s: RunState, c: Cond | undefined): boole
 }
 
 // ─── run lifecycle ─────────────────────────────────────────────────────────
-export function createRun(content: Content, seed: number, unranked = false): RunState {
+export function createRun(content: Content, seed: number, unranked = false, adapt = content.config.adapt.enabled, roomRun = false): RunState {
   const c = content.config
   const s: RunState = {
     v: 1, seed, rng: (Math.imul(seed, 2654435761) ^ 0x9e3779b9) >>> 0, day: 0, phase: 'morning',
@@ -150,6 +151,7 @@ export function createRun(content: Content, seed: number, unranked = false): Run
     dayStart: { money: 0, net: 0, debt: 0, stats: { health: c.start.health, morale: c.start.morale, education: c.start.education } },
     history: [], ticker: null, momentsUsed: [], moment: null, tags: [], lastNote: null,
     endReason: null, ending: null, choices: 0, unranked, log: [],
+    profile: emptyProfile(), styleByWeek: {}, adapt, roomRun,
   }
   for (let i = 0; i < 3; i += 1) random(s)
   for (const card of [...content.decisions, ...content.events]) {
@@ -192,6 +194,9 @@ export function beginDay(content: Content, s: RunState): void {
   }
   s.dayStart = { money: s.money, net: net(s), debt: totalDebt(s), stats: { ...s.stats } }
 
+  // From week 2 the style (own profile, or one a room host set) shifts the random pools' weights.
+  const style = resolveWeekStyle(content, s)
+  const factor = (card: Card) => (style ? cardFactor(content, style, card.id) : 1)
   // Today's cards: chains and fixed cards first, then at most one random shock, then random decisions.
   const forced: Card[] = []
   const add = (card: Card) => { if (!forced.includes(card) && canShow(content, s, card)) forced.push(card) }
@@ -208,7 +213,7 @@ export function beginDay(content: Content, s: RunState): void {
       ;[pool[i], pool[j]] = [pool[j], pool[i]]
     }
     for (const e of pool) {
-      if (random(s) < (e.chance ?? 0) * c.rules.shockRate) {
+      if (random(s) < (e.chance ?? 0) * c.rules.shockRate * factor(e)) {
         add(e)
         break
       }
@@ -219,7 +224,7 @@ export function beginDay(content: Content, s: RunState): void {
   while (forced.length < target) {
     const pool = content.decisions.filter(d => d.kind === 'decision' && !d.chainOnly && !d.days && !d.guaranteed &&
       inWindow(d, s.day) && canShow(content, s, d) && !forced.includes(d))
-    const pick = pickWeighted(s, pool, d => d.weight ?? 1)
+    const pick = pickWeighted(s, pool, d => (d.weight ?? 1) * factor(d))
     if (!pick) break
     forced.push(pick)
   }
@@ -383,6 +388,8 @@ export function choose(content: Content, s: RunState, optionId: string): ChoiceR
     s.seen[BORROW_CARD] = (s.seen[BORROW_CARD] ?? 0) + 1
     return result(null, true)
   }
+  const credit = creditAvailable(content, s)
+  const peers = card.options.filter(x => check(content, s, x.when)).map(x => resolveCost(content, s, x.cost)).filter(x => x <= s.money + credit)
   s.money -= cost
   if (cost > 0) s.ledger.push({ label: card.title, amount: -cost })
   applyEffects(content, s, o.effects, card.title)
@@ -398,6 +405,7 @@ export function choose(content: Content, s: RunState, optionId: string): ChoiceR
       }
     }
   }
+  recordChoice(content, s, card.id, o, cost, peers)
   s.choices += 1
   s.log.push({ day: s.day, card: card.id, option: o.id })
   s.lastNote = note
@@ -429,6 +437,7 @@ function chooseBorrow(content: Content, s: RunState, card: Card, optionId: strin
   const amount = amounts[optionId as keyof typeof amounts] ?? 0
   if (amount <= 0) throw new Error(`Borrow source ${optionId} unavailable`)
   s.money += amount
+  recordBorrow(s.profile)
   if (optionId === 'brother') { s.debts.brother += amount; s.flags.push('brotherUsed') }
   if (optionId === 'grocer') s.debts.grocer += amount
   if (optionId === 'ring') { s.flags.push('ringSold'); s.counters.assetSold = (s.counters.assetSold ?? 0) + amount }
