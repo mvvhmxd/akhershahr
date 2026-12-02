@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: end-of-the-month
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && pnpm install && pnpm run build
+    startCommand: node server/index.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22.12.0"
+      - key: ROOM_TTL
+        value: "7200"

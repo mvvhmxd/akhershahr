@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": { "node": ">=22.12" },
   "scripts": {
     "dev": "node scripts/manus-game-assets/restore.mjs && vite",
     "build": "node scripts/manus-game-assets/restore.mjs && node scripts/manus-game-sharing/build.mjs",
@@ -10,10 +11,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "smoke": "node scripts/smoke.mjs",
+    "server": "node server/index.mjs",
     "manus:build-source": "tsc --noEmit && vite build && node scripts/check-size.mjs",
     "tune": "TUNE_RUNS=2000 vitest run tests/balance.test.ts"
   },
   "dependencies": {
+    "qrcode-generator": "^2.0.4",
     "three": "^0.186.1"
   },
   "devDependencies": {

@@ -1,0 +1,15 @@
+PASS  5 phones joined the lobby, floors 1,2,3,4,5
+PASS  every phone left the waiting screen for day 1 when the host started
+PASS  all 5 phones reached the end screen
+PASS  all phones played the room seed 56102 (no desync of seed)
+PASS  room phase is "finished" once every phone ended
+PASS  server shows every player ended
+  #1 floor 1 Phone 1: finished total -864 (day 30, ranked true)
+  #2 floor 2 أحمد: finished total -864 (day 30, ranked true)
+  #3 floor 3 Phone 3: finished total -864 (day 30, ranked true)
+  #4 floor 4 Phone 4: finished total -864 (day 30, ranked true)
+  #5 floor 5 Phone 5: finished total -864 (day 30, ranked true)
+PASS  identical inputs on the same seed gave identical results on all phones (finished:-864:30)
+PASS  no page errors
+
+ALL CHECKS PASSED

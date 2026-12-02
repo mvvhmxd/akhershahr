@@ -1,0 +1,19 @@
+  row: [host-row first] ١ سلمىالدور ١ يوم ١٥ ١٥٬٨٦٠
+  row: [host-row] ٢ كريمالدور ٥ يوم ١٥ ١٣٬٠٠٠
+  row: [host-row off] ٣ Omarالدور ٢مش متصل يوم ١٥ ١١٬٤٧٠
+  row: [host-row rent] ٤ هدىالدور ٣الإيجار مندفعش خلّص ١٬١١٠
+  row: [host-row unranked] · Youssefالدور ٤ يوم ١٥ ٢٣٬١٠٠
+PASS  rent-unpaid player shows the rent mark
+PASS  unranked player listed last, greyed
+PASS  offline phone dimmed with the offline tag
+PASS  rent-unpaid player at the bottom of the ranked list
+  final #1: ١ سلمىالدور ١ خلّص ١٥٬٨٦٠
+  final #2: ٢ Omarالدور ٢مش متصل خلّص ١١٬٤٧٠
+  final #3: ٣ كريمالدور ٥وقف عند يوم ١٨ يوم ١٨ ١٣٬٠٠٠
+  final #4: ٤ هدىالدور ٣الإيجار مندفعش خلّص ١٬١١٠
+  final #5: · Youssefالدور ٤ خلّص ٢٣٬١٠٠
+PASS  final order: finished > stopped mid-month > rent > unranked
+PASS  stopped player tagged with the day they stopped
+page errors: none
+
+ALL CHECKS PASSED

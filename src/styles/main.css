@@ -270,3 +270,105 @@ html[lang='en'] .score-head b { font-weight: 900; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ─── live room (phone) ─────────────────────────────────────────────── */
+/* The chip sits in a strip reserved above the HUD during play, so it never covers the HUD. */
+.room-chip { position: fixed; z-index: 5; left: 50%; top: calc(var(--safe-t) + 3px); transform: translateX(-50%); padding: 2px 10px; border-radius: 999px;
+  line-height: 16px; max-width: calc(100vw - 16px); overflow: hidden; text-overflow: ellipsis;
+  background: rgba(246, 242, 234, 0.92); border: 1px solid rgba(43, 38, 34, 0.35); font-size: 11px; font-weight: 700; color: var(--ink-soft); pointer-events: none; white-space: nowrap; }
+.room-chip[hidden] { display: none; }
+.room-chip.off { color: var(--red); border-color: var(--red); }
+.join-form { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.field-label { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.field { min-height: 54px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: 16px; background: #fff; font: inherit; font-size: 18px; font-weight: 700; color: var(--ink); }
+.field:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.room-error { margin: 10px 0 0; color: var(--red); font-weight: 700; font-size: 14px; }
+.floor-badge { display: inline-block; margin: 8px 0 0; padding: 4px 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--mint); font-weight: 800; }
+.room-count { margin: 10px 0 0; font-size: 13px; color: var(--ink-soft); }
+/* Play: reserve a strip above the HUD for the room chip (Part A overlapped the HUD's top edge). */
+#ui.in-run:has(> .room-chip:not([hidden])) { padding-top: calc(28px + var(--safe-t)); }
+
+/* ─── host screen (?host=1): laptop/projector, landscape ─────────────── */
+body.host #ui { display: none; }
+.host { position: fixed; inset: 0; pointer-events: none; font-size: clamp(14px, 2vh, 24px); color: var(--ink); }
+.host button { pointer-events: auto; }
+.host-top { position: absolute; top: 2.2vh; inset-inline-end: 1.6vw; display: flex; align-items: center; gap: 0.8em; pointer-events: auto; }
+.host-brand { font-family: var(--display); font-size: 1.7em; color: var(--paper); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); }
+.host-link { font-size: 0.8em; font-weight: 700; color: #ffd9a0; }
+.host-top .lang-btn { background: var(--paper); height: 2.1em; font-size: 0.85em; }
+.host-panel { position: absolute; top: 3vh; bottom: 3vh; inset-inline-start: 1.6vw; width: calc(40vw - 3.2vw); display: flex; flex-direction: column; gap: 0.9vh;
+  padding: 2.4vh 1.6vw; background: rgb(246, 242, 234); border: 2px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 var(--ink), 0 14px 40px rgba(0, 0, 0, 0.35);
+  pointer-events: auto; overflow: hidden; transition: opacity 0.6s, transform 0.6s; }
+.host.full .host-panel { opacity: 0; transform: translateY(2vh); pointer-events: none; }
+.host-panel h1, .host-panel h2 { margin: 0; font-family: var(--display); font-weight: 400; line-height: 1.15; }
+.host-panel h1 { font-size: 3.4em; text-align: center; }
+.host-panel h1::after { content: ''; display: block; width: 4em; height: 0.18em; margin: 0.1em auto 0; border-radius: 6px; background: var(--money); }
+.host-panel h2 { font-size: 1.9em; }
+html[lang='en'] .host-panel h1, html[lang='en'] .host-panel h2 { font-weight: 900; }
+.host-panel p { margin: 0; }
+.host-intro { font-size: 1.05em; line-height: 1.6; color: var(--ink-soft); text-align: center; }
+.host-panel .btn { min-height: 2.8em; font-size: 1.15em; border-radius: 14px; }
+.host-panel .btn[disabled] { opacity: 0.45; cursor: default; box-shadow: 0 2px 0 var(--ink); }
+.host-panel .btn.armed { background: var(--red); color: #fff; }
+.host-actions { margin-top: auto; display: flex; gap: 0.8vw; }
+.host-actions .btn { flex: 1; }
+.host-center { margin: auto 0; display: flex; flex-direction: column; gap: 2vh; }
+.host-error { color: var(--red); font-weight: 700; text-align: center; }
+.host-qr { align-self: center; padding: 1.2vh; background: #fff; border: 2px solid var(--ink); border-radius: 14px; line-height: 0; }
+.host-qr svg { width: min(38vh, 26vw); height: auto; display: block; }
+.host-scan { text-align: center; font-weight: 800; font-size: 1.15em; }
+.host-code { text-align: center; direction: ltr; font-family: var(--body); font-weight: 900; font-size: 4.2em; letter-spacing: 0.18em; line-height: 1; padding-inline-start: 0.18em; }
+.host-url { text-align: center; font-size: 0.85em; color: var(--ink-soft); }
+.host-url bdi { font-weight: 700; color: var(--ink); }
+.host-count { text-align: center; font-weight: 700; color: var(--ink-soft); }
+.host-names { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4em; }
+.host-names span { padding: 0.1em 0.7em; border-radius: 999px; background: var(--mint); border: 1.5px solid var(--ink); font-weight: 700; font-size: 0.9em; }
+.host-list { display: flex; flex-direction: column; gap: 0.7vh; overflow: hidden; min-height: 0; }
+.host-row { display: grid; grid-template-columns: 2em minmax(0, 1fr) auto 6.5em 4.6em; align-items: center; gap: 0.7vw; padding: 0.55vh 0.7vw;
+  background: #fff; border: 1.5px solid rgba(43, 38, 34, 0.25); border-inline-start: 6px solid var(--concrete); border-radius: 12px; }
+.host-row .rank { font-family: var(--display); font-size: 1.5em; text-align: center; }
+.host-row .host-who { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.host-row .host-who b { font-size: 1.1em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.host-row .host-who small { font-size: 0.75em; color: var(--ink-soft); font-weight: 700; }
+.host-row .day { font-size: 0.85em; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+.host-row .bars { display: flex; flex-direction: column; gap: 3px; }
+.host-row .bar { flex: none; height: 0.42em; min-width: 0; }
+.host-row .bar.mid i { background: var(--amber); }
+.host-row .bar.low i { background: var(--red); }
+.host-row .total { text-align: end; font-weight: 900; font-size: 1.25em; font-variant-numeric: tabular-nums; }
+.host-row.first { border-inline-start-color: var(--money); }
+.host-row.first .total { color: var(--money-dark); }
+.host-row.rent { border-inline-start-color: var(--red); }
+.host-row.rent .rank { color: var(--red); }
+.host-row .tag { display: inline-block; margin-inline-start: 0.4em; padding: 0 0.5em; border-radius: 6px; font-size: 0.95em; }
+.host-row .tag.rent { background: var(--red); color: #fff; }
+.host-row .tag.off { background: var(--paper-2); color: var(--ink-soft); }
+.host-row.unranked { opacity: 0.55; filter: grayscale(1); }
+.host-row.off { opacity: 0.5; }
+.host-row.unranked.off { opacity: 0.4; }
+.host-sep { font-size: 0.8em; color: var(--ink-soft); font-weight: 700; padding: 0.4vh 0.3vw 0; }
+.host-labels { position: absolute; inset: 0; overflow: hidden; }
+.floor-tag { position: absolute; left: 0; top: 0; padding: 0.12em 0.8em; border-radius: 999px; background: rgba(246, 242, 234, 0.95); border: 2px solid var(--ink);
+  font-weight: 800; white-space: nowrap; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45); opacity: 0; transition: opacity 0.6s; will-change: transform; }
+.floor-tag.on { opacity: 1; }
+.floor-tag.off { opacity: 0.55; }
+.floor-tag.win { background: var(--money); color: #fff; border-color: #0a4f2b; }
+.floor-tag i { font-style: normal; font-family: var(--display); margin-inline-end: 0.4em; }
+.host-banner { position: absolute; bottom: 5vh; inset-inline-end: 0; width: 60vw; display: flex; justify-content: center; transition: width 0.9s; }
+.host.full .host-banner { width: 100vw; }
+.host-banner span { padding: 0.5em 1.4em; border-radius: 16px; background: var(--ink); color: var(--paper); font-weight: 800; font-size: 1.3em; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  animation: rise 0.4s cubic-bezier(.2, .9, .3, 1.1); }
+.host-banner[hidden] { display: none; }
+.host-winner { position: absolute; top: 4vh; inset-inline-end: 0; width: 60vw; text-align: center; z-index: 2; color: var(--paper); text-shadow: 0 3px 0 rgba(0, 0, 0, 0.55); transition: width 0.9s; }
+.host.full .host-winner { width: 100vw; }
+.host-winner[hidden] { display: none; }
+.host-winner small { display: block; font-weight: 800; font-size: 1.3em; color: #c9f5dc; }
+.host-winner b { display: block; font-family: var(--display); font-weight: 400; font-size: 4.6em; line-height: 1.1; }
+html[lang='en'] .host-winner b { font-weight: 900; }
+.host-winner span { display: inline-block; margin-top: 0.3em; padding: 0.15em 0.9em; border-radius: 999px; background: var(--money); color: #fff; font-weight: 900; font-size: 1.6em; text-shadow: none; }
+
+/* Reveal readability: a dark plate behind the winner's name, rank as its own badge (no bidi mix-up). */
+.host-winner > * { position: relative; }
+.host-winner::before { content: ''; position: absolute; inset: -1.4vh calc(50% - min(19vw, 20em)); border-radius: 26px; background: rgba(24, 20, 30, 0.86); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45); }
+.host.full .host-winner::before { inset: -1.4vh calc(50% - min(18vw, 22em)); }
+.host-labels i.rk { display: inline-grid; place-items: center; min-width: 1.5em; height: 1.6em; margin-inline-end: 0.35em; border-radius: 999px; background: var(--ink); color: var(--paper); font-style: normal; font-weight: 900; font-size: 1.05em; line-height: 1; }

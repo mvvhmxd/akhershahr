@@ -1,0 +1,21 @@
+PASS  host opened room TMHC; QR and code on screen
+PASS  host token kept in sessionStorage, not in the URL
+      QR encodes http://127.0.0.1:53746/?room=TMHC
+PASS  host reload resumed the same room (control kept)
+PASS  five families moved in (two queued joins played back to back)
+PASS  host Start moved every phone to day 1
+PASS  phone chip visible and clear of the HUD at 390x844 (chip 3..25, hud 28..165)
+PASS  phones paused mid-month (paused, paused, paused, paused, paused)
+PASS  standings show 5 rows
+PASS  phones 1-4 reached the end screen (end, end, end, end, paused)
+PASS  room still running while phone 5 plays (phase running)
+PASS  room finished from the host (two-tap Finish now)
+  #1 floor 1 Amal: finished total -590 (day 30, ranked true, ended true)
+  #2 floor 4 فاطمة الزهراء: finished total -590 (day 30, ranked true, ended true)
+  #3 floor 2 أحمد: finished total -731 (day 30, ranked true, ended true)
+  #4 floor 3 Mona: finished total -3573 (day 30, ranked true, ended true)
+  #5 floor 5 Karim: finished total 4678 (day 17, ranked true, ended false)
+PASS  final list follows the server standings order
+page errors: none
+
+ALL CHECKS PASSED

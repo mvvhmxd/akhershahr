@@ -1,0 +1,9 @@
+  before drop: {"day":5,"money":8651,"seed":28386}
+PASS  server shows the dropped phone as offline
+  after rejoin: {"day":5,"money":8651,"seed":28386,"chip":"أوضة KAAB · الدور ١"}
+PASS  phone continues from its saved day, money and room seed
+PASS  same player back online, no duplicate created
+PASS  room chip shows the room again
+page errors: none
+
+ALL CHECKS PASSED

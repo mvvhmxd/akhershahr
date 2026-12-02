@@ -8,6 +8,7 @@ import type { CardView, Lang, LedgerLine, Member, RunState, StatKey, Text } from
 import { STATS } from '../sim/types'
 import { scoreRun } from '../sim/score'
 import { defaultSave, loadSave, writeSave, type Saved } from '../store'
+import { RoomClient, RoomRequestError, loadSession, roomCodeFromUrl, saveSession, type RoomState } from '../net/roomClient'
 import { icon } from './icons'
 import { shareResult } from './share'
 import { dateLine, esc, fill, money, num, t, WHO } from './strings'
@@ -21,7 +22,7 @@ export type SceneHooks = {
   setFreeRect(rect: { x: number; y: number; w: number; h: number }): void
 }
 
-type Screen = 'title' | 'morning' | 'card' | 'note' | 'evening' | 'end' | 'menu'
+type Screen = 'join' | 'wait' | 'title' | 'morning' | 'card' | 'note' | 'evening' | 'end' | 'menu'
 type Note = { title: Text; choice: Text | null; note: Text | null; spent: number; gained: number; deltas: Record<StatKey, number> }
 
 const KIND_LABEL: Record<string, Text> = {
@@ -47,11 +48,13 @@ export class App {
   private loadFailed = false
   private toastTimer = 0
   private busy = false
+  /** Live-room state; null in solo play (no ?room= in the address). */
+  private room: { code: string; client: RoomClient; joined: boolean; joining: boolean; link: boolean; error: string; draft: string; players: number } | null = null
   onRetryLoad?: () => void
 
   private el: {
     hud: HTMLElement; money: HTMLElement; day: HTMLElement; stats: HTMLElement; sheet: HTMLElement
-    lang: HTMLButtonElement; mute: HTMLButtonElement; menu: HTMLButtonElement; toast: HTMLElement
+    lang: HTMLButtonElement; mute: HTMLButtonElement; menu: HTMLButtonElement; toast: HTMLElement; chip: HTMLElement
   }
 
   constructor(private root: HTMLElement, private audio: Audio) {
@@ -70,18 +73,137 @@ export class App {
         <div class="stats"></div>
       </header>
       <section class="sheet" role="dialog" aria-modal="false"></section>
-      <div class="toast" role="status" hidden></div>`
+      <div class="toast" role="status" hidden></div>
+      <div class="room-chip" hidden></div>`
     const q = <T extends HTMLElement>(s: string) => root.querySelector(s) as T
     this.el = {
       hud: q('.hud'), money: q('.money-num'), day: q('.day-line'), stats: q('.stats'), sheet: q('.sheet'),
-      lang: q('[data-act="lang"]'), mute: q('[data-act="mute"]'), menu: q('[data-act="menu"]'), toast: q('.toast'),
+      lang: q('[data-act="lang"]'), mute: q('[data-act="mute"]'), menu: q('[data-act="menu"]'), toast: q('.toast'), chip: q('.room-chip'),
     }
     root.addEventListener('click', e => this.onClick(e))
     window.addEventListener('keydown', e => this.onKey(e))
     new ResizeObserver(() => this.reportFreeRect()).observe(this.el.sheet)
     window.addEventListener('resize', () => this.reportFreeRect())
     this.applyLang()
-    this.route(this.save.run && this.save.run.phase !== 'ended' ? 'title' : 'title')
+    root.addEventListener('submit', e => this.onSubmit(e))
+    const code = roomCodeFromUrl()
+    if (!code) { this.route('title'); return }
+    const session = loadSession(code)
+    this.room = { code, client: new RoomClient(code), joined: false, joining: false, link: true, error: '', draft: session?.name ?? '', players: 0 }
+    if (session) {
+      this.route('wait')
+      void this.joinRoom(session.name, session.playerId)
+    } else this.route('join')
+  }
+
+  // ─── live room (story 002): phone side ─────────────────────────────────────
+  private onSubmit(e: Event): void {
+    const form = (e.target as HTMLElement).closest<HTMLFormElement>('[data-form="join"]')
+    if (!form || !this.room) return
+    e.preventDefault()
+    this.audio.unlock()
+    const name = String(new FormData(form).get('name') ?? '').trim()
+    this.room.draft = name
+    // A saved player id makes a retry after a network failure a rejoin, not a second player.
+    void this.joinRoom(name, loadSession(this.room.code)?.playerId)
+  }
+
+  private async joinRoom(name: string, playerId?: string): Promise<void> {
+    const r = this.room
+    if (!r || r.joining) return
+    r.joining = true
+    r.error = ''
+    try {
+      const j = await r.client.join(name, playerId)
+      const me = j.state.players.find(p => p.id === j.playerId)
+      saveSession({ code: r.code, playerId: j.playerId, name: me?.name ?? name })
+      r.draft = me?.name ?? name
+      r.joined = true
+      r.client.onState = s => this.onRoomState(s)
+      r.client.onLink = up => { r.link = up; this.updateChip() }
+      this.updateChip()
+      this.onRoomState(j.state)
+    } catch (err) {
+      r.error = err instanceof RoomRequestError ? err.error : 'network'
+      this.route('join')
+    } finally {
+      r.joining = false
+    }
+  }
+
+  /** The server pushed the room state: start, resume or keep waiting. Standings are for the host screen, not the phone. */
+  private onRoomState(s: RoomState): void {
+    const r = this.room
+    if (!r?.joined) return
+    r.players = s.players.length
+    this.updateChip()
+    const mine = this.run?.seed === s.seed ? this.run : null
+    const waiting = this.screen === 'wait' || this.screen === 'join'
+    if (!waiting) return
+    if (s.phase === 'lobby') {
+      const count = this.screen === 'wait' ? this.el.sheet.querySelector('.room-count') : null
+      if (count) count.textContent = t('inRoom', this.lang, { n: r.players })
+      else this.route('wait')
+      return
+    }
+    if (mine) {
+      this.setMoney(mine.money, false)
+      this.resume()
+      this.reportProgress(mine.phase === 'ended')
+    } else if (s.phase === 'running') this.startMonth(s.seed)
+    else this.route('wait')
+  }
+
+  /** Tells the server how this phone is doing: score from scoreRun, plus day and stats. */
+  private reportProgress(ended = false): void {
+    const r = this.room
+    const s = this.run
+    if (!r?.joined || !s || s.seed !== r.client.seed) return
+    const sc = scoreRun(content, s)
+    r.client.report({
+      day: s.day, total: sc.total, tier: sc.tier, ranked: sc.ranked, net: net(s), ended,
+      stats: { health: Math.round(s.stats.health), morale: Math.round(s.stats.morale), education: Math.round(s.stats.education) },
+    })
+  }
+
+  private updateChip(): void {
+    const r = this.room
+    const chip = this.el.chip
+    if (!chip) return
+    chip.hidden = !r?.joined
+    if (!r?.joined) return
+    chip.classList.toggle('off', !r.link)
+    chip.textContent = t('roomChip', this.lang, { code: r.code, floor: r.client.floor })
+  }
+
+  private joinHtml(): string {
+    const L = this.lang
+    const r = this.room!
+    const key = ({ room_not_found: 'roomNotFound', room_full: 'roomFull', already_started: 'roomStarted' } as const)[r.error as 'room_full'] ?? 'roomNetwork'
+    return `
+      <div class="title-top"><button class="icon-btn lang-btn" data-act="lang">${esc(t('language', L))}</button></div>
+      <p class="eyebrow">${esc(t('roomEyebrow', L, { code: r.code }))}</p>
+      <h2 class="sheet-title">${esc(t('joinTitle', L))}</h2>
+      <p class="how">${esc(t('joinHint', L))}</p>
+      <form class="join-form" data-form="join">
+        <label class="field-label" for="room-name">${esc(t('yourName', L))}</label>
+        <input id="room-name" class="field" name="name" maxlength="16" autocomplete="nickname" required value="${esc(r.draft)}">
+        <button class="btn primary wide" type="submit" data-primary>${esc(t('joinBtn', L))}</button>
+      </form>
+      ${r.error ? `<p class="room-error" role="alert">${esc(t(key, L))}</p>` : ''}`
+  }
+
+  private waitHtml(): string {
+    const L = this.lang
+    const r = this.room!
+    if (!r.joined) return `<p class="eyebrow">${esc(t('roomEyebrow', L, { code: r.code }))}</p><h2 class="sheet-title">${esc(t('connecting', L))}</h2>`
+    const finished = r.client.state?.phase === 'finished'
+    return `
+      <p class="eyebrow">${esc(t('roomEyebrow', L, { code: r.code }))}</p>
+      <h2 class="sheet-title">${esc(r.draft)}</h2>
+      <p class="floor-badge">${esc(t('yourFloor', L, { n: r.client.floor }))}</p>
+      <p class="how">${esc(t(finished ? 'roomFinished' : 'waitHost', L))}</p>
+      <p class="room-count">${esc(t('inRoom', L, { n: r.players }))}</p>`
   }
 
   // ─── public ──────────────────────────────────────────────────────────────
@@ -135,12 +257,14 @@ export class App {
   private route(screen: Screen): void {
     if (screen !== 'menu') this.screen = screen
     const s = this.run
-    const inRun = screen !== 'title' && !!s
+    const inRun = screen !== 'title' && screen !== 'join' && screen !== 'wait' && !!s
     this.el.hud.hidden = !inRun || screen === 'end'
     this.root.classList.toggle('in-run', inRun && screen !== 'end')
     this.root.dataset.screen = screen
     let html = ''
     if (screen === 'title') html = this.titleHtml()
+    else if (screen === 'join' && this.room) html = this.joinHtml()
+    else if (screen === 'wait' && this.room) html = this.waitHtml()
     else if (screen === 'menu') html = this.menuHtml()
     else if (s) {
       if (screen === 'morning') html = this.morningHtml(s)
@@ -192,6 +316,7 @@ export class App {
     this.setMoney(this.save.run.money, true)
     this.audio.play('morning')
     this.route('morning')
+    this.reportProgress()
   }
 
   private persist(): void {
@@ -236,9 +361,11 @@ export class App {
         this.route(this.back)
         break
       case 'new':
+        if (this.room) return
         this.startMonth(randomSeed())
         break
       case 'seed':
+        if (this.room) return
         this.startMonth(Number(target?.dataset.seed) || randomSeed())
         break
       case 'continue':
@@ -246,10 +373,10 @@ export class App {
         this.resume()
         break
       case 'restart':
-        if (s) this.startMonth(s.seed)
+        if (s && !this.room) this.startMonth(s.seed)
         break
       case 'quit':
-        this.route('title')
+        if (!this.room) this.route('title')
         break
       case 'start-day':
         if (!s) return
@@ -349,6 +476,7 @@ export class App {
     if (!s) return
     if (s.phase === 'cards') endDay(content, s)
     this.persist()
+    this.reportProgress()
     this.setMoney(s.money, true)
     this.audio.play('night')
     this.route('evening')
@@ -360,6 +488,7 @@ export class App {
     const result = net(s)
     if (!s.unranked) this.save.best = this.save.best === null ? result : Math.max(this.save.best, result)
     this.persist()
+    this.reportProgress(true)
     this.audio.play('end')
     const tone = content.endings.find(e => e.id === s.ending)?.tone
     this.scene?.react('family', tone === 'hard' ? 'bad' : 'good')
@@ -422,7 +551,7 @@ export class App {
     if (!sc) return
     const s = this.run
     const screen = this.screen
-    if (!s || screen === 'title') {
+    if (!s || screen === 'title' || screen === 'join' || screen === 'wait') {
       sc.setMood('morning')
       sc.focus(null)
       sc.setDay(1, content.config.start.meter, false)
@@ -466,6 +595,7 @@ export class App {
     this.el.mute.innerHTML = icon(this.save.muted ? 'mute' : 'sound', 26, t('sound', L))
     this.el.mute.setAttribute('aria-pressed', String(this.save.muted))
     this.el.money.textContent = money(this.shownMoney, L)
+    this.updateChip()
   }
 
   private toast(text: string): void {
@@ -562,9 +692,9 @@ export class App {
         <button class="btn primary" data-act="close-menu" data-primary>${esc(t('back', L))}</button>
         <button class="btn" data-act="lang">${esc(t('language', L))}</button>
         <button class="btn" data-act="mute">${icon(this.save.muted ? 'mute' : 'sound', 22)} ${esc(t('sound', L))}</button>
-        <button class="btn ghost" data-act="restart">${esc(t('restart', L))}</button>
+        ${this.room ? '' : `<button class="btn ghost" data-act="restart">${esc(t('restart', L))}</button>
         <button class="btn ghost" data-act="new">${esc(t('again', L))}</button>
-        <button class="btn ghost" data-act="quit">${esc(t('quit', L))}</button>
+        <button class="btn ghost" data-act="quit">${esc(t('quit', L))}</button>`}
       </div>
       ${this.run ? `<p class="seed-line">${esc(t('monthNo', L, { seed: String(this.run.seed) }))}</p>` : ''}`
   }
@@ -703,13 +833,13 @@ export class App {
         ${this.scoreHtml(s)}
         <div class="actions">
           <button class="btn primary" data-act="share" data-primary>${icon('share', 22)} ${esc(t('share', L))}</button>
-          <button class="btn" data-act="restart">${esc(t('replay', L))}</button>
-          <button class="btn ghost" data-act="new">${esc(t('again', L))}</button>
+          ${this.room ? '' : `<button class="btn" data-act="restart">${esc(t('replay', L))}</button>
+          <button class="btn ghost" data-act="new">${esc(t('again', L))}</button>`}
         </div>
         <h3 class="facts-title">${esc(t('facts', L))}</h3>
         <ul class="facts">${facts}</ul>
         <p class="seed-line">${esc(t('monthNo', L, { seed: String(s.seed) }))}${s.unranked ? ` · ${esc(t('tuned', L))}` : ''}</p>
-        <button class="link-btn" data-act="quit">${esc(t('quit', L))}</button>
+        ${this.room ? '' : `<button class="link-btn" data-act="quit">${esc(t('quit', L))}</button>`}
       </div>`
   }
 }

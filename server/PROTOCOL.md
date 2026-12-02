@@ -1,0 +1,63 @@
+# Live rooms protocol (story 002)
+
+One Node process (`node server/index.mjs`, `pnpm run server`) serves the built game (`dist/`) and this API from one origin, so there is no CORS. Env: `PORT` (default 8787), `ROOM_TTL` (seconds idle before a room is deleted, default 7200). Tunables (max players, name length, rate limit, windows) are in the `CONFIG` object at the top of `server/rooms.mjs`. State is in memory: a restart loses every room.
+
+**Trust model.** This is a demo. The server validates shape and ranges of what phones report, not the sim: a determined player can post any score. Room state (including every player's id) is readable by anyone who knows the room code. Only `hostToken` is secret.
+
+All bodies are JSON (`content-type: application/json`, max 4 KB). Errors are `{ "error": "<code>" }` with the HTTP status. Rate limit: 60 requests per 10 s per IP (X-Forwarded-For first entry when present) -> 429 `rate_limited`.
+
+## Endpoints
+
+| Method and path | Body | Success | Errors |
+|---|---|---|---|
+| `GET /healthz` | | `{ok:true, rooms:n}` | |
+| `POST /api/rooms` | none | 201 `{code, hostToken, seed}` | 503 `too_many_rooms` |
+| `GET /api/rooms/:code` | | 200 room state | 404 `room_not_found` |
+| `GET /api/rooms/:code/events` | | SSE stream (below) | 404 |
+| `GET /api/rooms/:code/events?playerId=ID` | | SSE stream, marks that player connected while open | 404 `player_not_found` |
+| `POST /api/rooms/:code/join` | `{name, playerId?}` | 200 `{playerId, floor, seed, state}` | 404, 409 `room_full`, 409 `already_started` |
+| `POST /api/rooms/:code/start` | `{hostToken}` | 200 room state (lobby -> running) | 403 `bad_host_token`, 409 `not_in_lobby`, 409 `no_players` |
+| `POST /api/rooms/:code/finish` | `{hostToken}` | 200 room state (running -> finished) | 403, 409 `not_running` |
+| `POST /api/rooms/:code/progress` | `{playerId, day, total, tier, ranked, net, stats:{health,morale,education}, ended}` | 200 `{ok:true}` | 400 `bad_progress`, 404 `player_not_found`, 409 `not_running` / `already_ended` / `day_went_back` |
+
+Codes are 4 uppercase letters from `ABCDEFGHJKMNPQRSTUVWXYZ` (no I, L, O). `:code` is case-insensitive. The host reads the QR URL as `<origin>/?room=<code>`.
+
+### Join
+- `name` is trimmed, control and format characters stripped, whitespace collapsed, cut to 16 characters; an empty name becomes `Player`; a name already in the room (case-insensitive) becomes `Name 2`, `Name 3`...
+- Max 8 players; floors are 1..8 from the bottom, the lowest free number, never reused or changed.
+- A known `playerId` (rejoin) returns the same floor, name and last progress and works in any phase. A new player is accepted only in `lobby`.
+- `seed` is the same for everyone: server-picked integer in 1..99998 (same range as the game's `randomSeed()`).
+
+### Progress
+The phone computes the score with `scoreRun` and reports after every day and at the end. Fields: `day` int 0..99, `total` int within +/-10,000,000, `tier` `'finished'|'rent'`, `ranked` bool (false for Tweak-tuned runs), `net` number (money saved), `stats` each 0..100, `ended` bool. Accepted only while the room is `running`, never after `ended:true`, never with a lower `day` than the last report.
+
+## Room state (what every client receives)
+
+```json
+{
+  "code": "KQRT", "phase": "lobby | running | finished", "seed": 4242,
+  "players": [{ "id": "a1b2...", "name": "Amal", "floor": 1, "joinedAt": 1760000000000,
+                "day": 3, "total": 500, "tier": "finished | rent", "ranked": true, "net": 1000,
+                "stats": { "health": 60, "morale": 55, "education": 50 }, "ended": false, "connected": true }],
+  "standings": ["player id", "..."]
+}
+```
+
+- `players` is in join order. Before the first report a player is `day 0, total 0, tier "finished", ranked true, stats 0, ended false`.
+- `standings` lists player ids best first: players who played the whole month (`ended`, not `rent`), then players who have not ended (still playing, or stopped when the host finished), then `rent`; inside each group higher `total`, ties by lower floor; ranked players first, then unranked players (`ranked:false`) by floor. Mirrors `compareScores` in `src/sim/score.ts`; the implementation is `standings()` in `server/rooms.mjs`.
+- `connected` is true while the player's SSE stream is open or they joined/posted in the last 20 s.
+- `phase` becomes `running` on host start, and `finished` when the host posts `/finish`, or when at least one player is connected and every connected player has `ended`. A phone that was disconnected for over 20 s when the others finish does not hold the room open; it can still rejoin and see `finished`, but cannot report.
+- The host token is never in any state.
+
+## SSE
+`GET /api/rooms/:code/events` (optionally `?playerId=`) replies `text/event-stream`. First line `retry: 2000`. Immediately after, and after every change (join, start, progress, finish, a stream opening or closing, a `connected` flag timing out), one event:
+
+```
+event: state
+data: <the full room state JSON>
+```
+
+Comment lines `: ka` every 15 s keep proxies open. `Last-Event-ID` is not used: every event is a full snapshot, so a reconnect (EventSource does it automatically) just gets the current state.
+
+### Opening the stream as a host (no player)
+Omit `playerId`: `new EventSource('/api/rooms/KQRT/events')`. A host does not need the token to watch, only to `start` and `finish`. Keep `hostToken` from `POST /api/rooms` in memory or `sessionStorage` and never put it in the QR or the URL.

@@ -27,6 +27,15 @@ async function start(): Promise<void> {
   progress(0.1)
   await loadFonts()
   progress(0.5)
+  if (new URLSearchParams(location.search).get('host') === '1') {
+    // Host screen (laptop/projector): its own bundle chunk, the solo and phone paths below are untouched.
+    const { startHost } = await import('./ui/host')
+    await startHost(progress)
+    progress(1)
+    boot.classList.add('done')
+    window.setTimeout(() => boot.remove(), 500)
+    return
+  }
   const audio = new Audio()
   const app = new App(document.getElementById('ui')!, audio)
   app.onRetryLoad = () => location.reload()

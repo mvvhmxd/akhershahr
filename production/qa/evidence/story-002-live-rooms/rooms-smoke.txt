@@ -1,0 +1,53 @@
+PASS  room code is 4 unambiguous capitals (XWRF)
+PASS  server seed in game range (32805)
+PASS  host stream (no player) opens in lobby
+PASS  host token never appears in broadcast state
+PASS  join "Amal" -> 200
+PASS  join "Omar" -> 200
+PASS  join "أحمد" -> 200
+PASS  join "Omar" -> 200
+PASS  join "  Sara??  " -> 200
+PASS  join "Nour" -> 200
+PASS  floors 1..6 from the bottom in join order
+PASS  every player gets the room seed
+PASS  names: Arabic kept, duplicate uniquified, control chars stripped
+PASS  start with a bad hostToken is rejected
+PASS  start with no hostToken is rejected
+PASS  still in lobby after rejected start
+PASS  phone stream marks the player connected
+PASS  host start -> running
+PASS  running broadcast reaches the host stream
+PASS  new player joining after start is rejected
+PASS  second start is rejected
+PASS  host stream sees every player on day 3
+PASS  progress going back a day is rejected
+PASS  malformed progress is rejected
+PASS  out-of-range stats are rejected
+PASS  unknown player is rejected
+PASS  body over 4 KB is rejected (413)
+PASS  rejoin with the same playerId returns the same floor
+PASS  rejoin keeps last progress (day 3)
+PASS  rejoin keeps the original name
+PASS  reconnected phone stream delivers current state
+PASS  SSE for an unknown player is 404
+PASS  room stays running while one connected player has not ended
+PASS  host /finish -> finished
+PASS  finished broadcast reaches the host stream
+PASS  standings: finished by total, then rent, then unranked last
+PASS  unranked player is flagged ranked:false
+PASS  rent-tier player is flagged
+PASS  progress after finish is rejected
+PASS  phone stream and host stream agree
+PASS  rejoin after finish still works and shows finished
+PASS  long names cut to 16
+PASS  9th join is rejected (room_full)
+PASS  ... with error room_full
+PASS  room C started
+PASS  room C running with one of two ended
+PASS  room C finishes by itself when all have ended
+PASS  unknown room is 404
+PASS  /healthz is ok
+PASS  path traversal does not serve package.json
+PASS  rate limit answers 429 after the allowance
+
+ALL CHECKS PASSED
