@@ -86,6 +86,20 @@ export class App {
   // ─── public ──────────────────────────────────────────────────────────────
   get lang(): Lang { return this.save.lang }
   get run(): RunState | null { return this.save.run }
+  /** The screen on show, for the game-state hook. */
+  get currentScreen(): string { return this.root.dataset.screen ?? this.screen }
+
+  /** The game-state hook's key press: the same taps a player makes, without the double-tap guard. */
+  drive(code: string): void {
+    this.busy = false
+    if (code === 'Escape') return this.act('menu')
+    const sheet = this.el.sheet
+    let b: HTMLButtonElement | null = null
+    const n = /^Digit([1-4])$/.exec(code)
+    if (n) b = sheet.querySelectorAll<HTMLButtonElement>('[data-opt]:not([disabled])')[Number(n[1]) - 1] ?? null
+    else if (code === 'Enter' || code === 'Space') b = sheet.querySelector<HTMLButtonElement>('.btn.primary:not([disabled])')
+    b?.click()
+  }
 
   attachScene(scene: SceneHooks): void {
     this.scene = scene

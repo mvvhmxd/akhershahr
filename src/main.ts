@@ -1,6 +1,7 @@
 import './styles/main.css'
 import { Audio } from './engine/audio'
 import { GameLoop } from './engine/loop'
+import { createHook, install, manual } from './hook'
 import { FONTS } from './scene/assetTable'
 import type { Apartment } from './scene/apartment'
 import { App } from './ui/app'
@@ -70,7 +71,19 @@ async function start(): Promise<void> {
       }
     },
   })
-  loop.start()
+  if (!manual) loop.start()
+  install(createHook({
+    screen: () => app.currentScreen,
+    state: () => app.run,
+    press: code => app.drive(code),
+    frame: (seconds, draw) => {
+      app.frame(seconds)
+      if (scene) {
+        scene.update(seconds)
+        if (draw) scene.render()
+      }
+    },
+  }))
   // Read-only debug hook for the smoke test.
   ;(window as unknown as { __game: unknown }).__game = { app, scene }
 }
