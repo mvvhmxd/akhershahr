@@ -1,0 +1,154 @@
+{
+  "version": 2,
+  "groups": {
+    "apartment": {
+      "name": "Apartment props",
+      "order": 2
+    },
+    "family": {
+      "name": "Family characters",
+      "order": 1
+    },
+    "fonts": {
+      "name": "Interface fonts",
+      "order": 4
+    },
+    "share": {
+      "name": "Share",
+      "order": 50
+    },
+    "street": {
+      "name": "Street outside",
+      "order": 3
+    }
+  },
+  "bundles": {},
+  "assets": {
+    "assets/fonts/Cairo-Variable.woff2": {
+      "path": "/manus-storage/game/sha256/ee4269209818b6078f888dd799aab0877c74c5acd30e524db942b96442b1fe52.woff2",
+      "sha256": "sha256:ee4269209818b6078f888dd799aab0877c74c5acd30e524db942b96442b1fe52",
+      "size": 176956,
+      "assetType": "font",
+      "groupId": "fonts"
+    },
+    "assets/fonts/Lalezar-Regular.woff2": {
+      "path": "/manus-storage/game/sha256/e55f52f7c9c6812d5b906750767a95a1e25f06f1f37d9a7366d54d528999f459.woff2",
+      "sha256": "sha256:e55f52f7c9c6812d5b906750767a95a1e25f06f1f37d9a7366d54d528999f459",
+      "size": 83628,
+      "assetType": "font",
+      "groupId": "fonts"
+    },
+    "assets/models/family/hanan.glb": {
+      "path": "/manus-storage/game/sha256/fa45c3dba5d17bf41b6d77d563a0c030df48cea3ac05e91f48a45895cd2fc85d.glb",
+      "sha256": "sha256:fa45c3dba5d17bf41b6d77d563a0c030df48cea3ac05e91f48a45895cd2fc85d",
+      "size": 1729220,
+      "assetType": "model",
+      "groupId": "family"
+    },
+    "assets/models/family/mahmoud.glb": {
+      "path": "/manus-storage/game/sha256/441e893a16adf8058af5a4e0d2e8c168b7e52cbdeb76517b56c79ad090eb58b9.glb",
+      "sha256": "sha256:441e893a16adf8058af5a4e0d2e8c168b7e52cbdeb76517b56c79ad090eb58b9",
+      "size": 1931888,
+      "assetType": "model",
+      "groupId": "family"
+    },
+    "assets/models/family/mariam.glb": {
+      "path": "/manus-storage/game/sha256/1a2b65c39c9711f5cc180e7f6606db980afae77a5b39d92a533d83795ff4c1ca.glb",
+      "sha256": "sha256:1a2b65c39c9711f5cc180e7f6606db980afae77a5b39d92a533d83795ff4c1ca",
+      "size": 1170504,
+      "assetType": "model",
+      "groupId": "family"
+    },
+    "assets/models/family/teta.glb": {
+      "path": "/manus-storage/game/sha256/703a657f4d6041bac13aa3ee6cec8cd6a85b4e38cb63f4de0ac07c92b4ab153a.glb",
+      "sha256": "sha256:703a657f4d6041bac13aa3ee6cec8cd6a85b4e38cb63f4de0ac07c92b4ab153a",
+      "size": 1531188,
+      "assetType": "model",
+      "groupId": "family"
+    },
+    "assets/models/family/youssef.glb": {
+      "path": "/manus-storage/game/sha256/8e866a49db250e525998310a748dae882a8fe0e8b6c975d6d367b1c0a91b68cd.glb",
+      "sha256": "sha256:8e866a49db250e525998310a748dae882a8fe0e8b6c975d6d367b1c0a91b68cd",
+      "size": 1796640,
+      "assetType": "model",
+      "groupId": "family"
+    },
+    "assets/models/home/cat.glb": {
+      "path": "/manus-storage/game/sha256/28ae3772b0fce9b4eb3139870b207c5a6a8770ff9877c876a71cc14e4067cb8d.glb",
+      "sha256": "sha256:28ae3772b0fce9b4eb3139870b207c5a6a8770ff9877c876a71cc14e4067cb8d",
+      "size": 803496,
+      "assetType": "model",
+      "groupId": "apartment"
+    },
+    "assets/models/home/fridge.glb": {
+      "path": "/manus-storage/game/sha256/d78e65ebb5dccac2648cf2aab7bdcc2946e1302c8bbade1cd9a3a016f7f19a7a.glb",
+      "sha256": "sha256:d78e65ebb5dccac2648cf2aab7bdcc2946e1302c8bbade1cd9a3a016f7f19a7a",
+      "size": 723800,
+      "assetType": "model",
+      "groupId": "apartment"
+    },
+    "assets/models/home/gas_cylinder.glb": {
+      "path": "/manus-storage/game/sha256/72f5aab839301dcf7c2a6f91bb66e213d463a6d984a981668b42dc8af43cde7c.glb",
+      "sha256": "sha256:72f5aab839301dcf7c2a6f91bb66e213d463a6d984a981668b42dc8af43cde7c",
+      "size": 564892,
+      "assetType": "model",
+      "groupId": "apartment"
+    },
+    "assets/models/home/sofa.glb": {
+      "path": "/manus-storage/game/sha256/0e431a4358d0a052eea2db20d90fedb61a43ffff3113a94a44b70daed9ebd67f.glb",
+      "sha256": "sha256:0e431a4358d0a052eea2db20d90fedb61a43ffff3113a94a44b70daed9ebd67f",
+      "size": 860808,
+      "assetType": "model",
+      "groupId": "apartment"
+    },
+    "assets/models/home/tablia.glb": {
+      "path": "/manus-storage/game/sha256/e0209186ad6e9fa166fcec2b720d008225665b92b1db67dde28a8160205e28b1.glb",
+      "sha256": "sha256:e0209186ad6e9fa166fcec2b720d008225665b92b1db67dde28a8160205e28b1",
+      "size": 733992,
+      "assetType": "model",
+      "groupId": "apartment"
+    },
+    "assets/models/home/tv.glb": {
+      "path": "/manus-storage/game/sha256/f9fcf4fee7f2bf64cf93398f77dbffa25038140c8d29037c4fa817156daea82c.glb",
+      "sha256": "sha256:f9fcf4fee7f2bf64cf93398f77dbffa25038140c8d29037c4fa817156daea82c",
+      "size": 778688,
+      "assetType": "model",
+      "groupId": "apartment"
+    },
+    "assets/models/street/building.glb": {
+      "path": "/manus-storage/game/sha256/4d9681f11110a6df8e5ec76fe1889450df16814799471b45c5ec1836cbd7cc65.glb",
+      "sha256": "sha256:4d9681f11110a6df8e5ec76fe1889450df16814799471b45c5ec1836cbd7cc65",
+      "size": 1425480,
+      "assetType": "model",
+      "groupId": "street"
+    },
+    "assets/models/street/microbus.glb": {
+      "path": "/manus-storage/game/sha256/c8cfe6ddf65cf0f05c95f4d6295e2b03c28545d787663291665380b67115708f.glb",
+      "sha256": "sha256:c8cfe6ddf65cf0f05c95f4d6295e2b03c28545d787663291665380b67115708f",
+      "size": 970168,
+      "assetType": "model",
+      "groupId": "street"
+    },
+    "assets/models/street/tuktuk.glb": {
+      "path": "/manus-storage/game/sha256/af81e0c3d3d694b638744991db8adbf8ce7b7e7c344a23448ade55b7459023b8.glb",
+      "sha256": "sha256:af81e0c3d3d694b638744991db8adbf8ce7b7e7c344a23448ade55b7459023b8",
+      "size": 1180720,
+      "assetType": "model",
+      "groupId": "street"
+    },
+    "assets/share/favicon.png": {
+      "path": "/manus-storage/game/sha256/b5c0c1613ea0c6ff885f33bf97aed0aeb82a512e8b6952db23c6ef9486ecf5cb.png",
+      "sha256": "sha256:b5c0c1613ea0c6ff885f33bf97aed0aeb82a512e8b6952db23c6ef9486ecf5cb",
+      "size": 25633,
+      "assetType": "image",
+      "groupId": "share"
+    },
+    "assets/share/og.png": {
+      "path": "/manus-storage/game/sha256/ac4c04a1eedb5b05266455e834bccfc777f5c62ac91ddd5eb9f2266d3ad07b07.png",
+      "sha256": "sha256:ac4c04a1eedb5b05266455e834bccfc777f5c62ac91ddd5eb9f2266d3ad07b07",
+      "size": 1120409,
+      "assetType": "image",
+      "groupId": "share"
+    }
+  }
+}

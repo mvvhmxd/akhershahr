@@ -1,0 +1,178 @@
+[
+  { "id": "S01", "kind": "shock", "icon": "fuel", "who": "mahmoud", "guaranteed": [9, 13],
+    "ticker": { "ar": "إشاعة إن البنزين هيزيد الليلة. الطابور قدام البنزينة طوله كيلو.", "en": "Rumor: fuel goes up tonight. The line at the petrol station is a kilometer long." },
+    "onShow": { "mult": { "transport": 1.17 }, "delayedMult": { "in": 2, "mult": { "food": 1.05 } }, "schedule": [{ "card": "D02", "in": [1, 3], "chance": 0.7 }], "set": ["fuelHike"] },
+    "title": { "ar": "البنزين زاد", "en": "Fuel went up" },
+    "text": { "ar": "البنزين والسولار زادوا من الساعة ٦ الصبح. الميكروباص الطويل بقى بـ{p:microbusLong}. السواق عنده نظرية إن 'الأكل هيزيد كمان'. السواق غالبًا عنده حق.", "en": "Petrol and diesel went up at 6 a.m. The long microbus line is now {p:microbusLong}. The driver has a theory that 'food is next'. The driver is probably right." },
+    "options": [
+      { "id": "ok", "label": { "ar": "هنعمل إيه يعني", "en": "What can you do" }, "effects": { "morale": -2 } },
+      { "id": "walk", "label": { "ar": "من بكرة هنمشي حتة", "en": "From tomorrow, walk part of the way" }, "when": { "not": { "plan": "commute", "is": "walk" } }, "show": ["health"], "effects": { "plan": { "commute": "walk" }, "morale": -1 } }
+    ] },
+  { "id": "S02", "kind": "shock", "icon": "house", "who": "mahmoud", "guaranteed": [3, 5], "critical": true,
+    "ticker": { "ar": "الحاج عبد الحميد صاحب البيت اتشاف بيقرا الجرنال بصوت عالي. صفحة الإيجارات.", "en": "The landlord was seen reading the newspaper out loud. The rent page." },
+    "title": { "ar": "الإيجار القديم خلص", "en": "Old rent is over" },
+    "text": { "ar": "الحاج عبد الحميد جه بقانون الإيجار القديم في إيده. الإيجار كان ٤٥ جنيه من سنة ١٩٨٨. القانون بيقول ١٠ أضعاف. الحاج بيقول إن شارعكم 'متميز' وده ٢٠ ضعف، يعني ألف.", "en": "The landlord came with the old-rent law in his hand. Rent has been 45 since 1988. The law says ten times that. He says your street is 'prime', which means twenty times. So, a thousand." },
+    "options": [
+      { "id": "legal", "label": { "ar": "ادفع ٤٥٠ وقول له المنطقة متوسطة", "en": "Pay 450 and tell him the zone is 'middle'" }, "cost": "rentLegal", "outcomes": [
+        { "chance": 0.5, "effects": { "schedule": [{ "card": "S02B", "in": [10, 14] }] }, "note": { "ar": "الحاج خد الفلوس وقال 'هنشوف'. 'هنشوف' دي مش مطمّنة.", "en": "He took the money and said 'we'll see'. 'We'll see' is not reassuring." } },
+        { "chance": 0.5, "note": { "ar": "الحاج عد الفلوس مرتين ومشي. الشارع رسميًا 'متوسط'. الشارع مش زعلان.", "en": "He counted it twice and left. The street is officially 'middle'. The street doesn't mind." } }
+      ] },
+      { "id": "prime", "label": { "ar": "ادفع الألف وخلّص", "en": "Pay the thousand and be done" }, "cost": "rentPrime", "show": ["morale"], "effects": { "morale": -2 } },
+      { "id": "committee", "label": { "ar": "ادفع ٤٥٠ واطلب يشوف كشف اللجنة", "en": "Pay 450 and ask to see the committee's list" }, "cost": "rentLegal", "show": ["morale"], "effects": { "morale": -2, "schedule": [{ "card": "S02B", "in": [11, 14], "chance": 0.8 }] }, "note": { "ar": "الحاج قال 'كشف إيه؟' وكأنك طلبت جواز سفره.", "en": "He said 'what list?' as if you'd asked for his passport." } }
+    ] },
+  { "id": "S02B", "kind": "shock", "icon": "house", "who": "mahmoud", "chainOnly": true, "critical": true, "repeat": 2,
+    "title": { "ar": "جواب من المحامي", "en": "A lawyer's letter" },
+    "text": { "ar": "جه جواب من محامي الحاج: 'فرق الإيجار {p:rentDifference} جنيه وإلا هنرفع قضية'. الجواب مكتوب بخط كبير عشان الرعب يبان.", "en": "A letter from the landlord's lawyer: 'the rent difference is {p:rentDifference}, or we go to court.' It's printed in large type so the fear shows." },
+    "options": [
+      { "id": "pay", "label": { "ar": "ادفع الفرق", "en": "Pay the difference" }, "cost": "rentDifference", "show": ["morale"], "effects": { "morale": -2 } },
+      { "id": "office", "label": { "ar": "روح الحي وهات كشف التصنيف", "en": "Go to the district office for the zoning list" }, "effects": { "deduction": "day", "tags": ["noWork"] }, "outcomes": [
+        { "chance": 0.6, "effects": { "morale": 3 }, "note": { "ar": "الكشف بيقول 'متوسطة'. الحاج قال 'ماشي' وقفل الباب بهدوء زيادة عن اللزوم.", "en": "The list says 'middle'. The landlord said 'fine' and closed the door a little too gently." } },
+        { "chance": 0.4, "effects": { "morale": -3, "schedule": [{ "card": "S02B", "in": [2, 4] }] }, "note": { "ar": "الموظف قال 'السيستم واقع، تعالى الأسبوع الجاي'.", "en": "The clerk said 'the system is down, come back next week'." } }
+      ] }
+    ] },
+  { "id": "S03", "kind": "shock", "icon": "ration", "who": "hanan", "guaranteed": [6, 20],
+    "title": { "ar": "بطاقة التموين اتوقفت", "en": "The ration card is blocked" },
+    "text": { "ar": "حنان راحت تصرف التموين. الماكينة قالت 'البطاقة موقوفة'. السبب؟ 'راجع مكتب التموين'. مكتب التموين بيقول 'راجع السيستم'.", "en": "Hanan went to collect the rations. The machine said 'card suspended'. Why? 'Check with the supply office.' The supply office says 'check with the system'." },
+    "options": [
+      { "id": "queue", "label": { "ar": "محمود ياخد اليوم ويقف في طابور المكتب", "en": "Mahmoud takes the day and queues at the office" }, "effects": { "deduction": "day", "tags": ["noWork"] }, "outcomes": [
+        { "chance": 0.6, "note": { "ar": "٦ ساعات وختم واحد. البطاقة رجعت. محمود عرف قصة حياة ١٢ واحد في الطابور.", "en": "Six hours and one stamp. The card works again. Mahmoud now knows the life stories of twelve people." } },
+        { "chance": 0.4, "effects": { "set": ["rationOff"], "morale": -3 }, "note": { "ar": "قالوا 'الشهر الجاي'. الشهر الجاي ده بعيد.", "en": "They said 'next month'. Next month is far away." } }
+      ] },
+      { "id": "giveup", "label": { "ar": "عيش وزيت وسكر من بره الشهر ده", "en": "Buy bread, oil and sugar at market price this month" }, "cost": "rationLoss", "effects": { "set": ["rationOff"] }, "note": { "ar": "العيش السياحي أكبر. وأغلى. مريم شايفة إن ده تطور.", "en": "Market bread is bigger. And pricier. Mariam calls it progress." } }
+    ] },
+  { "id": "S04", "kind": "shock", "icon": "bolt", "who": "family", "chance": 0.035, "window": [5, 28],
+    "ticker": { "ar": "الكهربا: 'تحريك بسيط في الشرايح'. البسيط ده هيبان في العداد.", "en": "Electricity: 'a small tier adjustment'. The meter will notice the small part." },
+    "onShow": { "mult": { "energy": 1.12 } },
+    "title": { "ar": "الكهربا زادت", "en": "Electricity went up" },
+    "text": { "ar": "الشرايح الجديدة شغالة من النهارده. نفس الشحنة بقت بتقضي أيام أقل. العداد مابيتكلمش، بس بيعدّ أسرع.", "en": "New tiers start today. The same recharge now lasts fewer days. The meter doesn't talk, it just counts faster." },
+    "options": [
+      { "id": "ok", "label": { "ar": "نطفي النور اللي في الطرقة", "en": "Switch off the hallway light" }, "effects": { "morale": -1 } }
+    ] },
+  { "id": "S05", "kind": "shock", "icon": "coin", "who": "hanan", "chance": 0.035,
+    "ticker": { "ar": "إشاعة إن الجنيه هيتعوّم تاني. محدش عارف مين قالها، والكل صدقها.", "en": "Rumor: the pound floats again. Nobody knows who said it. Everyone believes it." },
+    "onShow": { "mult": { "food": 1.03, "other": 1.03 } },
+    "title": { "ar": "إشاعة التعويم", "en": "The devaluation rumor" },
+    "text": { "ar": "محل البقالة زوّد ٣٪ 'احتياطي'. الاحتياطي ده بقى نظام حياة.", "en": "The grocer added 3% 'just in case'. Just in case has become a lifestyle." },
+    "options": [
+      { "id": "stock", "label": { "ar": "خزّني رز وزيت دلوقتي", "en": "Stock up on rice and oil now" }, "cost": "stockUp", "effects": { "mult": { "food": 0.97 } }, "note": { "ar": "الدولاب اتملى. حنان بتبص له زي ما الناس بتبص للدهب.", "en": "The cupboard is full. Hanan looks at it the way people look at gold." } },
+      { "id": "ignore", "label": { "ar": "إشاعة وهتعدّي", "en": "It's a rumor, it'll pass" }, "effects": { "morale": -1 } }
+    ] },
+  { "id": "S06", "kind": "shock", "icon": "fever", "who": "youssef", "chance": 0.03,
+    "title": { "ar": "يوسف جاله برد", "en": "Youssef caught the flu" },
+    "text": { "ar": "يوسف جاب البرد من السنتر. ٦٠ طالب في أوضة واحدة، والشباك مقفول 'عشان التكييف'. مفيش تكييف.", "en": "Youssef caught the flu at the tutoring center. Sixty students in one room, window closed 'for the AC'. There's no AC." },
+    "options": [
+      { "id": "clinic", "label": { "ar": "دكتور", "en": "See a doctor" }, "cost": "clinicVisit", "show": ["health"], "effects": { "health": 4 } },
+      { "id": "pharmacy", "label": { "ar": "علاج من الصيدلية", "en": "Medicine from the pharmacy" }, "cost": "pharmacyFlu", "effects": { "health": 1 } },
+      { "id": "rest", "label": { "ar": "ليمون وعسل ونوم", "en": "Lemon, honey and sleep" }, "show": ["education"], "effects": { "health": -3, "education": -2 } }
+    ] },
+  { "id": "S07", "kind": "shock", "icon": "briefcase", "who": "mahmoud", "chance": 0.04, "window": [6, 19],
+    "ticker": { "ar": "اجتماع مغلق في الإدارة. البوفيه شاف وشوشهم وقال 'ربنا يستر'.", "en": "A closed meeting upstairs. The tea man saw their faces and said 'God help us'." },
+    "onShow": { "bonus": 500 },
+    "title": { "ar": "الحافز اتقص", "en": "The bonus got cut" },
+    "text": { "ar": "إيميل من الإدارة: 'نظرًا للظروف'، الحافز هيتصرف نصه. محدش عارف 'الظروف' مين، بس كل الناس بتكرهها.", "en": "Email from management: 'due to circumstances', the bonus will be paid at half. Nobody knows who 'circumstances' is, but everybody hates them." },
+    "options": [
+      { "id": "ok", "label": { "ar": "الحمد لله على النص", "en": "Thank God for the half" }, "show": ["morale"], "effects": { "morale": -3 } },
+      { "id": "ask", "label": { "ar": "اسأل المدير", "en": "Ask the manager" }, "outcomes": [
+        { "chance": 0.3, "effects": { "bonus": 0, "morale": -4 }, "note": { "ar": "سأل. الحافز اتلغى خالص. الدرس: ماتسألش.", "en": "He asked. The bonus was cancelled entirely. Lesson: don't ask." } },
+        { "chance": 0.7, "effects": { "morale": -1 }, "note": { "ar": "المدير قال 'هشوف'. شاف. فضل النص.", "en": "The manager said he'd look into it. He looked. It stayed at half." } }
+      ] }
+    ] },
+  { "id": "S08", "kind": "shock", "icon": "pill", "who": "teta", "chance": 0.01,
+    "title": { "ar": "تيتة وقعت", "en": "Teta fell" },
+    "text": { "ar": "تيتة داخت ووقعت في الحمام. الحمد لله مفيش كسر، أو على الأقل ده رأي تيتة. الدكتور لازم يشوف.", "en": "Teta got dizzy and fell in the bathroom. Nothing broken, thank God, or at least that's Teta's opinion. A doctor should look." },
+    "options": [
+      { "id": "xray", "label": { "ar": "دكتور وأشعة", "en": "Doctor and X-ray" }, "cost": "clinicXray", "show": ["health"], "effects": { "health": 3, "clear": ["tetaSkipped"] } },
+      { "id": "gov", "label": { "ar": "مستشفى الحكومة", "en": "Public hospital" }, "cost": "govHospital", "show": ["health"], "effects": { "health": 1, "deduction": "day", "tags": ["noWork"] } },
+      { "id": "rest", "label": { "ar": "ترتاح في البيت", "en": "Rest at home" }, "show": ["health"], "effects": { "health": -8, "set": ["tetaFell"] } }
+    ] },
+  { "id": "S09", "kind": "shock", "icon": "gas", "who": "hanan", "chance": 0.03, "when": { "flag": "fuelHike" },
+    "ticker": { "ar": "عربية الأنابيب لفّت الشارع من غير ما تخبّط. ده مش علامة كويسة.", "en": "The gas cart went down the street without banging on a single cylinder. Not a good sign." },
+    "onShow": { "mult": { "gas": 1.18 } },
+    "title": { "ar": "الأنبوبة زادت", "en": "Butagaz went up" },
+    "text": { "ar": "الأنبوبة الرسمي بقت بـ{p:gasOfficial}. الواد بتاع الأنابيب رفع سعره قبلها بساعة، 'عشان يبقى سابق'.", "en": "The official cylinder is now {p:gasOfficial}. The delivery boy raised his price an hour earlier, 'to stay ahead'." },
+    "options": [
+      { "id": "ok", "label": { "ar": "نطبخ على نار هادية", "en": "Cook on a low flame" }, "effects": { "morale": -1 } }
+    ] },
+  { "id": "S10", "kind": "shock", "icon": "pill", "who": "teta", "chance": 0.03, "when": { "seen": "D20" },
+    "title": { "ar": "الدوا مش موجود", "en": "The medicine is out of stock" },
+    "text": { "ar": "دوا الضغط بتاع تيتة 'من النواقص'. الصيدلي قالها بنفس النبرة اللي بيقول بيها 'صباح الخير'.", "en": "Teta's blood pressure pill is 'out of stock'. The pharmacist says it in the same tone he says 'good morning'." },
+    "options": [
+      { "id": "imported", "label": { "ar": "المستورد", "en": "The imported one" }, "cost": "medsImportedExtra" },
+      { "id": "generic", "label": { "ar": "بديل محلي", "en": "A local alternative" }, "show": ["health"], "effects": { "health": -2 } },
+      { "id": "search", "label": { "ar": "لف صيدليات شبرا كلها", "en": "Search every pharmacy in Shubra" }, "show": ["morale"], "effects": { "deduction": "day", "tags": ["noWork"], "morale": -2 }, "note": { "ar": "لقاه في الصيدلية الـ١١. الصيدلي هناك قال 'آخر علبة'. كلهم بيقولوا كده.", "en": "Found it at the eleventh pharmacy. 'Last box,' said the pharmacist. They all say that." } }
+    ] },
+  { "id": "S11", "kind": "shock", "icon": "water", "who": "family", "chance": 0.035,
+    "title": { "ar": "المية قاطعة", "en": "No water" },
+    "text": { "ar": "المية قاطعة يومين 'للصيانة'. محدش شاف حد بيصلّح حاجة، بس الصيانة شغالة.", "en": "Water is off for two days 'for maintenance'. Nobody has seen anyone fix anything, but maintenance is underway." },
+    "options": [
+      { "id": "bottled", "label": { "ar": "مية معدنية", "en": "Bottled water" }, "cost": "bottledWater" },
+      { "id": "buckets", "label": { "ar": "جرادل من الجامع", "en": "Buckets from the mosque" }, "show": ["morale"], "effects": { "morale": -3, "health": -1 } }
+    ] },
+  { "id": "S12", "kind": "shock", "icon": "bolt", "who": "youssef", "chance": 0.035, "window": [10, 28],
+    "title": { "ar": "النور قطع في الامتحانات", "en": "Power cut during exams" },
+    "text": { "ar": "الكهربا قطعت في الحي من ٨ لـ١٠ بالليل، في أسبوع امتحانات يوسف بالظبط. التوقيت ده موهبة.", "en": "The neighborhood loses power from 8 to 10 p.m., exactly during Youssef's exam week. The timing is a talent." },
+    "options": [
+      { "id": "lamp", "label": { "ar": "كشاف بيشحن", "en": "A rechargeable lamp" }, "cost": "rechargeLamp", "effects": { "education": 1 } },
+      { "id": "candles", "label": { "ar": "شمع", "en": "Candles" }, "cost": "candles", "show": ["education"], "effects": { "education": -3 } },
+      { "id": "cousin", "label": { "ar": "يذاكر عند ابن عمه", "en": "Study at his cousin's" }, "show": ["morale"], "effects": { "morale": -2 } }
+    ] },
+  { "id": "S13", "kind": "shock", "icon": "phone", "who": "mahmoud", "chance": 0.02,
+    "title": { "ar": "الموبايل اتسرق", "en": "Phone stolen" },
+    "text": { "ar": "موبايل محمود اتسرق في الميكروباص. الحرامي ساب له الجراب، كنوع من الذوق.", "en": "Mahmoud's phone was stolen on the microbus. The thief left the case, as a courtesy." },
+    "options": [
+      { "id": "used", "label": { "ar": "موبايل مستعمل", "en": "A used phone" }, "cost": "usedPhone" },
+      { "id": "nokia", "label": { "ar": "النوكيا القديم من الدرج", "en": "The old Nokia from the drawer" }, "show": ["morale"], "effects": { "morale": -4, "orderBonus": -0.05 }, "note": { "ar": "النوكيا اشتغل من أول مرة. البطارية فيها لسه شحن من ٢٠١٤.", "en": "The Nokia turned on first try. The battery still had charge from 2014." } }
+    ] },
+  { "id": "S14", "kind": "shock", "icon": "school", "who": "mariam", "chance": 0.03,
+    "title": { "ar": "تبرع 'اختياري'", "en": "A 'voluntary' donation" },
+    "text": { "ar": "المدرسة باعتة ورقة: 'تبرع اختياري لدهان الفصل'. تحت كلمة اختياري فيه خط.", "en": "The school sent a note: 'voluntary donation to paint the classroom'. The word 'voluntary' is underlined." },
+    "options": [
+      { "id": "pay", "label": { "ar": "ادفع", "en": "Pay" }, "cost": "schoolDonation" },
+      { "id": "no", "label": { "ar": "اختياري يعني اختياري", "en": "Voluntary means voluntary" }, "show": ["morale"], "effects": { "morale": -2 } }
+    ] },
+  { "id": "S15", "kind": "shock", "icon": "water", "who": "family", "chance": 0.03,
+    "title": { "ar": "موتور العمارة", "en": "The building's pump" },
+    "text": { "ar": "موتور المية بتاع العمارة باظ. اجتماع السكان على السلم قرر إن كل شقة تدفع. القرار اتاخد بالإجماع، ماعدا الدور الخامس.", "en": "The building's water pump broke. A residents' meeting on the stairs decided each flat pays. Unanimous, except the fifth floor." },
+    "options": [
+      { "id": "pay", "label": { "ar": "ادفع نصيبك", "en": "Pay your share" }, "cost": "waterPump" },
+      { "id": "refuse", "label": { "ar": "اعمل زي الدور الخامس", "en": "Do what the fifth floor did" }, "show": ["morale"], "effects": { "morale": -3, "health": -1, "set": ["lowPressure"] } }
+    ] },
+  { "id": "S16", "kind": "shock", "icon": "microbus", "who": "mahmoud", "chance": 0.035, "when": { "workday": true },
+    "title": { "ar": "حادثة على الدائري", "en": "Crash on the Ring Road" },
+    "text": { "ar": "حادثة على الدائري. الميكروباص واقف بقاله ٤٠ دقيقة والسواق بدأ يحكي عن طليقته.", "en": "A crash on the Ring Road. The microbus hasn't moved in 40 minutes and the driver has started talking about his ex-wife." },
+    "options": [
+      { "id": "stay", "label": { "ar": "استنى", "en": "Wait it out" }, "effects": { "schedule": [{ "card": "D04", "in": [0, 0] }] } },
+      { "id": "walk", "label": { "ar": "انزل وكمّل مشي", "en": "Get off and walk the rest" }, "show": ["health"], "effects": { "health": -2, "morale": -2 } }
+    ] },
+  { "id": "S18", "kind": "good", "icon": "food", "who": "teta", "chance": 0.035,
+    "title": { "ar": "خير من البلد", "en": "A bag from the village" },
+    "text": { "ar": "ابن خالة تيتة جه من البلد بشوال رز وبرطمان سمنة. قال 'ده من الأرض'. تيتة عيطت شوية.", "en": "Teta's cousin came from the village with a sack of rice and a jar of ghee. 'From the land,' he said. Teta cried a little." },
+    "options": [
+      { "id": "ok", "label": { "ar": "الحمد لله", "en": "Thank God" }, "effects": { "income": 150, "morale": 3 } }
+    ] },
+  { "id": "S19", "kind": "good", "icon": "food", "who": "hanan", "chance": 0.03,
+    "title": { "ar": "الحمام المحشي اتشهر", "en": "The stuffed pigeon went viral" },
+    "text": { "ar": "صورة حمام حنان المحشي لفّت جروب العمارة. حتى الدور الخامس طلب.", "en": "A photo of Hanan's stuffed pigeon went around the building's WhatsApp group. Even the fifth floor ordered." },
+    "options": [
+      { "id": "ok", "label": { "ar": "حنان تشمّر", "en": "Hanan rolls up her sleeves" }, "effects": { "orders": 2, "morale": 3 } }
+    ] },
+  { "id": "S20", "kind": "good", "icon": "briefcase", "who": "mahmoud", "chance": 0.035, "when": { "workday": true },
+    "title": { "ar": "أوفر تايم", "en": "Overtime" },
+    "text": { "ar": "المدير محتاج حد يقعد بعد المواعيد يخلّص جرد. ٤٠٠ جنيه. محمود حاسس إن ده فخ، بس فخ بفلوس.", "en": "The manager needs someone to stay late for inventory. 400 pounds. Mahmoud suspects a trap, but a paid one." },
+    "options": [
+      { "id": "yes", "label": { "ar": "اقعد", "en": "Stay late" }, "show": ["health"], "effects": { "income": 400, "health": -2 } },
+      { "id": "no", "label": { "ar": "روّح", "en": "Go home" }, "effects": { "morale": 1 } }
+    ] },
+  { "id": "S40P", "kind": "good", "icon": "coin", "who": "hanan", "chainOnly": true,
+    "title": { "ar": "الزبونة دفعت", "en": "The customer paid" },
+    "text": { "ar": "زبونة المحشي دفعت كاش وطلبت رقم حنان لخطوبة بنت أختها. مطبخ أم يوسف بيكبر.", "en": "The mahshi customer paid in cash and asked for Hanan's number for her niece's engagement. Umm Youssef's Kitchen is growing." },
+    "options": [
+      { "id": "ok", "label": { "ar": "خدي الفلوس", "en": "Take the money" }, "effects": { "income": 1200, "morale": 2, "orderBonus": 0.03 } }
+    ] },
+  { "id": "S40H", "kind": "good", "icon": "coin", "who": "hanan", "chainOnly": true, "repeat": 2,
+    "title": { "ar": "باقي الحساب", "en": "The rest of the payment" },
+    "text": { "ar": "الزبونة بعتت باقي الحساب ومعاه 'تسلم إيدك' بثلاث علامات تعجب.", "en": "The customer sent the rest of the payment with a 'bless your hands' and three exclamation marks." },
+    "options": [
+      { "id": "ok", "label": { "ar": "تمام", "en": "Great" }, "effects": { "income": 600, "morale": 1 } }
+    ] }
+]

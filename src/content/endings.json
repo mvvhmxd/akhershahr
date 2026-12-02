@@ -1,0 +1,296 @@
+{
+  "endings": [
+    {
+      "id": "rent",
+      "tone": "hard",
+      "when": {
+        "flag": "rentFailed"
+      },
+      "title": {
+        "ar": "الإيجار",
+        "en": "The landlord"
+      },
+      "text": {
+        "ar": "الحاج عبد الحميد مازعّقش. ده كان أسوأ. قال 'شوفوا لكم مكان لحد أول الشهر'، وقفل الباب بهدوء. العيلة قعدت في الصالة تحسب. الأرقام ماكانتش بتتغير مهما اتحسبت.",
+        "en": "The landlord didn't shout. That was worse. He said 'find somewhere by the first of the month' and closed the door quietly. The family sat in the living room doing the math. The numbers didn't change no matter how many times they did it."
+      }
+    },
+    {
+      "id": "ring",
+      "tone": "mixed",
+      "when": {
+        "flag": "ringSold"
+      },
+      "title": {
+        "ar": "الدهب راح",
+        "en": "The gold is gone"
+      },
+      "text": {
+        "ar": "الشهر عدّى. العيلة كويسة. بس حنان بتلمس صباعها مكان الدبلة من غير ما تاخد بالها. محمود واخد باله.",
+        "en": "The month is over. The family is fine. But Hanan keeps touching the spot where her ring used to be without noticing. Mahmoud notices."
+      }
+    },
+    {
+      "id": "teta",
+      "tone": "hard",
+      "when": {
+        "all": [
+          {
+            "any": [
+              {
+                "flag": "tetaSkipped"
+              },
+              {
+                "flag": "tetaFell"
+              }
+            ]
+          },
+          {
+            "stat": "health",
+            "lt": 35
+          }
+        ]
+      },
+      "title": {
+        "ar": "تيتة تعبت",
+        "en": "Teta's health slipped"
+      },
+      "text": {
+        "ar": "تيتة بتقول 'أنا كويسة' أكتر من أي وقت فات. دي علامة. الشهر الجاي أول بند في الليستة هو الدكتور، قبل العيش.",
+        "en": "Teta says 'I'm fine' more than ever. That's the sign. Next month the first item on the list is the doctor, before bread."
+      }
+    },
+    {
+      "id": "youssef",
+      "tone": "mixed",
+      "when": {
+        "any": [
+          {
+            "all": [
+              {
+                "plan": "tutoring",
+                "is": [
+                  "online",
+                  "none"
+                ]
+              },
+              {
+                "stat": "education",
+                "lt": 45
+              }
+            ]
+          },
+          {
+            "stat": "education",
+            "lt": 30
+          }
+        ]
+      },
+      "title": {
+        "ar": "يوسف ساب الدروس",
+        "en": "Youssef dropped tutoring"
+      },
+      "text": {
+        "ar": "يوسف بيقول إن يوتيوب 'نفس الحاجة'. درجاته بتقول رأي تاني. هو ذكي، والكل عارف إنه ذكي. بس فصل فيه ٦٠ واحد ما بيعرفش مين الذكي.",
+        "en": "Youssef says YouTube is 'the same thing'. His grades disagree. He's smart, everyone knows he's smart. But a class of 60 doesn't know who the smart one is."
+      }
+    },
+    {
+      "id": "notebook",
+      "tone": "hard",
+      "when": {
+        "stat": "loans",
+        "gt": 3000
+      },
+      "title": {
+        "ar": "النوتة اتقفلت",
+        "en": "The notebook is full"
+      },
+      "text": {
+        "ar": "المرتب الجاي متقسّم قبل ما ينزل: أحمد، وعم فتحي، وأم كريم. محمود بيحسب الشهر الجاي من دلوقتي، وهو لسه ماخلّصش الشهر ده.",
+        "en": "Next month's salary is spoken for before it arrives: Ahmed, the grocer, Umm Karim. Mahmoud is already budgeting next month, and this one isn't even over."
+      }
+    },
+    {
+      "id": "gameya",
+      "tone": "hard",
+      "when": {
+        "all": [
+          {
+            "flag": "gameyaEarly"
+          },
+          {
+            "stat": "net",
+            "lt": -1000
+          }
+        ]
+      },
+      "title": {
+        "ar": "الجمعية هتاكل الجاي",
+        "en": "The gam'eya eats next month"
+      },
+      "text": {
+        "ar": "الـ٦٬٠٠٠ بتوع الجمعية راحوا في الشهر ده. فاضل ٩ أقساط، كل واحد ٦٠٠، وأم كريم عندها ذاكرة ممتازة.",
+        "en": "The 6,000 from the gam'eya went into this month. Nine installments of 600 remain, and Umm Karim has an excellent memory."
+      }
+    },
+    {
+      "id": "quiet",
+      "tone": "mixed",
+      "when": {
+        "stat": "morale",
+        "lt": 30
+      },
+      "title": {
+        "ar": "البيت ساكت",
+        "en": "A quiet house"
+      },
+      "text": {
+        "ar": "الفلوس عدّت الشهر بالعافية، بس البيت بقى ساكت. التلفزيون شغال ومحدش بيتفرج. مريم بطّلت تسأل 'هو إحنا هنخرج؟'",
+        "en": "The money barely made it, but the house went quiet. The TV is on and nobody's watching. Mariam stopped asking 'are we going out?'"
+      }
+    },
+    {
+      "id": "scraped",
+      "tone": "mixed",
+      "when": {
+        "all": [
+          {
+            "stat": "net",
+            "gte": -1000
+          },
+          {
+            "stat": "net",
+            "lt": 0
+          }
+        ]
+      },
+      "title": {
+        "ar": "على الحركرك",
+        "en": "Scraped through"
+      },
+      "text": {
+        "ar": "قرّبت. قرّبت أوي. ناقص حاجة بسيطة، والحاجة البسيطة دي هتبقى أول سطر في حساب الشهر الجاي.",
+        "en": "Close. Very close. A little short, and that little bit will be the first line of next month's budget."
+      }
+    },
+    {
+      "id": "madeit",
+      "tone": "good",
+      "when": {
+        "all": [
+          {
+            "stat": "net",
+            "gte": 0
+          },
+          {
+            "stat": "health",
+            "gte": 35
+          },
+          {
+            "stat": "morale",
+            "gte": 35
+          },
+          {
+            "stat": "education",
+            "gte": 35
+          }
+        ]
+      },
+      "title": {
+        "ar": "عدّت",
+        "en": "We made it"
+      },
+      "text": {
+        "ar": "المرتب نزل والفلوس لسه ماخلصتش. محمود اشترى كيلو كنافة في طريقه للبيت ومقالش لحد على السعر. الشهر الجاي فيه زيادة جديدة، بس النهارده لأ.",
+        "en": "Payday came and the money hadn't run out. Mahmoud bought a kilo of kunafa on the way home and told no one the price. Next month brings a new increase, but not today."
+      }
+    },
+    {
+      "id": "another",
+      "tone": "mixed",
+      "title": {
+        "ar": "شهر وعدّى",
+        "en": "Another month"
+      },
+      "text": {
+        "ar": "الشهر عدّى. مش أحسن شهر ولا أوحش شهر. حنان قطعت الليستة القديمة وبدأت ليستة جديدة على ضهر فاتورة جديدة.",
+        "en": "The month is over. Not the best, not the worst. Hanan tore up the old list and started a new one on the back of a new bill."
+      }
+    }
+  ],
+  "facts": [
+    {
+      "id": "minWage",
+      "text": {
+        "ar": "الحد الأدنى للأجور في القطاع الخاص ٧٬٠٠٠ جنيه في الشهر.",
+        "en": "The private-sector minimum wage is 7,000 pounds a month."
+      },
+      "source": "Ahram Online, Jul 2026",
+      "url": "https://english.ahram.org.eg/News/572096.aspx"
+    },
+    {
+      "id": "ration",
+      "text": {
+        "ar": "قيمة بطاقة التموين ٥٠ جنيه للفرد، وماتغيرتش من ٢٠١٧.",
+        "en": "The ration card is worth 50 pounds per person and hasn't changed since 2017."
+      },
+      "source": "Mada Masr, Jun 2026",
+      "url": "https://www.madamasr.com/en/2026/06/10/news/u/govt-to-merge-bread-subsidy-into-cash-transfer-program-cut-10-million-beneficiaries-from-historic-pillar-of-state-support/"
+    },
+    {
+      "id": "fuel",
+      "text": {
+        "ar": "في مارس ٢٠٢٦ البنزين والسولار زادوا لحد ١٧٪، والسولار بقى ٢٠٫٥٠ جنيه للتر.",
+        "en": "In March 2026 fuel rose by up to 17%; diesel went to 20.50 pounds a litre."
+      },
+      "source": "Reuters, 10 Mar 2026",
+      "url": "https://www.reuters.com/business/energy/egypt-raises-domestic-fuel-prices-by-up-17-amid-global-energy-turmoil-2026-03-10/"
+    },
+    {
+      "id": "rent",
+      "text": {
+        "ar": "قانون الإيجار القديم (٢٠٢٥) بيرفع الإيجار ١٠ أو ٢٠ ضعف، بحد أدنى ٢٥٠ أو ٤٠٠ أو ١٬٠٠٠ جنيه، والعقود بتنتهي بعد ٧ سنين.",
+        "en": "The 2025 old-rent law raises rents 10x or 20x, with minimums of 250, 400 or 1,000 pounds, and ends contracts after 7 years."
+      },
+      "source": "Reuters, 3 Sep 2025",
+      "url": "https://www.reuters.com/world/africa/egypt-scraps-decades-old-rent-caps-fuelling-eviction-fears-2025-09-03/"
+    },
+    {
+      "id": "tutoring",
+      "text": {
+        "ar": "درس السنتر لطالب أولى ثانوي بـ٣٥٠ لـ٤٠٠ جنيه للمادة في الشهر.",
+        "en": "Center tutoring for a first-year secondary student costs 350-400 pounds per subject per month."
+      },
+      "source": "Masrawy, 11 Aug 2026",
+      "url": "https://www.masrawy.com/news/news_economy/details/2026/8/11/3031310/"
+    },
+    {
+      "id": "electricity",
+      "text": {
+        "ar": "أسعار كهربا البيوت زادت حوالي ١٢٪ في أغسطس ٢٠٢٦.",
+        "en": "Household electricity prices rose about 12% in August 2026."
+      },
+      "source": "Masrawy, 4 Aug 2026",
+      "url": "https://www.masrawy.com/news/news_egypt/details/2026/8/4/3027807/"
+    },
+    {
+      "id": "inflation",
+      "text": {
+        "ar": "التضخم السنوي في مدن مصر كان حوالي ١٤٪ في سبتمبر ٢٠٢٦، والجنيه حوالي ٥٢ قصاد الدولار.",
+        "en": "Urban inflation was about 14% in September 2026, with the pound near 52 to the dollar."
+      },
+      "source": "The Rio Times, Oct 2026",
+      "url": "https://www.riotimesonline.com/egypt-economy-2026-imf-pound-inflation/"
+    },
+    {
+      "id": "women",
+      "text": {
+        "ar": "البطالة بين الشابات المتعلمات ٣٨٪، مقابل ١٠٪ بين الشباب المتعلمين.",
+        "en": "Unemployment among educated young women is 38%, versus 10% for educated young men."
+      },
+      "source": "CAPMAS via SIS, 2026",
+      "url": "https://sis.gov.eg/en/media-center/news/egypt-unemployment-rate-drops-to-63-in-2025-capmas/"
+    }
+  ]
+}

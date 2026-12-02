@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "title": "آخر الشهر · End of the Month",
+  "description": "مرتب واحد، ٣٠ يوم، وبيت في شبرا. اختار كل يوم بين اللحمة والعدس، الدرس والكهربا، والميكروباص والمشي، ووصّل العيلة لأول الشهر الجاي. One salary, 30 days, one Cairo family: a funny, honest 3D budget game.",
+  "defaultCaptions": {
+    "x": "خلصت الشهر وأنا عليّا فلوس. تقدر تعمل أحسن مني؟ #آخر_الشهر",
+    "facebook": "لعبة آخر الشهر: مرتب ٨٬٠٠٠ جنيه، أسعار بتتغير كل يوم، وعيلة في شبرا لازم توصل لأول الشهر. جرب وقولي خلصت الشهر بكام.",
+    "reddit": "آخر الشهر (End of the Month): a short 3D game about stretching one Egyptian salary across 30 days, with real 2026 prices",
+    "discord": "آخر الشهر: can you make one Cairo salary last 30 days? Share your end-of-month balance."
+  },
+  "assets": {
+    "og": "assets/share/og.png",
+    "favicon": "assets/share/favicon.png"
+  }
+}

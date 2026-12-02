@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2b2622" />
+    <title>آخر الشهر · End of the Month</title>
+    <meta name="description" content="لعبة عن ٣٠ يوم ومرتب واحد في بيت مصري في شبرا. A 3D game about making one salary last 30 days in a Cairo household." />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <style>
+      html, body { margin: 0; height: 100%; background: #2b2622; }
+      .boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+        background: #ebe4d6; color: #2b2622; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; z-index: 50; transition: opacity .4s; }
+      .boot h1 { margin: 6px 0 0; font-size: 44px; }
+      .boot p { margin: 0; opacity: .7; }
+      .boot-bar { width: 200px; height: 8px; border-radius: 8px; background: #cfc6b6; overflow: hidden; margin-top: 14px; }
+      .boot-bar i { display: block; height: 100%; width: 10%; background: #13a35a; transition: width .3s; }
+      .boot button { margin-top: 12px; font: inherit; padding: 10px 18px; border-radius: 12px; border: 2px solid #2b2622; background: #fff; }
+      .boot.done { opacity: 0; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <canvas id="game" aria-hidden="true"></canvas>
+    <div id="ui"></div>
+    <div id="boot" class="boot">
+      <img src="./favicon.svg" alt="" width="76" height="76" />
+      <h1>آخر الشهر</h1>
+      <p>End of the Month</p>
+      <div class="boot-bar"><i></i></div>
+      <button type="button" hidden>حاول تاني · Retry</button>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

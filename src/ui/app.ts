@@ -1,0 +1,701 @@
+import type { Audio, Sfx } from '../engine/audio'
+import { content } from '../content'
+import { CONFIG } from '../game/config'
+import { tuning } from '../game/tuning'
+import type { Mood, Reaction } from '../scene/apartment'
+import { cardById, choose, createRun, currentView, endDay, net, nextDay, normalizeSeed, price, startCards, totalDebt } from '../sim/engine'
+import type { CardView, Lang, LedgerLine, Member, RunState, StatKey, Text } from '../sim/types'
+import { STATS } from '../sim/types'
+import { defaultSave, loadSave, writeSave, type Saved } from '../store'
+import { icon } from './icons'
+import { shareResult } from './share'
+import { dateLine, esc, fill, money, num, t, WHO } from './strings'
+
+/** What the UI needs from the 3D apartment. The scene may arrive late or not at all. */
+export type SceneHooks = {
+  setMood(mood: Mood): void
+  setDay(day: number, meter: number, low: boolean): void
+  focus(who: Member | null): void
+  react(who: Member, kind: Reaction): void
+  setFreeRect(rect: { x: number; y: number; w: number; h: number }): void
+}
+
+type Screen = 'title' | 'morning' | 'card' | 'note' | 'evening' | 'end' | 'menu'
+type Note = { title: Text; choice: Text | null; note: Text | null; spent: number; gained: number; deltas: Record<StatKey, number> }
+
+const KIND_LABEL: Record<string, Text> = {
+  shock: { ar: 'مفاجأة', en: 'Shock' },
+  good: { ar: 'خبر حلو', en: 'Good news' },
+  zero: { ar: 'إنذار', en: 'Warning' },
+  borrow: { ar: 'سلف', en: 'Borrowing' },
+}
+
+export class App {
+  private save: Saved
+  private screen: Screen = 'title'
+  private back: Screen = 'title'
+  private note: Note | null = null
+  private scene: SceneHooks | null = null
+  private shownMoney = 0
+  private moneyFrom = 0
+  private moneyTo = 0
+  private moneyT = 1
+  private tickTimer = 0
+  private urlSeed: number | null
+  private loadText = ''
+  private loadFailed = false
+  private toastTimer = 0
+  private busy = false
+  onRetryLoad?: () => void
+
+  private el: {
+    hud: HTMLElement; money: HTMLElement; day: HTMLElement; stats: HTMLElement; sheet: HTMLElement
+    lang: HTMLButtonElement; mute: HTMLButtonElement; menu: HTMLButtonElement; toast: HTMLElement
+  }
+
+  constructor(private root: HTMLElement, private audio: Audio) {
+    this.save = loadSave()
+    this.urlSeed = normalizeSeed(new URLSearchParams(location.search).get('seed'))
+    audio.setMuted(this.save.muted)
+    root.innerHTML = `
+      <header class="hud" hidden>
+        <div class="hud-row">
+          <button class="icon-btn" data-act="menu" aria-label="menu"><span class="burger"></span></button>
+          <div class="day-line" aria-live="polite"></div>
+          <button class="icon-btn lang-btn" data-act="lang"></button>
+          <button class="icon-btn" data-act="mute"></button>
+        </div>
+        <div class="money" aria-live="polite"><span class="money-num">0</span></div>
+        <div class="stats"></div>
+      </header>
+      <section class="sheet" role="dialog" aria-modal="false"></section>
+      <div class="toast" role="status" hidden></div>`
+    const q = <T extends HTMLElement>(s: string) => root.querySelector(s) as T
+    this.el = {
+      hud: q('.hud'), money: q('.money-num'), day: q('.day-line'), stats: q('.stats'), sheet: q('.sheet'),
+      lang: q('[data-act="lang"]'), mute: q('[data-act="mute"]'), menu: q('[data-act="menu"]'), toast: q('.toast'),
+    }
+    root.addEventListener('click', e => this.onClick(e))
+    window.addEventListener('keydown', e => this.onKey(e))
+    new ResizeObserver(() => this.reportFreeRect()).observe(this.el.sheet)
+    window.addEventListener('resize', () => this.reportFreeRect())
+    this.applyLang()
+    this.route(this.save.run && this.save.run.phase !== 'ended' ? 'title' : 'title')
+  }
+
+  // ─── public ──────────────────────────────────────────────────────────────
+  get lang(): Lang { return this.save.lang }
+  get run(): RunState | null { return this.save.run }
+
+  attachScene(scene: SceneHooks): void {
+    this.scene = scene
+    this.syncScene()
+    this.reportFreeRect()
+  }
+
+  setLoading(done: number, total: number, failed: boolean): void {
+    this.loadFailed = failed
+    this.loadText = done >= total ? '' : `${t('loading', this.lang)} ${num(Math.round((done / total) * 100), this.lang)}٪`
+    if (this.lang === 'en' && this.loadText) this.loadText = `${t('loading', 'en')} ${Math.round((done / total) * 100)}%`
+    const slot = this.el.sheet.querySelector('.load-slot')
+    if (slot) slot.innerHTML = this.loadHtml()
+  }
+
+  frame(dt: number): void {
+    if (this.moneyT < 1) {
+      this.moneyT = Math.min(1, this.moneyT + dt / Math.max(0.05, CONFIG.ui.moneyTick))
+      const k = 1 - Math.pow(1 - this.moneyT, 3)
+      this.shownMoney = this.moneyFrom + (this.moneyTo - this.moneyFrom) * k
+      this.el.money.textContent = money(this.shownMoney, this.lang)
+      this.tickTimer -= dt
+      if (this.tickTimer <= 0 && this.moneyT < 0.9) {
+        this.tickTimer = 0.07
+        this.audio.play('tick')
+      }
+      if (this.moneyT >= 1) this.el.money.parentElement!.classList.remove('down', 'up')
+    }
+  }
+
+  // ─── routing ─────────────────────────────────────────────────────────────
+  private route(screen: Screen): void {
+    if (screen !== 'menu') this.screen = screen
+    const s = this.run
+    const inRun = screen !== 'title' && !!s
+    this.el.hud.hidden = !inRun || screen === 'end'
+    this.root.classList.toggle('in-run', inRun && screen !== 'end')
+    this.root.dataset.screen = screen
+    let html = ''
+    if (screen === 'title') html = this.titleHtml()
+    else if (screen === 'menu') html = this.menuHtml()
+    else if (s) {
+      if (screen === 'morning') html = this.morningHtml(s)
+      if (screen === 'card') html = this.cardHtml(s)
+      if (screen === 'note') html = this.noteHtml()
+      if (screen === 'evening') html = this.eveningHtml(s)
+      if (screen === 'end') html = this.endHtml(s)
+    }
+    const sheet = this.el.sheet
+    sheet.className = `sheet scr-${screen}`
+    sheet.innerHTML = html
+    sheet.scrollTop = 0
+    void sheet.offsetWidth
+    sheet.classList.add('enter')
+    if (s && inRun) this.renderHud(s)
+    this.syncScene()
+    this.reportFreeRect()
+    const first = sheet.querySelector<HTMLElement>('[data-primary]') ?? sheet.querySelector<HTMLElement>('button:not([disabled])')
+    first?.focus({ preventScroll: true })
+  }
+
+  /** Puts a saved run back on the right screen. */
+  private resume(): void {
+    const s = this.run
+    if (!s) return this.route('title')
+    if (s.phase === 'ended') return this.route('end')
+    if (s.phase === 'morning') return this.route('morning')
+    if (s.phase === 'evening') return this.route('evening')
+    if (s.current) return this.route('card')
+    endDay(content, s)
+    this.persist()
+    this.route('evening')
+  }
+
+  private startMonth(seed: number): void {
+    tuning.activate('run')
+    const c = content.config
+    c.salary.value = CONFIG.run.salary
+    c.rules.shockRate = CONFIG.run.shockRate
+    c.rules.orderChance = CONFIG.run.orderChance
+    this.save.run = createRun(content, seed, tuning.unranked)
+    this.save.played += 1
+    this.urlSeed = seed
+    const url = new URL(location.href)
+    url.searchParams.set('seed', String(seed))
+    history.replaceState(null, '', url)
+    this.persist()
+    this.setMoney(0, false)
+    this.setMoney(this.save.run.money, true)
+    this.audio.play('morning')
+    this.route('morning')
+  }
+
+  private persist(): void {
+    writeSave(this.save)
+  }
+
+  // ─── actions ─────────────────────────────────────────────────────────────
+  private onClick(e: MouseEvent): void {
+    const target = (e.target as HTMLElement).closest<HTMLElement>('[data-act],[data-opt]')
+    if (!target || (target as HTMLButtonElement).disabled) return
+    this.audio.unlock()
+    if (target.dataset.opt) return this.pick(target.dataset.opt)
+    const act = target.dataset.act!
+    if (act !== 'mute') this.audio.play('tap')
+    this.act(act, target)
+  }
+
+  private act(act: string, target?: HTMLElement): void {
+    const s = this.run
+    switch (act) {
+      case 'lang':
+        this.save.lang = this.lang === 'ar' ? 'en' : 'ar'
+        this.persist()
+        this.applyLang()
+        this.route(this.screen === 'menu' ? this.back : this.screen)
+        break
+      case 'mute':
+        this.save.muted = !this.save.muted
+        this.audio.setMuted(this.save.muted)
+        this.persist()
+        this.applyLang()
+        if (!this.save.muted) this.audio.play('tap')
+        break
+      case 'menu':
+        if (this.root.dataset.screen === 'menu') this.route(this.back)
+        else {
+          this.back = this.screen
+          this.route('menu')
+        }
+        break
+      case 'close-menu':
+        this.route(this.back)
+        break
+      case 'new':
+        this.startMonth(randomSeed())
+        break
+      case 'seed':
+        this.startMonth(Number(target?.dataset.seed) || randomSeed())
+        break
+      case 'continue':
+        this.setMoney(s?.money ?? 0, false)
+        this.resume()
+        break
+      case 'restart':
+        if (s) this.startMonth(s.seed)
+        break
+      case 'quit':
+        this.route('title')
+        break
+      case 'start-day':
+        if (!s) return
+        startCards(content, s)
+        this.persist()
+        if (s.current) this.showCard()
+        else this.toEvening()
+        break
+      case 'after-note':
+        if (!s) return
+        if (s.phase === 'ended') return this.toEnd()
+        if (s.current) this.showCard()
+        else this.toEvening()
+        break
+      case 'sleep':
+        if (!s) return
+        nextDay(content, s)
+        this.persist()
+        if (s.phase === 'ended') return this.toEnd()
+        this.audio.play('morning')
+        this.route('morning')
+        break
+      case 'share':
+        void this.share()
+        break
+      case 'retry-load':
+        this.onRetryLoad?.()
+        break
+    }
+  }
+
+  private onKey(e: KeyboardEvent): void {
+    if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return
+    const n = Number(e.key)
+    if (n >= 1 && n <= 4) {
+      const opts = this.el.sheet.querySelectorAll<HTMLButtonElement>('[data-opt]:not([disabled])')
+      const b = opts[n - 1]
+      if (b) {
+        e.preventDefault()
+        b.click()
+      }
+    } else if (e.key === 'Escape' && this.run && this.screen !== 'title') {
+      this.act('menu')
+    }
+  }
+
+  private pick(optionId: string): void {
+    const s = this.run
+    if (!s || this.busy || s.phase !== 'cards' || !s.current) return
+    this.busy = true
+    window.setTimeout(() => { this.busy = false }, 180)
+    const card = cardById(content, s.current)
+    const view = currentView(content, s)
+    const opt = view?.options.find(o => o.id === optionId)
+    const r = choose(content, s, optionId)
+    this.persist()
+    this.audio.unlock()
+    if (r.spent > r.gained) this.audio.play('spend')
+    else if (r.gained > r.spent) this.audio.play('earn')
+    else this.audio.play('tap')
+    this.setMoney(s.money, true)
+    const who = card.who ?? 'family'
+    const statSum = STATS.reduce((n, st) => n + r.deltas[st], 0)
+    if (r.gained > r.spent || statSum >= 3) this.scene?.react(who, 'good')
+    else if (r.spent >= 500 || statSum <= -6) this.scene?.react(who === 'family' ? 'mahmoud' : who, 'bad')
+    if (r.borrow) return this.showCard()
+    if (r.ended) {
+      this.note = { title: card.title, choice: opt?.label ?? null, note: r.note, spent: r.spent, gained: r.gained, deltas: r.deltas }
+      return r.note ? this.route('note') : this.toEnd()
+    }
+    if (r.note) {
+      this.note = { title: card.title, choice: opt?.label ?? null, note: r.note, spent: r.spent, gained: r.gained, deltas: r.deltas }
+      return this.route('note')
+    }
+    if (s.current) this.showCard()
+    else this.toEvening()
+  }
+
+  private showCard(): void {
+    const s = this.run
+    if (!s?.current) return this.toEvening()
+    const card = cardById(content, s.current)
+    const who = card.who ?? 'family'
+    if (card.kind === 'shock' || card.kind === 'zero') {
+      this.audio.play('shock')
+      this.scene?.react(who, 'bad')
+    } else if (card.kind === 'good') {
+      this.audio.play('good')
+      this.scene?.react(who, 'good')
+    }
+    this.setMoney(s.money, true)
+    this.route('card')
+  }
+
+  private toEvening(): void {
+    const s = this.run
+    if (!s) return
+    if (s.phase === 'cards') endDay(content, s)
+    this.persist()
+    this.setMoney(s.money, true)
+    this.audio.play('night')
+    this.route('evening')
+  }
+
+  private toEnd(): void {
+    const s = this.run
+    if (!s) return
+    const result = net(s)
+    if (!s.unranked) this.save.best = this.save.best === null ? result : Math.max(this.save.best, result)
+    this.persist()
+    this.audio.play('end')
+    const tone = content.endings.find(e => e.id === s.ending)?.tone
+    this.scene?.react('family', tone === 'hard' ? 'bad' : 'good')
+    this.route('end')
+  }
+
+  private async share(): Promise<void> {
+    const s = this.run
+    if (!s) return
+    const ending = content.endings.find(e => e.id === s.ending)
+    const url = new URL(location.origin + location.pathname)
+    url.searchParams.set('seed', String(s.seed))
+    try {
+      const how = await shareResult({
+        lang: this.lang, net: net(s), seed: s.seed, endingTitle: ending ? ending.title[this.lang] : '',
+        stats: { health: Math.round(s.stats.health), morale: Math.round(s.stats.morale), education: Math.round(s.stats.education) },
+        debt: totalDebt(s), url: url.toString(),
+      })
+      if (how === 'saved') this.toast(`${t('shareSaved', this.lang)} · ${t('linkCopied', this.lang)}`)
+    } catch (err) {
+      console.warn('Share failed', err)
+    }
+  }
+
+  // ─── HUD ─────────────────────────────────────────────────────────────────
+  private setMoney(value: number, animate: boolean): void {
+    if (!animate) {
+      this.shownMoney = this.moneyFrom = this.moneyTo = value
+      this.moneyT = 1
+      this.el.money.textContent = money(value, this.lang)
+      return
+    }
+    if (value === this.moneyTo && this.moneyT >= 1) return
+    const wrap = this.el.money.parentElement!
+    wrap.classList.remove('down', 'up')
+    void wrap.offsetWidth
+    wrap.classList.add(value < this.shownMoney ? 'down' : 'up')
+    this.moneyFrom = this.shownMoney
+    this.moneyTo = value
+    this.moneyT = 0
+  }
+
+  private renderHud(s: RunState): void {
+    const L = this.lang
+    const c = content.config
+    this.el.day.innerHTML = `<b>${esc(t('dayOf', L, { d: s.day, n: c.month.days }))}</b><span>${esc(dateLine(c.month.year, c.month.month, s.day, L))}</span>`
+    if (this.moneyT >= 1 && this.moneyTo !== s.money) this.setMoney(s.money, true)
+    const bars = STATS.map(st => {
+      const v = Math.round(s.stats[st])
+      const level = v < 25 ? 'low' : v < 50 ? 'mid' : 'ok'
+      return `<div class="stat stat-${st} ${level}" title="${esc(t(st, L))}">${icon(st, 22, t(st, L))}
+        <div class="bar"><i style="inline-size:${Math.max(2, v)}%"></i></div><span class="val">${num(v, L)}</span></div>`
+    }).join('')
+    const debt = totalDebt(s)
+    this.el.stats.innerHTML = `${bars}<div class="stat debt ${debt > 0 ? 'owing' : ''}" title="${esc(t('debt', L))}">${icon('debt', 22, t('debt', L))}<span class="val">${money(debt, L)}</span></div>`
+  }
+
+  private syncScene(): void {
+    const sc = this.scene
+    if (!sc) return
+    const s = this.run
+    const screen = this.screen
+    if (!s || screen === 'title') {
+      sc.setMood('morning')
+      sc.focus(null)
+      sc.setDay(1, content.config.start.meter, false)
+      return
+    }
+    sc.setDay(s.day, s.meter, s.meter < 30)
+    const dark = s.meter <= 0 || s.tags.includes('dark')
+    if (screen === 'evening' || screen === 'end') sc.setMood(dark ? 'dark' : 'evening')
+    else if (screen === 'morning') sc.setMood('morning')
+    else sc.setMood('day')
+    const card = s.current && (screen === 'card' || screen === 'note') ? cardById(content, s.current) : null
+    sc.focus(card?.who ?? null)
+  }
+
+  /** Tells the scene where the room is visible: the largest band of the viewport not under the sheet or HUD. */
+  private reportFreeRect(): void {
+    if (!this.scene) return
+    const W = window.innerWidth
+    const H = window.innerHeight
+    const sheet = this.el.sheet.getBoundingClientRect()
+    const top = this.el.hud.hidden ? 0 : this.el.hud.getBoundingClientRect().bottom
+    const hud = this.el.hud.hidden ? sheet : this.el.hud.getBoundingClientRect()
+    const left = Math.min(sheet.left, hud.left)
+    const right = Math.max(sheet.right, hud.right)
+    const cands = [
+      { x: 0, y: top, w: W, h: Math.max(0, sheet.top - top) },
+      { x: 0, y: 0, w: Math.max(0, left), h: H },
+      { x: right, y: 0, w: Math.max(0, W - right), h: H },
+    ]
+    const best = cands.reduce((a, b) => (b.w * b.h > a.w * a.h ? b : a))
+    this.scene.setFreeRect(best.w * best.h < W * H * 0.08 ? { x: 0, y: top, w: W, h: H - top } : best)
+  }
+
+  private applyLang(): void {
+    const L = this.lang
+    document.documentElement.lang = L
+    document.documentElement.dir = L === 'ar' ? 'rtl' : 'ltr'
+    document.title = `${t('title', L)} · ${t('title', L === 'ar' ? 'en' : 'ar')}`
+    this.el.lang.textContent = t('language', L)
+    this.el.lang.setAttribute('aria-label', t('language', L))
+    this.el.mute.innerHTML = icon(this.save.muted ? 'mute' : 'sound', 26, t('sound', L))
+    this.el.mute.setAttribute('aria-pressed', String(this.save.muted))
+    this.el.money.textContent = money(this.shownMoney, L)
+  }
+
+  private toast(text: string): void {
+    const el = this.el.toast
+    el.textContent = text
+    el.hidden = false
+    window.clearTimeout(this.toastTimer)
+    this.toastTimer = window.setTimeout(() => { el.hidden = true }, 2600)
+  }
+
+  // ─── text helpers ────────────────────────────────────────────────────────
+  private tx(text: Text | null | undefined, vars: Record<string, number> = {}): string {
+    if (!text) return ''
+    const s = this.run
+    const raw = text[this.lang].replace(/\{p:(\w+)\}/g, (_m, key: string) => (s ? num(price(content, s, key), this.lang) : key))
+    return esc(fill(raw, this.lang, vars))
+  }
+
+  private costChip(o: CardView['options'][number], v: CardView): string {
+    const L = this.lang
+    if (v.kind === 'borrow') return o.income > 0 ? `<span class="chip gain">${money(o.income, L, true)}</span>` : ''
+    if (o.id === '__skip' || o.id === '__end') return ''
+    if (o.cost > 0) return `<span class="chip cost">${money(-o.cost, L, true)}</span>`
+    if (o.income > 0) return `<span class="chip gain">${money(o.income, L, true)}</span>`
+    const plan = cardById(content, v.id).options.find(x => x.id === o.id)?.effects?.plan
+    if (plan) return `<span class="chip daily">${esc(t('daily', L))}</span>`
+    return `<span class="chip free">${esc(t('free', L))}</span>`
+  }
+
+  private arrows(arrows: Partial<Record<StatKey, number>>, hidden: boolean): string {
+    const L = this.lang
+    const parts = STATS.filter(st => arrows[st]).map(st => {
+      const v = arrows[st]!
+      const mark = (v > 0 ? '▲' : '▼').repeat(Math.abs(v) >= 6 ? 2 : 1)
+      return `<span class="arrow ${v > 0 ? 'up' : 'down'}" title="${esc(t(st, L))}">${icon(st, 16)}${mark}</span>`
+    })
+    if (hidden) parts.push(`<span class="hid" title="${esc(t('hidden', L))}" aria-label="${esc(t('hidden', L))}">${L === 'ar' ? '؟' : '?'}</span>`)
+    return parts.join('')
+  }
+
+  private deltaChips(deltas: Record<StatKey, number>, spent: number, gained: number, debtDelta = 0): string {
+    const L = this.lang
+    const out: string[] = []
+    const cash = gained - spent
+    if (cash !== 0) out.push(`<span class="chip ${cash < 0 ? 'cost' : 'gain'}">${money(cash, L, true)}</span>`)
+    for (const st of STATS) {
+      const v = Math.round(deltas[st])
+      if (v === 0) continue
+      out.push(`<span class="delta ${v > 0 ? 'up' : 'down'}">${icon(st, 16)}${v > 0 ? '+' : '−'}${num(Math.abs(v), L)}</span>`)
+    }
+    if (debtDelta) out.push(`<span class="delta ${debtDelta > 0 ? 'down' : 'up'}">${icon('debt', 16)}${money(debtDelta, L, true)}</span>`)
+    return out.length ? `<div class="deltas">${out.join('')}</div>` : ''
+  }
+
+  // ─── screens ─────────────────────────────────────────────────────────────
+  private loadHtml(): string {
+    if (this.loadFailed) {
+      return `<p class="load-line warn">${esc(t('loadFailed', this.lang))} <button class="link-btn" data-act="retry-load">${esc(t('retry', this.lang))}</button></p>`
+    }
+    return this.loadText ? `<p class="load-line">${esc(this.loadText)}</p>` : ''
+  }
+
+  private titleHtml(): string {
+    const L = this.lang
+    const s = this.run
+    const inProgress = s && s.phase !== 'ended'
+    const seedOffer = this.urlSeed !== null && (!inProgress || s!.seed !== this.urlSeed)
+    const buttons: string[] = []
+    if (inProgress) buttons.push(`<button class="btn primary" data-act="continue" data-primary>${esc(t('continue', L))} <small>${esc(t('dayOf', L, { d: s!.day, n: content.config.month.days }))}</small></button>`)
+    if (seedOffer) buttons.push(`<button class="btn ${inProgress ? '' : 'primary'}" data-act="seed" data-seed="${this.urlSeed}" ${inProgress ? '' : 'data-primary'}>${esc(t('playSeed', L, { seed: String(this.urlSeed) }))}</button>`)
+    buttons.push(`<button class="btn ${inProgress || seedOffer ? 'ghost' : 'primary'}" data-act="new" ${inProgress || seedOffer ? '' : 'data-primary'}>${esc(t('newMonth', L))}</button>`)
+    const best = this.save.best !== null ? `<p class="best">${L === 'ar' ? 'أحسن شهر ليك' : 'Your best month'}: <b>${money(this.save.best, L, true)}</b></p>` : ''
+    return `
+      <div class="title-top">
+        <button class="icon-btn lang-btn" data-act="lang">${esc(t('language', L))}</button>
+        <button class="icon-btn" data-act="mute">${icon(this.save.muted ? 'mute' : 'sound', 26, t('sound', L))}</button>
+      </div>
+      <div class="title-art">${icon('microbus', 64)}${icon('ration', 52)}${icon('meter', 52)}</div>
+      <h1 class="logo">${esc(t('title', L))}</h1>
+      <p class="tagline">${esc(t('tagline', L))}</p>
+      <p class="intro">${esc(t('intro', L, { salary: CONFIG.run.salary }))}</p>
+      <p class="how">${esc(t('how', L))}</p>
+      <div class="actions">${buttons.join('')}</div>
+      ${best}
+      <div class="load-slot">${this.loadHtml()}</div>
+      <p class="credits">${esc(t('credits', L))}</p>`
+  }
+
+  private menuHtml(): string {
+    const L = this.lang
+    return `
+      <h2 class="sheet-title">${esc(t('menu', L))}</h2>
+      <div class="actions">
+        <button class="btn primary" data-act="close-menu" data-primary>${esc(t('back', L))}</button>
+        <button class="btn" data-act="lang">${esc(t('language', L))}</button>
+        <button class="btn" data-act="mute">${icon(this.save.muted ? 'mute' : 'sound', 22)} ${esc(t('sound', L))}</button>
+        <button class="btn ghost" data-act="restart">${esc(t('restart', L))}</button>
+        <button class="btn ghost" data-act="new">${esc(t('again', L))}</button>
+        <button class="btn ghost" data-act="quit">${esc(t('quit', L))}</button>
+      </div>
+      ${this.run ? `<p class="seed-line">${esc(t('monthNo', L, { seed: String(this.run.seed) }))}</p>` : ''}`
+  }
+
+  private morningHtml(s: RunState): string {
+    const L = this.lang
+    const c = content.config
+    const ticker = s.ticker ? `<div class="ticker"><span class="tag">${esc(t('breaking', L))}</span><span class="ticker-text">${this.tx(s.ticker)}</span></div>` : ''
+    return `
+      <div class="morning-head">${icon('sun', 40)}<div>
+        <p class="eyebrow">${esc(t('morning', L))}</p>
+        <h2 class="big-day">${esc(t('dayOf', L, { d: s.day, n: c.month.days }))}</h2>
+        <p class="date">${esc(dateLine(c.month.year, c.month.month, s.day, L))}</p>
+      </div></div>
+      <div class="wallet"><span>${esc(t('wallet', L))}</span><b>${money(s.money, L)}</b></div>
+      ${ticker}
+      <button class="btn primary wide" data-act="start-day" data-primary>${esc(t('letsGo', L))}</button>`
+  }
+
+  private cardHtml(s: RunState): string {
+    const v = currentView(content, s)
+    if (!v) return ''
+    const L = this.lang
+    const kind = KIND_LABEL[v.kind]
+    const who = WHO[v.who] ?? WHO.family
+    const opts = v.options.map((o, i) => `
+      <button class="opt" data-opt="${esc(o.id)}" ${o.affordable ? '' : 'disabled'}>
+        <span class="opt-key" aria-hidden="true">${num(i + 1, L)}</span>
+        <span class="opt-main"><span class="opt-label">${this.tx(o.label, v.vars)}</span>
+        <span class="opt-meta">${this.costChip(o, v)}${this.arrows(o.arrows, o.hidden)}${o.needsBorrow && v.kind !== 'borrow' ? `<span class="chip warn">${esc(t('needsBorrow', L))}</span>` : ''}</span></span>
+      </button>`).join('')
+    return `
+      <div class="card card-${v.kind}">
+        <div class="card-head">
+          <div class="card-icon">${icon(v.icon, 42)}</div>
+          <div class="card-head-text">
+            <div class="card-tags">${kind ? `<span class="kind">${esc(kind[L])}</span>` : ''}<span class="who">${esc(who[L])}</span></div>
+            <h2 class="card-title">${this.tx(v.title, v.vars)}</h2>
+          </div>
+        </div>
+        <p class="card-text">${this.tx(v.text, v.vars)}</p>
+        <div class="opts">${opts}</div>
+      </div>`
+  }
+
+  private noteHtml(): string {
+    const n = this.note
+    if (!n) return ''
+    const L = this.lang
+    const ended = this.run?.phase === 'ended'
+    return `
+      <div class="card card-note">
+        <p class="eyebrow">${this.tx(n.title)}</p>
+        ${n.choice ? `<p class="chosen">${this.tx(n.choice)}</p>` : ''}
+        ${n.note ? `<p class="note-text">${this.tx(n.note)}</p>` : ''}
+        ${this.deltaChips(n.deltas, n.spent, n.gained)}
+        <button class="btn primary wide" data-act="after-note" data-primary>${esc(ended ? t('endEarly', L) : t('next', L))}</button>
+      </div>`
+  }
+
+  private ledgerLine(l: LedgerLine): string {
+    const L = this.lang
+    const tag = l.note === 'notebook' ? t('onTab', L) : l.note === 'short' ? t('noMoney', L) : l.note === 'deduction' ? t('deducted', L) : ''
+    const amount = l.note === 'short' ? '—' : money(l.amount, L, true)
+    const cls = l.note ? `note-${l.note}` : l.amount < 0 ? 'out' : 'in'
+    return `<li class="${cls}"><span class="l-label">${this.tx(l.label)}${tag ? ` <em>${esc(tag)}</em>` : ''}</span><span class="l-amt">${amount}</span></li>`
+  }
+
+  private eveningHtml(s: RunState): string {
+    const L = this.lang
+    const c = content.config
+    const lines = s.ledger
+    const deltas = { health: s.stats.health - s.dayStart.stats.health, morale: s.stats.morale - s.dayStart.stats.morale, education: s.stats.education - s.dayStart.stats.education }
+    const income = lines.filter(l => l.amount > 0).reduce((n, l) => n + l.amount, 0)
+    const spent = lines.filter(l => l.amount < 0 && !l.note).reduce((n, l) => n - l.amount, 0)
+    const last = s.day >= c.month.days || s.endReason !== null
+    const list = lines.length ? `<ul class="ledger">${lines.map(l => this.ledgerLine(l)).join('')}</ul>` : `<p class="quiet">${esc(t('nothingToday', L))}</p>`
+    return `
+      <div class="evening-head">${icon('moon', 36)}<div>
+        <p class="eyebrow">${esc(t('evening', L))}</p>
+        <h2 class="sheet-title">${esc(t('dayOf', L, { d: s.day, n: c.month.days }))}</h2>
+      </div>
+      <div class="totals"><span class="in">${esc(t('todayIn', L))} ${money(income, L)}</span><span class="out">${esc(t('todayOut', L))} ${money(spent, L)}</span></div></div>
+      ${list}
+      ${this.deltaChips(deltas, 0, 0, totalDebt(s) - s.dayStart.debt)}
+      ${s.moment ? `<blockquote class="moment">${this.tx(s.moment)}</blockquote>` : ''}
+      <button class="btn primary wide" data-act="sleep" data-primary>${esc(last ? t('toPayday', L) : t('sleep', L))}</button>`
+  }
+
+  private endHtml(s: RunState): string {
+    const L = this.lang
+    const ending = content.endings.find(e => e.id === s.ending) ?? content.endings[content.endings.length - 1]
+    const result = net(s)
+    const debt = totalDebt(s)
+    const facts = pickFacts(s.seed, 4).map(f => `<li><p>${esc(f.text[L])}</p><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(t('source', L))}: ${esc(f.source)}</a></li>`).join('')
+    const statRows = STATS.map(st => {
+      const v = Math.round(s.stats[st])
+      return `<div class="stat stat-${st} ${v < 25 ? 'low' : v < 50 ? 'mid' : 'ok'}">${icon(st, 22)}<span class="lbl">${esc(t(st, L))}</span><div class="bar"><i style="inline-size:${Math.max(2, v)}%"></i></div><span class="val">${num(v, L)}</span></div>`
+    }).join('')
+    const extra: string[] = []
+    if (s.deductions > 0) extra.push(`<li><span>${esc(t('deducted', L))}</span><b>${money(-s.deductions, L, true)}</b></li>`)
+    if (s.counters.assetSold) extra.push(`<li><span>${L === 'ar' ? 'دبلة حنان' : "Hanan's ring"}</span><b>${money(-s.counters.assetSold, L, true)}</b></li>`)
+    return `
+      <div class="end end-${ending.tone}">
+        <p class="eyebrow">${esc(s.endReason === 'rent' ? t('endEarly', L) : t('payday', L))}</p>
+        <h2 class="end-title">${esc(ending.title[L])}</h2>
+        <p class="end-text">${esc(ending.text[L])}</p>
+        <div class="net"><span>${esc(t('monthNet', L))}</span><b class="${result < 0 ? 'neg' : 'pos'}">${money(result, L, true)}</b></div>
+        <ul class="breakdown">
+          <li><span>${esc(t('cash', L))}</span><b>${money(s.money + s.savings, L)}</b></li>
+          <li><span>${esc(t('owed', L))}</span><b>${money(-debt, L, true)}</b></li>
+          ${extra.join('')}
+        </ul>
+        <div class="end-stats">${statRows}</div>
+        <div class="actions">
+          <button class="btn primary" data-act="share" data-primary>${icon('share', 22)} ${esc(t('share', L))}</button>
+          <button class="btn" data-act="restart">${esc(t('replay', L))}</button>
+          <button class="btn ghost" data-act="new">${esc(t('again', L))}</button>
+        </div>
+        <h3 class="facts-title">${esc(t('facts', L))}</h3>
+        <ul class="facts">${facts}</ul>
+        <p class="seed-line">${esc(t('monthNo', L, { seed: String(s.seed) }))}${s.unranked ? ` · ${esc(t('tuned', L))}` : ''}</p>
+        <button class="link-btn" data-act="quit">${esc(t('quit', L))}</button>
+      </div>`
+  }
+}
+
+function randomSeed(): number {
+  return 1 + Math.floor(Math.random() * 99998)
+}
+
+function pickFacts(seed: number, n: number) {
+  const list = [...content.facts]
+  let a = seed >>> 0
+  const rnd = () => {
+    a = (a + 0x6d2b79f5) | 0
+    let x = Math.imul(a ^ (a >>> 15), 1 | a)
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296
+  }
+  for (let i = list.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rnd() * (i + 1))
+    ;[list[i], list[j]] = [list[j], list[i]]
+  }
+  return list.slice(0, n)
+}
+
+export { defaultSave }
+export type { Sfx }

@@ -1,0 +1,423 @@
+[
+  { "id": "D01", "kind": "decision", "icon": "microbus", "who": "mahmoud", "days": [1, 8, 15, 22], "repeat": 4, "priority": 5,
+    "title": { "ar": "مواصلات الأسبوع", "en": "This week's commute" },
+    "text": { "ar": "الشغل في مدينة نصر والبيت في شبرا. المشوار ما بيتغيرش. اللي بيتغير هو هتدفع قد إيه وهتتعب قد إيه.", "en": "Work is in Nasr City, home is in Shubra. The distance never changes. What changes is how much you pay and how tired you get." },
+    "options": [
+      { "id": "micro", "label": { "ar": "ميكروباصين رايح وجاي ({p:commuteMicrobus} ج في اليوم)", "en": "Two microbuses each way ({p:commuteMicrobus} a day)" }, "effects": { "plan": { "commute": "microbus" } }, "note": { "ar": "الكرسي اللي جنب الباب. زي كل أسبوع.", "en": "The seat by the door. Like every week." } },
+      { "id": "walk", "label": { "ar": "مشي ٤٠ دقيقة + ميكروباص واحد ({p:commuteWalk} ج في اليوم)", "en": "Walk 40 minutes + one microbus ({p:commuteWalk} a day)" }, "show": ["health"], "effects": { "plan": { "commute": "walk" } }, "note": { "ar": "الرجلين ببلاش. لحد دلوقتي.", "en": "Legs are free. For now." } },
+      { "id": "uber", "label": { "ar": "أوبر مع سامح زميلك ({p:commuteUber} ج في اليوم)", "en": "Split an Uber with Sameh ({p:commuteUber} a day)" }, "show": ["morale"], "when": { "notFlag": "samehLeft" }, "effects": { "plan": { "commute": "uber" }, "schedule": [{ "card": "D03", "in": [3, 6], "chance": 0.35 }] }, "note": { "ar": "سامح بيشغّل أم كلثوم الساعة ٧ الصبح. فيه أسوأ من كده.", "en": "Sameh plays Umm Kulthum at 7 a.m. There are worse things." } }
+    ] },
+  { "id": "D02", "kind": "decision", "icon": "microbus", "who": "mahmoud", "chainOnly": true,
+    "title": { "ar": "السواق عنده تسعيرة خاصة", "en": "The driver has his own fare" },
+    "text": { "ar": "السواق قال الأجرة {p:microbusLong} ونص. الورقة اللي على الإزاز مكتوب فيها رقم تاني. الركاب كلهم ساكتين.", "en": "The driver says the fare is {p:microbusLong} and a half. The sheet on the windshield says something else. Nobody says a word." },
+    "options": [
+      { "id": "pay", "label": { "ar": "ادفع وخلاص طول الأسبوع", "en": "Just pay it all week" }, "cost": "fareExtraWeek", "effects": { "morale": -1 } },
+      { "id": "argue", "label": { "ar": "اتخانق وانزل", "en": "Argue and get off" }, "show": ["morale"], "effects": { "morale": -3, "health": 1, "schedule": [{ "card": "D04", "in": [0, 0], "chance": 0.5 }] }, "note": { "ar": "كسبت المبدأ. خسرت الميكروباص.", "en": "You won the argument. You lost the microbus." } },
+      { "id": "hotline", "label": { "ar": "ادفع واتصل بالخط الساخن", "en": "Pay and call the hotline" }, "cost": "fareExtraWeek", "show": ["morale"], "effects": { "morale": 2 }, "note": { "ar": "الخط مشغول. بس إنت عملت اللي عليك.", "en": "The line is busy. But you did your part." } }
+    ] },
+  { "id": "D03", "kind": "decision", "icon": "microbus", "who": "mahmoud", "chainOnly": true, "when": { "plan": "commute", "is": "uber" },
+    "title": { "ar": "سامح اتنقل", "en": "Sameh got transferred" },
+    "text": { "ar": "سامح اتنقل فرع التجمع. الأوبر لوحدك بقى بـ{p:commuteUberFull} في اليوم. العربية نفسها، الحساب لأ.", "en": "Sameh moved to the New Cairo branch. The Uber alone is now {p:commuteUberFull} a day. Same car, different math." },
+    "options": [
+      { "id": "full", "label": { "ar": "كمّل أوبر لوحدك", "en": "Keep the Uber alone" }, "show": ["morale"], "effects": { "plan": { "commute": "uberFull" }, "set": ["samehLeft"] } },
+      { "id": "micro", "label": { "ar": "ارجع للميكروباص", "en": "Back to the microbus" }, "show": ["morale"], "effects": { "plan": { "commute": "microbus" }, "morale": -2, "set": ["samehLeft"] } }
+    ] },
+  { "id": "D04", "kind": "decision", "icon": "clock", "who": "mahmoud", "chainOnly": true, "repeat": 3,
+    "title": { "ar": "اتأخرت على الشغل", "en": "Late to work" },
+    "text": { "ar": "الدائري واقف من عند المؤسسة. وصلت الساعة ١٠. المدير بيبص في ساعته بطريقة فيها رسالة.", "en": "The Ring Road is stuck at El-Mo'assasa. You got in at 10. The manager looks at his watch in a way that says something." },
+    "options": [
+      { "id": "accept", "label": { "ar": "استحمل خصم اليوم", "en": "Take the day's deduction" }, "effects": { "deduction": "day" } },
+      { "id": "stay", "label": { "ar": "اوعد إنك هتقعد متأخر الأسبوع ده", "en": "Promise to stay late all week" }, "show": ["health"], "effects": { "health": -4, "morale": -3 } },
+      { "id": "blame", "label": { "ar": "قول إن الدائري كان واقف (وهو كان واقف فعلًا)", "en": "Blame the Ring Road (it really was stuck)" }, "outcomes": [
+        { "chance": 0.5, "note": { "ar": "عدّت. المدير هو كمان كان متأخر.", "en": "It worked. The manager was late too." } },
+        { "chance": 0.5, "effects": { "deduction": "day", "morale": -2 }, "note": { "ar": "المدير قال: الدائري واقف من ٢٠ سنة، اطلع بدري.", "en": "The manager said the Ring Road has been stuck for 20 years. Leave earlier." } }
+      ] }
+    ] },
+  { "id": "D05", "kind": "decision", "icon": "food", "who": "hanan", "days": [1, 8, 15, 22], "repeat": 4, "priority": 5,
+    "title": { "ar": "أكل الأسبوع", "en": "Food this week" },
+    "text": { "ar": "حنان كاتبة ليستة الأسبوع على ضهر فاتورة الكهربا. الفراخ بـ{p:chickenKg} للكيلو واللحمة بـ{p:beefKg}.", "en": "Hanan wrote the week's list on the back of the electricity bill. Chicken is {p:chickenKg} a kilo, beef {p:beefKg}." },
+    "options": [
+      { "id": "good", "label": { "ar": "لحمة مرة وفراخ مرة", "en": "Meat once, chicken once" }, "cost": "meatWeekGood", "show": ["morale"], "effects": { "plan": { "food": "good" } }, "note": { "ar": "يوسف سأل: هو فيه مناسبة؟", "en": "Youssef asked: is there an occasion?" } },
+      { "id": "normal", "label": { "ar": "فراخ مرتين", "en": "Chicken twice" }, "cost": "chickenWeek", "effects": { "plan": { "food": "normal" } } },
+      { "id": "cheap", "label": { "ar": "هياكل وعدس وفول", "en": "Chicken frames, lentils and foul" }, "cost": "cheapWeek", "show": ["health"], "effects": { "plan": { "food": "cheap" }, "tags": ["lentils"], "counter": { "cheapWeeks": 1 } } }
+    ] },
+  { "id": "D06", "kind": "decision", "icon": "food", "who": "mahmoud", "window": [2, 27], "when": { "workday": true },
+    "title": { "ar": "فطار محمود في الشغل", "en": "Mahmoud's breakfast at work" },
+    "text": { "ar": "عربية الفول اللي تحت الشركة ريحتها بتطلع للدور التالت. ده مش صدفة، ده تسويق.", "en": "The foul cart below the office can be smelled from the third floor. That's not an accident. That's marketing." },
+    "options": [
+      { "id": "cart", "label": { "ar": "فول وطعمية من العربية طول الأسبوع", "en": "Foul and taameya from the cart all week" }, "cost": "breakfastWeek", "show": ["morale"], "effects": { "morale": 2, "health": 1 } },
+      { "id": "packed", "label": { "ar": "حنان تعمل سندوتشات", "en": "Hanan packs sandwiches" }, "show": ["morale"], "effects": { "morale": 1, "tags": ["hananBusy"] } },
+      { "id": "skip", "label": { "ar": "مفيش فطار", "en": "Skip breakfast" }, "show": ["health"], "effects": { "health": -3 } }
+    ] },
+  { "id": "D07", "kind": "decision", "icon": "people", "who": "hanan",
+    "title": { "ar": "خالتو سعاد جاية", "en": "Aunt Soad is coming" },
+    "text": { "ar": "أخت حنان جت فجأة ومعاها التلات عيال. فجأة يعني اتصلت وهي على السلم.", "en": "Hanan's sister dropped by with her three kids. 'Dropped by' meaning she called from the stairs." },
+    "options": [
+      { "id": "chicken", "label": { "ar": "اطبخي فراخ", "en": "Cook chicken" }, "cost": "chickenMeal", "show": ["morale"], "effects": { "morale": 4 } },
+      { "id": "koshary", "label": { "ar": "كشري من عند أبو طارق", "en": "Koshary from the shop" }, "cost": "kosharyFamily", "show": ["morale"], "effects": { "morale": 2 } },
+      { "id": "tea", "label": { "ar": "شاي وبسكوت", "en": "Tea and biscuits" }, "cost": "teaBiscuits", "show": ["morale"], "effects": { "morale": -3 }, "note": { "ar": "خالتو سعاد قالت 'ولا يهمك' بنبرة هتتحكي في العيلة سنة.", "en": "Aunt Soad said 'don't worry about it' in a tone the family will discuss for a year." } }
+    ] },
+  { "id": "D08", "kind": "decision", "icon": "food", "who": "mariam",
+    "title": { "ar": "الجوافة", "en": "The guavas" },
+    "text": { "ar": "مريم شافت الجوافة على العربية وعملت الوش ده. إنت عارف الوش ده.", "en": "Mariam saw the guavas on the cart and made the face. You know the face." },
+    "options": [
+      { "id": "kilo", "label": { "ar": "كيلو", "en": "A kilo" }, "cost": "guavaKg", "show": ["morale"], "effects": { "morale": 3, "health": 1 } },
+      { "id": "half", "label": { "ar": "نص كيلو", "en": "Half a kilo" }, "cost": "guavaHalf", "effects": { "morale": 1 } },
+      { "id": "later", "label": { "ar": "المرة الجاية", "en": "Next time" }, "show": ["morale"], "effects": { "morale": -2 }, "note": { "ar": "'المرة الجاية' دي اتقالت ١٤ مرة السنة دي.", "en": "'Next time' has been said 14 times this year." } }
+    ] },
+  { "id": "D09", "kind": "decision", "icon": "ration", "who": "hanan", "repeat": 2, "when": { "notFlag": "rationOff" },
+    "title": { "ar": "طابور العيش", "en": "The bread line" },
+    "text": { "ar": "طابور العيش المدعم واصل لآخر الشارع. الماكينة بتاعة الكارت 'بتعمل ريستارت' من نص ساعة.", "en": "The subsidized bread line reaches the end of the street. The card machine has been 'restarting' for half an hour." },
+    "options": [
+      { "id": "wait", "label": { "ar": "استني في الطابور", "en": "Wait in line" }, "effects": { "tags": ["hananBusy"], "morale": -1 }, "note": { "ar": "ساعة ونص. حنان رجعت بالعيش وبأخبار نص الحي.", "en": "An hour and a half. Hanan came back with bread and half the neighborhood's news." } },
+      { "id": "market", "label": { "ar": "عيش من بره ٣ أيام", "en": "Market bread for 3 days" }, "cost": "breadMarket3" }
+    ] },
+  { "id": "D10", "kind": "decision", "icon": "book", "who": "youssef", "days": [2], "priority": 5,
+    "title": { "ar": "دروس يوسف", "en": "Youssef's tutoring" },
+    "text": { "ar": "يوسف في أولى ثانوي. الفصل فيه ٦٠ طالب ومدرس الفيزيا 'منتدب'. يعني الدروس مش رفاهية.", "en": "Youssef is in his first year of secondary school. His class has 60 students and the physics teacher is 'on loan'. Tutoring isn't a luxury." },
+    "options": [
+      { "id": "full", "label": { "ar": "مجموعة صغيرة رياضة وفيزيا + سنتر للباقي", "en": "Small group for math and physics + center for the rest" }, "cost": "tutoringFull", "show": ["education"], "effects": { "plan": { "tutoring": "full" } }, "note": { "ar": "يوسف قال 'شكرًا يا بابا' من غير ما حد يطلب منه.", "en": "Youssef said 'thanks, Dad' without being asked." } },
+      { "id": "center", "label": { "ar": "سنتر لكل المواد", "en": "Center groups for every subject" }, "cost": "tutoringCenter", "show": ["education"], "effects": { "plan": { "tutoring": "center" } } },
+      { "id": "online", "label": { "ar": "منصة مجانية ويوتيوب (باقة نت بس)", "en": "Free platform and YouTube (data only)" }, "cost": "tutoringOnline", "show": ["education"], "effects": { "plan": { "tutoring": "online" }, "set": ["onlineTutoring"] }, "note": { "ar": "المدرس اللي على يوتيوب بيقول 'اعمل لايك' كل ١٠ دقايق.", "en": "The YouTube teacher says 'hit like' every ten minutes." } }
+    ] },
+  { "id": "D11", "kind": "decision", "icon": "meter", "who": "youssef", "guaranteed": [9, 12], "when": { "plan": "tutoring", "is": ["full", "center"] }, "onShow": { "meterSet": 20 },
+    "title": { "ar": "الدرس ولا العداد؟", "en": "The tutor or the meter?" },
+    "text": { "ar": "العداد بيصفّر. ومدرس الفيزيا مستني الـ{p:tutorSession} النهارده. معاك تدفع واحدة بس من غير ما تمد إيدك على مصروف بكرة.", "en": "The meter is beeping. The physics tutor expects his {p:tutorSession} today. You can cover one without touching tomorrow's money." },
+    "options": [
+      { "id": "tutor", "label": { "ar": "ادفع للمدرس", "en": "Pay the tutor" }, "cost": "tutorSession", "show": ["education"], "effects": { "education": 2 }, "note": { "ar": "يوسف حضر الدرس. العداد لسه بيصفّر.", "en": "Youssef went to the lesson. The meter is still beeping." } },
+      { "id": "meter", "label": { "ar": "اشحن العداد", "en": "Recharge the meter" }, "cost": "meter250", "show": ["education"], "effects": { "meter": 250, "education": -4 } },
+      { "id": "half", "label": { "ar": "اشحن ١٠٠ وكلم المدرس يستنى", "en": "Recharge 100 and ask the tutor to wait" }, "cost": "meter100", "show": ["morale"], "effects": { "meter": 100, "morale": -2, "education": -1 }, "note": { "ar": "المدرس قال 'ماشي' بالطريقة اللي معناها 'مش ماشي'.", "en": "The tutor said 'fine' in the way that means 'not fine'." } }
+    ] },
+  { "id": "D12", "kind": "decision", "icon": "book", "who": "youssef",
+    "title": { "ar": "ملزمة المستر", "en": "The teacher's booklet" },
+    "text": { "ar": "مستر عادل عامل ملزمة 'هتجيلك في الامتحان'. كل سنة بيعمل واحدة. وكل سنة بتيجي. محدش عارف إزاي.", "en": "Mr. Adel made a booklet that 'will be on the exam'. Every year there's one. Every year it is. Nobody knows how." },
+    "options": [
+      { "id": "buy", "label": { "ar": "اشتريها", "en": "Buy it" }, "cost": "booklet", "show": ["education"], "effects": { "education": 4 } },
+      { "id": "copy", "label": { "ar": "صوّر ملزمة صاحبه", "en": "Photocopy a friend's" }, "cost": "bookletCopy", "effects": { "education": 1 } },
+      { "id": "skip", "label": { "ar": "من غيرها", "en": "Skip it" }, "show": ["education"], "effects": { "education": -4 } }
+    ] },
+  { "id": "D13", "kind": "decision", "icon": "book", "who": "youssef", "guaranteed": [17, 20], "when": { "plan": "tutoring", "is": ["full", "center", "online"] },
+    "title": { "ar": "امتحان الشهر", "en": "The monthly test" },
+    "text": { "ar": "امتحان الشهر في السنتر يوم الحد. يوسف بيقول إنه 'فاهم كل حاجة'، وده بالظبط اللي قاله الشهر اللي فات.", "en": "The center's monthly test is on Sunday. Youssef says he 'gets everything', which is exactly what he said last month." },
+    "options": [
+      { "id": "extra", "label": { "ar": "حصة مراجعة زيادة", "en": "One extra revision session" }, "cost": "revisionSession", "show": ["education"], "effects": { "education": 5 } },
+      { "id": "aloneOnline", "label": { "ar": "يذاكر لوحده", "en": "Let him study alone" }, "when": { "flag": "onlineTutoring" }, "effects": { "education": -8 }, "note": { "ar": "يوسف جاب ٩ من ٣٠. قال إن الأسئلة 'من بره المنهج'. المنهج نفسه مش متأكد.", "en": "Youssef got 9 out of 30. He says the questions were 'off the syllabus'. The syllabus isn't sure." } },
+      { "id": "alone", "label": { "ar": "يذاكر لوحده", "en": "Let him study alone" }, "when": { "notFlag": "onlineTutoring" }, "outcomes": [
+        { "chance": 0.5, "effects": { "education": 2, "morale": 2 }, "note": { "ar": "٢٤ من ٣٠. يوسف ماشي في البيت كأنه أينشتاين.", "en": "24 out of 30. Youssef is walking around like Einstein." } },
+        { "chance": 0.5, "effects": { "education": -4 }, "note": { "ar": "١٥ من ٣٠. 'النص التاني كان صعب.'", "en": "15 out of 30. 'The second half was hard.'" } }
+      ] }
+    ] },
+  { "id": "D14", "kind": "decision", "icon": "phone", "who": "youssef", "window": [5, 25],
+    "title": { "ar": "يوسف عايز يشتغل", "en": "Youssef wants a job" },
+    "text": { "ar": "محل الموبايلات اللي في الشارع عايز حد يقف بالليل. يوسف متحمس جدًا، وده في حد ذاته مقلق.", "en": "The phone shop down the street needs someone at night. Youssef is very excited, which is worrying in itself." },
+    "options": [
+      { "id": "yes", "label": { "ar": "ماشي، كل يوم بالليل", "en": "Fine, every evening" }, "show": ["education"], "effects": { "income": 600, "education": -8, "morale": 2 } },
+      { "id": "fridays", "label": { "ar": "الجمعة بس", "en": "Fridays only" }, "effects": { "income": 250, "education": -3 } },
+      { "id": "no", "label": { "ar": "لأ، ذاكر", "en": "No. Study." }, "show": ["morale"], "effects": { "morale": -2, "education": 1 } }
+    ] },
+  { "id": "D15", "kind": "decision", "icon": "phone", "who": "youssef", "repeat": 2,
+    "title": { "ar": "الشاشة اتشرخت", "en": "Cracked screen" },
+    "text": { "ar": "شاشة موبايل يوسف اتشرخت. كل جروبات المدرسة والدروس على الواتساب. الشرخ شكله زي خريطة النيل.", "en": "Youssef's phone screen cracked. Every school and tutoring group is on WhatsApp. The crack looks like a map of the Nile." },
+    "options": [
+      { "id": "original", "label": { "ar": "شاشة أصلي", "en": "Original screen" }, "cost": "screenOriginal" },
+      { "id": "cheap", "label": { "ar": "شاشة من العتبة", "en": "A cheap screen from Ataba" }, "cost": "screenCheap", "effects": { "schedule": [{ "card": "D15", "in": [6, 12], "chance": 0.4 }] } },
+      { "id": "live", "label": { "ar": "يعيش بالشرخ", "en": "Live with the crack" }, "show": ["education"], "effects": { "education": -3, "morale": -2 } }
+    ] },
+  { "id": "D16", "kind": "decision", "icon": "school", "who": "mariam",
+    "title": { "ar": "رحلة المدرسة", "en": "The school trip" },
+    "text": { "ar": "رحلة للقرية الفرعونية. مريم عاملة جدول باللي هتعمله هناك، وأول بند: 'أشوف فرعون حقيقي'.", "en": "A trip to the Pharaonic Village. Mariam wrote a schedule for it. Item one: 'see a real pharaoh'." },
+    "options": [
+      { "id": "pay", "label": { "ar": "ادفع الرحلة", "en": "Pay for the trip" }, "cost": "schoolTrip", "show": ["morale"], "effects": { "morale": 5 } },
+      { "id": "no", "label": { "ar": "المرة الجاية", "en": "Next time" }, "show": ["morale"], "effects": { "morale": -4 } },
+      { "id": "discount", "label": { "ar": "اطلب خصم من المدرّسة", "en": "Ask the teacher for a discount" }, "cost": "schoolTripDiscount", "effects": { "morale": -1 }, "note": { "ar": "المدرسة وافقت. مريم عرفت. ومش مبسوطة إنها عرفت.", "en": "The school agreed. Mariam found out. She is not happy she found out." } }
+    ] },
+  { "id": "D17", "kind": "decision", "icon": "shirt", "who": "mariam",
+    "title": { "ar": "المريلة اتقطعت", "en": "Torn uniform" },
+    "text": { "ar": "بنطلون المريلة اتقطع عند الركبة. مريم بتقول إن ده حصل وهي 'بتنقذ قطة'. محدش شاف القطة.", "en": "Mariam's uniform trousers tore at the knee. She says it happened while 'saving a cat'. Nobody saw the cat." },
+    "options": [
+      { "id": "new", "label": { "ar": "طقم جديد", "en": "A new set" }, "cost": "uniform", "show": ["morale"], "effects": { "morale": 2 } },
+      { "id": "patch", "label": { "ar": "حنان ترقعه", "en": "Hanan patches it" }, "effects": { "tags": ["hananBusy"], "morale": -1 } },
+      { "id": "cousin", "label": { "ar": "طقم بنت خالتها القديم", "en": "Her cousin's old one" }, "effects": { "set": ["auntFavor"], "morale": -1 }, "note": { "ar": "الطقم وصل ومعاه جملة 'ولا يهمك، إحنا أهل'. الجملة دي ليها فاتورة.", "en": "The set arrived with 'no worries, we're family'. That sentence comes with an invoice." } }
+    ] },
+  { "id": "D18", "kind": "decision", "icon": "book", "who": "mariam",
+    "title": { "ar": "مشروع الرسم", "en": "The art project" },
+    "text": { "ar": "مطلوب 'مجسم للأهرامات': كرتون وألوان وصمغ و'روح الإبداع'. آخر واحدة دي مش موجودة في المكتبة.", "en": "Required: 'a model of the pyramids'. Cardboard, paint, glue and 'creative spirit'. The stationery shop is out of the last one." },
+    "options": [
+      { "id": "buy", "label": { "ar": "اشتري الأدوات", "en": "Buy the supplies" }, "cost": "artSupplies", "show": ["education"], "effects": { "education": 3 } },
+      { "id": "home", "label": { "ar": "اعملوه من علب البيت", "en": "Build it from boxes at home" }, "show": ["morale"], "effects": { "tags": ["hananBusy"], "education": 2, "morale": 2 }, "note": { "ar": "الهرم اتعمل من كرتونة الشاي. أبو الهول من علبة جبنة. التحفة.", "en": "The pyramid is a tea carton. The Sphinx is a cheese box. A masterpiece." } },
+      { "id": "skip", "label": { "ar": "من غيره", "en": "Skip it" }, "show": ["education"], "effects": { "education": -3 } }
+    ] },
+  { "id": "D19", "kind": "decision", "icon": "book", "who": "mariam", "window": [8, 21],
+    "title": { "ar": "القراية محتاجة متابعة", "en": "Reading needs attention" },
+    "text": { "ar": "المدرّسة كتبت في الكراسة: 'مريم شاطرة بس القراية محتاجة متابعة'. الفصل فيه ٤٥ تلميذ، فدي تعتبر رسالة شخصية.", "en": "The teacher wrote in her notebook: 'Mariam is bright but her reading needs attention.' There are 45 kids in the class, so that's a personal letter." },
+    "options": [
+      { "id": "sessions", "label": { "ar": "٤ حصص قراية", "en": "Four reading sessions" }, "cost": "readingSessions", "show": ["education"], "effects": { "education": 7 } },
+      { "id": "hanan", "label": { "ar": "حنان تذاكر لها بالليل", "en": "Hanan teaches her in the evenings" }, "show": ["education"], "effects": { "education": 4, "morale": -3, "busy": 2 } },
+      { "id": "ignore", "label": { "ar": "هتتحسن لوحدها", "en": "It'll sort itself out" }, "effects": { "education": -5 } }
+    ] },
+  { "id": "D20", "kind": "decision", "icon": "pill", "who": "teta", "guaranteed": [2, 4],
+    "title": { "ar": "دوا تيتة", "en": "Teta's medicines" },
+    "text": { "ar": "علب الضغط والسكر والكوليسترول خلصت. الصيدلي قال 'فيه بديل أرخص'، وتيتة بصت له كأنه قال حاجة وحشة عن أبوها.", "en": "Blood pressure, diabetes and cholesterol pills, all out. The pharmacist said 'there's a cheaper alternative' and Teta looked at him like he'd insulted her father." },
+    "options": [
+      { "id": "brand", "label": { "ar": "الأصلي", "en": "The brand" }, "cost": "medsBrand", "show": ["health"], "effects": { "health": 3 } },
+      { "id": "generic", "label": { "ar": "البديل", "en": "The generic" }, "cost": "medsGeneric", "outcomes": [{ "chance": 0.25, "effects": { "health": -2 } }] },
+      { "id": "partial", "label": { "ar": "٣ أسابيع وربنا يسهل", "en": "Three weeks' worth and hope" }, "cost": "medsPartial", "effects": { "health": -3, "set": ["tetaSkipped"], "schedule": [{ "card": "S08", "in": [6, 12], "chance": 0.5 }] } }
+    ] },
+  { "id": "D21", "kind": "decision", "icon": "pill", "who": "teta", "window": [8, 14],
+    "title": { "ar": "متابعة تيتة", "en": "Teta's checkup" },
+    "text": { "ar": "معاد تيتة في عيادة التأمين الساعة ٨ الصبح. 'الساعة ٨' في التأمين معناها 'في وقت ما من النهارده'.", "en": "Teta's appointment at the insurance clinic is at 8 a.m. At the insurance clinic, '8 a.m.' means 'at some point today'." },
+    "options": [
+      { "id": "go", "label": { "ar": "حنان تروح معاها", "en": "Hanan takes her" }, "show": ["health"], "effects": { "health": 3, "tags": ["hananBusy"] }, "note": { "ar": "٤ ساعات انتظار و٤ دقايق كشف. الدكتور قال 'كويسة'. تيتة قالت 'عارفة'.", "en": "Four hours of waiting, four minutes with the doctor. He said she's fine. Teta said she knew." } },
+      { "id": "skip", "label": { "ar": "المرة الجاية", "en": "Skip it this time" }, "effects": { "set": ["tetaSkipped"], "schedule": [{ "card": "S08", "in": [5, 10], "chance": 0.35 }] } }
+    ] },
+  { "id": "D22", "kind": "decision", "icon": "fever", "who": "mariam", "repeat": 2,
+    "title": { "ar": "مريم سخنة", "en": "Mariam has a fever" },
+    "text": { "ar": "مريم حرارتها ٣٨ ونص. بتقول إنها كويسة وعايزة تروح المدرسة، وده أكبر دليل إنها مش كويسة.", "en": "Mariam is at 38.5. She says she's fine and wants to go to school, which proves she isn't." },
+    "options": [
+      { "id": "clinic", "label": { "ar": "دكتور أطفال خاص", "en": "Private pediatrician" }, "cost": "clinicVisit", "show": ["health"], "effects": { "health": 5 } },
+      { "id": "gov", "label": { "ar": "مستشفى الحكومة (محمود ياخد اليوم)", "en": "Public hospital (Mahmoud takes the day off)" }, "cost": "govHospital", "show": ["health"], "effects": { "health": 3, "deduction": "day", "tags": ["noWork"] } },
+      { "id": "pharmacist", "label": { "ar": "اسأل الصيدلي", "en": "Ask the pharmacist" }, "cost": "pharmacist", "effects": { "health": -1, "schedule": [{ "card": "D22W", "in": [2, 4], "chance": 0.5 }] } }
+    ] },
+  { "id": "D22W", "kind": "decision", "icon": "fever", "who": "mariam", "chainOnly": true,
+    "title": { "ar": "الحرارة رجعت", "en": "The fever is back" },
+    "text": { "ar": "الحرارة رجعت أعلى. مريم مش بتتكلم، ودي أول مرة من ٨ سنين.", "en": "The fever came back higher. Mariam isn't talking, a first in eight years." },
+    "options": [
+      { "id": "clinic", "label": { "ar": "دكتور + مضاد حيوي", "en": "Doctor + antibiotics" }, "cost": "clinicPlusAntibiotics", "show": ["health"], "effects": { "health": 6 } },
+      { "id": "gov", "label": { "ar": "مستشفى الحكومة", "en": "Public hospital" }, "cost": "govHospital", "show": ["health"], "effects": { "health": 3, "deduction": "day", "tags": ["noWork"] } }
+    ] },
+  { "id": "D23", "kind": "decision", "icon": "heart", "who": "mahmoud", "repeat": 2,
+    "title": { "ar": "ضهر محمود", "en": "Mahmoud's back" },
+    "text": { "ar": "ضهر محمود بيوجعه من كرسي الميكروباص. الكرسي ده متصمم لحد طوله متر وعشرين.", "en": "Mahmoud's back hurts from the microbus seat, which was designed for someone 1.2 meters tall." },
+    "options": [
+      { "id": "physio", "label": { "ar": "جلسة علاج طبيعي", "en": "A physiotherapy session" }, "cost": "physio", "show": ["health"], "effects": { "health": 5 } },
+      { "id": "pills", "label": { "ar": "مسكن", "en": "Painkillers" }, "cost": "painkillers", "effects": { "health": 1 } },
+      { "id": "ignore", "label": { "ar": "هيروح لوحده", "en": "It'll pass" }, "effects": { "health": -2, "schedule": [{ "card": "D23", "in": [5, 9], "chance": 0.6 }] } }
+    ] },
+  { "id": "D24", "kind": "decision", "icon": "meter", "who": "family", "chainOnly": true, "repeat": 6,
+    "title": { "ar": "العداد بيصفّر", "en": "The meter is beeping" },
+    "text": { "ar": "عداد الكهربا بيصفّر بالليل الصفارة اللي بتخلي القلب يصفّر معاها. الرصيد قرّب يخلص.", "en": "The prepaid meter is doing the late-night beep that makes your heart beep along. Credit is almost gone." },
+    "options": [
+      { "id": "r300", "label": { "ar": "اشحن ٣٠٠", "en": "Recharge 300" }, "cost": "meter300", "effects": { "meter": 300 } },
+      { "id": "r150", "label": { "ar": "اشحن ١٥٠ واقفل السخان", "en": "Recharge 150 and switch off the heater" }, "cost": "meter150", "show": ["morale"], "effects": { "meter": 150, "morale": -2, "set": ["heaterOff"] } },
+      { "id": "r50", "label": { "ar": "اشحن ٥٠ دلوقتي", "en": "Recharge 50 for now" }, "cost": "meter50", "effects": { "meter": 50 }, "note": { "ar": "العداد سكت. مؤقتًا. زي كل حاجة.", "en": "The meter went quiet. For now. Like everything." } }
+    ] },
+  { "id": "D25", "kind": "decision", "icon": "gas", "who": "hanan", "chainOnly": true, "repeat": 3,
+    "title": { "ar": "الأنبوبة فضيت", "en": "The gas cylinder is empty" },
+    "text": { "ar": "الأنبوبة فضيت والأكل على النار نص مستوي. حنان بتبص للأنبوبة كأنها خانتها.", "en": "The butagaz cylinder ran out with dinner half-cooked. Hanan is looking at it like it betrayed her." },
+    "options": [
+      { "id": "official", "label": { "ar": "عربية المستودع (بكرة الصبح)", "en": "The distributor's cart (tomorrow morning)" }, "cost": "gasOfficial", "effects": { "gas": 26, "busy": 1 } },
+      { "id": "delivery", "label": { "ar": "الواد بتاع الأنابيب دلوقتي", "en": "The delivery boy, right now" }, "cost": "gasDelivery", "effects": { "gas": 26 } },
+      { "id": "neighbor", "label": { "ar": "استلف أنبوبة الجيران", "en": "Borrow the neighbor's cylinder" }, "when": { "notFlag": "owesNeighbor" }, "effects": { "gas": 5, "set": ["owesNeighbor"] }, "note": { "ar": "أم سيد قالت 'خدي يا حبيبتي'. حنان عارفة إن دي 'خدي' بفايدة.", "en": "Umm Sayed said 'take it, dear'. Hanan knows that 'take it' has interest." } }
+    ] },
+  { "id": "D26", "kind": "decision", "icon": "wifi", "who": "youssef", "guaranteed": [9, 12],
+    "title": { "ar": "باقة النت خلصت", "en": "The internet package ran out" },
+    "text": { "ar": "باقة النت خلصت. يوسف دخل في حالة حداد. مريم بتسأل الكارتون راح فين.", "en": "The internet package ran out. Youssef is in mourning. Mariam wants to know where the cartoons went." },
+    "options": [
+      { "id": "we", "label": { "ar": "جدد الباقة ١٥٠ جيجا", "en": "Renew the 150 GB package" }, "cost": "internetWE", "effects": { "morale": 1 } },
+      { "id": "mobile", "label": { "ar": "باقات موبايل بس", "en": "Mobile bundles only" }, "cost": "mobileBundles", "show": ["education"], "effects": { "education": -3, "morale": -2 } },
+      { "id": "neighbor", "label": { "ar": "خد من واي فاي الجيران", "en": "Share the neighbor's Wi-Fi" }, "cost": "neighborWifi", "show": ["morale"], "effects": { "morale": -3, "education": -1, "set": ["slowWifi"] } }
+    ] },
+  { "id": "D27", "kind": "decision", "icon": "water", "who": "family",
+    "title": { "ar": "السخان باظ", "en": "The water heater broke" },
+    "text": { "ar": "السخان باظ. نوفمبر بالليل مش هزار. تيتة بتقول زمان كانوا بيستحموا بمية الحلة وكانوا زي الفل.", "en": "The water heater broke. November nights are no joke. Teta says in her day they bathed with water from a pot and were perfectly fine." },
+    "options": [
+      { "id": "repair", "label": { "ar": "صلّحه", "en": "Repair it" }, "cost": "heaterRepair" },
+      { "id": "boil", "label": { "ar": "سخّنوا مية على البوتاجاز", "en": "Boil water on the stove" }, "effects": { "set": ["boilWater"], "morale": -1 } },
+      { "id": "cold", "label": { "ar": "مية ساقعة. رياضة.", "en": "Cold showers. Character-building." }, "show": ["health"], "effects": { "health": -4, "morale": -3 } }
+    ] },
+  { "id": "D28", "kind": "decision", "icon": "water", "who": "family", "repeat": 2,
+    "title": { "ar": "السقف بينقّط", "en": "The ceiling is dripping" },
+    "text": { "ar": "مية بتنقّط من شقة الأستاذ حسني اللي فوق. الأستاذ حسني مسافر. المية مش مسافرة.", "en": "Water is dripping from Mr. Hosny's flat upstairs. Mr. Hosny is traveling. The water isn't." },
+    "options": [
+      { "id": "plumber", "label": { "ar": "ادفع نصيبك في السبّاك", "en": "Pay your share of the plumber" }, "cost": "plumberShare" },
+      { "id": "argue", "label": { "ar": "كلّم مراته", "en": "Talk to his wife" }, "when": { "notFlag": "skippedNuqta" }, "show": ["morale"], "effects": { "morale": -1 }, "note": { "ar": "مراته جابت السبّاك على حسابهم. الجيرة لسه شغالة.", "en": "His wife sent a plumber at their expense. Being good neighbors still pays." } },
+      { "id": "argueCold", "label": { "ar": "كلّم مراته", "en": "Talk to his wife" }, "when": { "flag": "skippedNuqta" }, "show": ["morale"], "effects": { "morale": -4, "schedule": [{ "card": "D28", "in": [4, 8], "chance": 0.6 }] }, "note": { "ar": "قالت 'ابقوا شوفوا'. هي لسه فاكرة النقطة.", "en": "She said 'you sort it out'. She still remembers the wedding gift." } },
+      { "id": "ignore", "label": { "ar": "حط جردل", "en": "Put a bucket under it" }, "effects": { "health": -2, "morale": -2, "schedule": [{ "card": "D28", "in": [5, 9], "chance": 0.5 }] } }
+    ] },
+  { "id": "D29", "kind": "decision", "icon": "tv", "who": "mahmoud",
+    "title": { "ar": "الريسيفر قبل الماتش", "en": "The receiver, before the match" },
+    "text": { "ar": "الريسيفر باظ قبل ماتش القمة بساعتين. ده مش ماتش، ده موقف.", "en": "The satellite receiver died two hours before the derby. This isn't a match. It's a stance." },
+    "options": [
+      { "id": "fix", "label": { "ar": "صلّحه", "en": "Fix it" }, "cost": "receiverFix", "show": ["morale"], "effects": { "morale": 3 } },
+      { "id": "cafe", "label": { "ar": "اتفرج على القهوة", "en": "Watch at the café" }, "cost": "cafeMatch", "show": ["morale"], "effects": { "morale": 2 } },
+      { "id": "radio", "label": { "ar": "اسمعه في الراديو", "en": "Listen on the radio" }, "show": ["morale"], "effects": { "morale": -3 } }
+    ] },
+  { "id": "D30", "kind": "decision", "icon": "wedding", "who": "family",
+    "title": { "ar": "فرح بنت الجيران", "en": "The neighbor's daughter's wedding" },
+    "text": { "ar": "بنت أم سيد فرحها الخميس. النقطة مش مجرد فلوس، دي سجل رسمي في ذاكرة العمارة.", "en": "Umm Sayed's daughter gets married on Thursday. The wedding gift isn't just money. It's an official record in the building's memory." },
+    "options": [
+      { "id": "big", "label": { "ar": "نقطة ٣٠٠", "en": "Give 300" }, "cost": "nuqtaBig", "show": ["morale"], "effects": { "morale": 3 } },
+      { "id": "small", "label": { "ar": "نقطة ١٠٠", "en": "Give 100" }, "cost": "nuqtaSmall" },
+      { "id": "skip", "label": { "ar": "اعتذر وماتروحش", "en": "Apologize and skip it" }, "show": ["morale"], "effects": { "morale": -4, "set": ["skippedNuqta"] } }
+    ] },
+  { "id": "D31", "kind": "decision", "icon": "people", "who": "mahmoud",
+    "title": { "ar": "عزا في البلد", "en": "A funeral in the village" },
+    "text": { "ar": "ابن عم محمود في المنوفية مات. الواجب واجب، والمواصلات مواصلات.", "en": "Mahmoud's cousin in Menoufia passed away. Duty is duty, and fares are fares." },
+    "options": [
+      { "id": "family", "label": { "ar": "العيلة كلها تسافر", "en": "The whole family goes" }, "cost": "villageTrip", "show": ["morale"], "effects": { "morale": 2, "deduction": "day", "tags": ["noWork"] } },
+      { "id": "call", "label": { "ar": "تليفون", "en": "A phone call" }, "show": ["morale"], "effects": { "morale": -4 }, "note": { "ar": "عمتك قالت 'تليفون؟'. كلمة واحدة بس.", "en": "Your aunt said 'a phone call?' Just that." } },
+      { "id": "alone", "label": { "ar": "محمود يروح لوحده بعد الشغل", "en": "Mahmoud goes alone after work" }, "cost": "villageAlone", "show": ["health"], "effects": { "health": -3 } }
+    ] },
+  { "id": "D32", "kind": "decision", "icon": "coin", "who": "mahmoud", "when": { "workday": true },
+    "title": { "ar": "هدية مولود الزميل", "en": "Coworker's baby collection" },
+    "text": { "ar": "زميل محمود جاب بيبي. الظرف بيلف على المكاتب وعليه الأسامي والمبالغ. الشفافية دي قاسية.", "en": "A coworker had a baby. An envelope is going around with everyone's names and amounts on it. Brutal transparency." },
+    "options": [
+      { "id": "big", "label": { "ar": "١٠٠", "en": "100" }, "cost": "collectionBig", "effects": { "morale": 1 } },
+      { "id": "small", "label": { "ar": "٥٠", "en": "50" }, "cost": "collectionSmall" },
+      { "id": "avoid", "label": { "ar": "اتهرب من الظرف طول الأسبوع", "en": "Dodge the envelope all week" }, "show": ["morale"], "effects": { "morale": -3 } }
+    ] },
+  { "id": "D33", "kind": "decision", "icon": "coin", "who": "hanan", "guaranteed": [2, 6],
+    "title": { "ar": "جمعية أم كريم", "en": "Umm Karim's gam'eya" },
+    "text": { "ar": "أم كريم عاملة جمعية: ١٠ أفراد، كل واحد ٦٠٠ في الشهر، والقبض ٦٬٠٠٠. عندها الدور الأول والأخير فاضيين.", "en": "Umm Karim is starting a gam'eya: 10 people, 600 each a month, 6,000 payout. The first and last turns are open." },
+    "options": [
+      { "id": "early", "label": { "ar": "خدي الدور الأول (٦٬٠٠٠ دلوقتي)", "en": "Take the first turn (6,000 now)" }, "effects": { "income": 6000, "debt": { "gameya": 6000 }, "set": ["gameyaEarly"], "schedule": [{ "card": "D34", "in": [17, 21] }] }, "note": { "ar": "٦٬٠٠٠ في الإيد. و٦٬٠٠٠ على الرقبة.", "en": "6,000 in hand. 6,000 on your neck." } },
+      { "id": "late", "label": { "ar": "خدي الدور الأخير (٦٠٠ دلوقتي)", "en": "Take the last turn (600 now)" }, "cost": "gameyaInstallment", "effects": { "savings": 600, "morale": 1, "set": ["gameyaLate"] } },
+      { "id": "no", "label": { "ar": "لأ، شكرًا", "en": "No, thanks" } }
+    ] },
+  { "id": "D34", "kind": "decision", "icon": "coin", "who": "hanan", "chainOnly": true, "when": { "flag": "gameyaEarly" },
+    "title": { "ar": "قسط الجمعية", "en": "Gam'eya installment" },
+    "text": { "ar": "أم كريم على الباب. مبتسمة. الابتسامة دي فيها رقم.", "en": "Umm Karim is at the door. Smiling. The smile has a number in it." },
+    "options": [
+      { "id": "pay", "label": { "ar": "ادفعي القسط", "en": "Pay the installment" }, "cost": "gameyaInstallment", "effects": { "repay": { "gameya": 600 } } },
+      { "id": "delay", "label": { "ar": "اطلبي تأجيل", "en": "Ask for a delay" }, "show": ["morale"], "effects": { "morale": -4, "set": ["gameyaDelayed"] } }
+    ] },
+  { "id": "D35", "kind": "borrow", "icon": "notebook", "who": "mahmoud", "chainOnly": true, "repeat": 99,
+    "title": { "ar": "الفلوس مش مكفية", "en": "Not enough money" },
+    "text": { "ar": "ناقصك {short} جنيه. الفلوس مش هتنزل من السما. هتجيبها منين؟", "en": "You're {short} short. Money won't fall from the sky. Where will it come from?" },
+    "options": [
+      { "id": "grocer", "label": { "ar": "على نوتة عم فتحي البقال", "en": "On the grocer's notebook" }, "effects": { "schedule": [{ "card": "D36", "in": [4, 8], "chance": 0.6 }] } },
+      { "id": "brother", "label": { "ar": "أخويا أحمد يسلفني", "en": "Borrow from my brother Ahmed" }, "show": ["morale"], "effects": { "morale": -3, "schedule": [{ "card": "D37", "in": [6, 10] }] } },
+      { "id": "ring", "label": { "ar": "نبيع دبلة حنان", "en": "Sell Hanan's ring" }, "show": ["morale"], "effects": { "morale": -10 }, "note": { "ar": "حنان قلعتها من غير كلام. الصايغ وزنها في ثانيتين.", "en": "Hanan took it off without a word. The jeweler weighed it in two seconds." } },
+      { "id": "back", "label": { "ar": "لأ، ارجع اختار حاجة تانية", "en": "No, go back and pick something else" } }
+    ] },
+  { "id": "D36", "kind": "decision", "icon": "notebook", "who": "mahmoud", "chainOnly": true, "repeat": 3, "when": { "stat": "grocer", "gt": 0 },
+    "title": { "ar": "عم فتحي والنوتة", "en": "The grocer's notebook" },
+    "text": { "ar": "عم فتحي قلّب صفحة النوتة ببطء وبص لك. الصفحة دي فيها اسمك كذا مرة.", "en": "The grocer turned the notebook page slowly and looked up. Your name is on that page several times." },
+    "options": [
+      { "id": "half", "label": { "ar": "ادفع نص اللي عليك", "en": "Pay half of what you owe" }, "cost": "debt:grocer:half", "effects": { "repay": { "grocer": "half" } } },
+      { "id": "promise", "label": { "ar": "الأسبوع الجاي إن شاء الله", "en": "Next week, God willing" }, "show": ["morale"], "effects": { "morale": -2, "set": ["grocerStopped"] }, "note": { "ar": "عم فتحي قال 'ماشي' وقفل النوتة في الدرج.", "en": "He said 'fine' and locked the notebook in the drawer." } },
+      { "id": "far", "label": { "ar": "اشتري من البقال اللي بعيد", "en": "Shop at the far grocer" }, "show": ["morale"], "effects": { "morale": -2, "health": -1, "set": ["grocerStopped"] } }
+    ] },
+  { "id": "D37", "kind": "decision", "icon": "people", "who": "mahmoud", "chainOnly": true, "when": { "stat": "brother", "gt": 0 },
+    "title": { "ar": "أحمد محتاج فلوسه", "en": "Ahmed needs his money" },
+    "text": { "ar": "أحمد اتصل. ابنه عنده مصاريف مدرسة. قال 'مش مستعجل' ٣ مرات في مكالمة دقيقتين.", "en": "Ahmed called. His son has school fees. He said 'no rush' three times in a two-minute call." },
+    "options": [
+      { "id": "all", "label": { "ar": "رجّع له كله", "en": "Pay it all back" }, "cost": "debt:brother", "show": ["morale"], "effects": { "repay": { "brother": "all" }, "morale": 2 } },
+      { "id": "half", "label": { "ar": "رجّع النص", "en": "Pay back half" }, "cost": "debt:brother:half", "effects": { "repay": { "brother": "half" } } },
+      { "id": "time", "label": { "ar": "اطلب مهلة", "en": "Ask for more time" }, "show": ["morale"], "effects": { "morale": -6 } }
+    ] },
+  { "id": "D38", "kind": "decision", "icon": "washer", "who": "hanan",
+    "title": { "ar": "الغسالة", "en": "The washing machine" },
+    "text": { "ar": "الغسالة القديمة بتسرّب وصوتها زي الطيارة. المحل عامل عرض 'قسّط على ١٢ شهر من غير مقدم'... بس فيه مقدم.", "en": "The old washing machine leaks and sounds like a plane. The shop has a '12 months, no down payment' offer... which has a down payment." },
+    "options": [
+      { "id": "installment", "label": { "ar": "قسّط (٩٠٠ في الشهر لمدة سنة)", "en": "Installments (900 a month for a year)" }, "cost": "washerInstallment", "show": ["morale"], "effects": { "morale": 4, "set": ["washerInstallment"] } },
+      { "id": "repair", "label": { "ar": "صلّح القديمة", "en": "Repair the old one" }, "cost": "washerRepair" },
+      { "id": "hand", "label": { "ar": "غسيل على إيدك", "en": "Wash by hand" }, "show": ["health"], "effects": { "health": -3, "morale": -3, "busy": 1 } }
+    ] },
+  { "id": "D39", "kind": "decision", "icon": "briefcase", "who": "mahmoud", "weight": 1.2,
+    "title": { "ar": "شغل الجمعة", "en": "Friday side work" },
+    "text": { "ar": "صاحب محل قطع غيار عايز حد يظبط دفاتره يوم الجمعة. وصاحبك عنده موتوسيكل وطلبات توصيل.", "en": "A spare-parts shop owner needs his books done on Fridays. A friend has a motorbike and delivery orders." },
+    "options": [
+      { "id": "books", "label": { "ar": "دفاتر المحل", "en": "The shop's books" }, "effects": { "income": 600, "health": -4, "morale": -5 } },
+      { "id": "delivery", "label": { "ar": "توصيل على الموتوسيكل", "en": "Deliveries on the motorbike" }, "show": ["health"], "effects": { "income": 800, "health": -7 }, "outcomes": [{ "chance": 0.2, "effects": { "health": -8 }, "note": { "ar": "اتزحلق في شارع شبرا. الموتوسيكل كويس. الركبة لأ.", "en": "Skidded on Shubra Street. The bike is fine. The knee isn't." } }] },
+      { "id": "rest", "label": { "ar": "ارتاح", "en": "Rest" }, "show": ["morale"], "effects": { "morale": 3, "health": 1 } }
+    ] },
+  { "id": "D40", "kind": "decision", "icon": "food", "who": "hanan",
+    "title": { "ar": "أوردر كبير", "en": "A big order" },
+    "text": { "ar": "واحدة من جروب العمارة عايزة ٥ كيلو محشي لخطوبة بنتها. ده أكبر أوردر في تاريخ مطبخ حنان.", "en": "Someone in the building's group wants 5 kg of mahshi for her daughter's engagement. The biggest order in the history of Hanan's kitchen." },
+    "options": [
+      { "id": "accept", "label": { "ar": "اقبلي (الخامات دلوقتي، الفلوس بعد التسليم)", "en": "Accept (ingredients now, paid on delivery)" }, "cost": "hananIngredients", "effects": { "gas": -2, "busy": 1 }, "outcomes": [
+        { "chance": 0.75, "effects": { "schedule": [{ "card": "S40P", "in": [2, 3] }] } },
+        { "chance": 0.25, "effects": { "schedule": [{ "card": "D42", "in": [2, 3] }] } }
+      ] },
+      { "id": "deposit", "label": { "ar": "اطلبي نص المبلغ مقدم", "en": "Ask for 50% up front" }, "outcomes": [
+        { "chance": 0.6, "effects": { "income": 150, "gas": -2, "busy": 1, "schedule": [{ "card": "S40H", "in": [2, 3] }] }, "note": { "ar": "دفعت العربون. حنان اشترت الخامات وفضل معاها ١٥٠.", "en": "She paid the deposit. Hanan bought the ingredients with 150 to spare." } },
+        { "chance": 0.4, "note": { "ar": "قالت 'هفكر'. يعني لأ.", "en": "She said she'd 'think about it'. Meaning no." } }
+      ] },
+      { "id": "decline", "label": { "ar": "اعتذري", "en": "Decline" }, "effects": { "morale": -1 } }
+    ] },
+  { "id": "D41", "kind": "decision", "icon": "phone", "who": "hanan",
+    "title": { "ar": "صفحة مطبخ حنان", "en": "Hanan's kitchen page" },
+    "text": { "ar": "صفحة 'مطبخ أم يوسف' عليها ٣١٢ متابع، منهم ٤٠ قرايب. فيسبوك بيقترح 'روّج المنشور'.", "en": "The 'Umm Youssef's Kitchen' page has 312 followers, 40 of them relatives. Facebook suggests 'boost this post'." },
+    "options": [
+      { "id": "boost", "label": { "ar": "روّجي المنشور", "en": "Boost the post" }, "cost": "fbBoost", "effects": { "orderBonus": 0.08 } },
+      { "id": "word", "label": { "ar": "الكلام بينتشر لوحده", "en": "Word of mouth" }, "effects": { "orderBonus": 0.02 } },
+      { "id": "flyer", "label": { "ar": "يوسف يصمم فلاير", "en": "Youssef designs a flyer" }, "show": ["morale"], "effects": { "orderBonus": 0.05, "education": -2, "morale": 2 } }
+    ] },
+  { "id": "D42", "kind": "decision", "icon": "coin", "who": "hanan", "chainOnly": true,
+    "title": { "ar": "الزبونة مادفعتش", "en": "The customer won't pay" },
+    "text": { "ar": "الزبونة اللي خدت المحشي قالت 'هحوّل لك بالليل'. ده كان من ٣ أيام. الليل طويل.", "en": "The customer who took the mahshi said she'd 'transfer it tonight'. That was three nights ago. Long night." },
+    "options": [
+      { "id": "insist", "label": { "ar": "أصرّي", "en": "Insist" }, "show": ["morale"], "effects": { "income": 840, "morale": -2 }, "note": { "ar": "دفعت ٧٠٪ وقالت الباقي 'على الهدية'.", "en": "She paid 70% and called the rest 'a gift'." } },
+      { "id": "letgo", "label": { "ar": "سيبيها لربنا", "en": "Let it go" }, "show": ["morale"], "effects": { "morale": -4 } },
+      { "id": "installments", "label": { "ar": "خديها على دفعتين", "en": "Take it in two payments" }, "effects": { "income": 600, "morale": -1, "schedule": [{ "card": "S40H", "in": [5, 8] }] } }
+    ] },
+  { "id": "D43", "kind": "decision", "icon": "briefcase", "who": "hanan", "window": [14, 22], "weight": 1.5,
+    "title": { "ar": "شغل لحنان", "en": "A job for Hanan" },
+    "text": { "ar": "صاحبة حنان من الكلية بتشتغل في كول سنتر في المعادي. عندهم مكان بـ٧٬٥٠٠ يبدأ الشهر الجاي. حنان معاها بكالوريوس تجارة و١٥ سنة 'خبرة في إدارة الأزمات'.", "en": "Hanan's college friend works at a call center in Maadi. There's an opening at 7,500, starting next month. Hanan has a commerce degree and 15 years of 'crisis management experience'." },
+    "options": [
+      { "id": "accept", "label": { "ar": "اقبلي", "en": "Accept" }, "show": ["morale"], "effects": { "morale": 3, "set": ["hananJob"] }, "note": { "ar": "البيت هيتغير. محدش عارف لأحسن ولا لأصعب. بس فيه مرتب تاني.", "en": "The house will change. Nobody knows if for better or harder. But there'll be a second salary." } },
+      { "id": "part", "label": { "ar": "اسألي على بارت تايم", "en": "Ask about part-time" }, "effects": { "morale": 1, "set": ["hananPartTime"] } },
+      { "id": "decline", "label": { "ar": "مش دلوقتي", "en": "Not now" }, "effects": { "morale": -1 } }
+    ] },
+  { "id": "D44", "kind": "decision", "icon": "cake", "who": "mariam", "window": [5, 28],
+    "title": { "ar": "عيد ميلاد مريم", "en": "Mariam's birthday" },
+    "text": { "ar": "عيد ميلاد مريم الخميس. عايزة تورتة عليها 'إلسا'. إلسا غالية.", "en": "Mariam's birthday is Thursday. She wants a cake with Elsa on it. Elsa is expensive." },
+    "options": [
+      { "id": "shop", "label": { "ar": "تورتة من المحل", "en": "A cake from the shop" }, "cost": "cakeShop", "show": ["morale"], "effects": { "morale": 6 } },
+      { "id": "home", "label": { "ar": "حنان تعملها في البيت", "en": "Hanan bakes one" }, "cost": "cakeHome", "show": ["morale"], "effects": { "morale": 4, "tags": ["hananBusy"] }, "note": { "ar": "إلسا طلعت شبه خالتو سعاد. مريم مبسوطة جدًا.", "en": "Elsa came out looking like Aunt Soad. Mariam is thrilled." } },
+      { "id": "later", "label": { "ar": "نأجلها لأول الشهر", "en": "Postpone it to payday" }, "show": ["morale"], "effects": { "morale": -8 } }
+    ] },
+  { "id": "D45", "kind": "decision", "icon": "ball", "who": "mahmoud",
+    "title": { "ar": "قعدة القهوة", "en": "A night at the café" },
+    "text": { "ar": "الصحاب على القهوة الليلة. محمود ماقعدش معاهم من ٣ أسابيع وبدأوا يسألوا عليه في الجروب بالاسم الثلاثي.", "en": "The guys are at the café tonight. Mahmoud hasn't joined in three weeks and they've started asking for him by his full name." },
+    "options": [
+      { "id": "go", "label": { "ar": "انزل ساعة", "en": "Go for an hour" }, "cost": "cafeNight", "show": ["morale"], "effects": { "morale": 4 } },
+      { "id": "home", "label": { "ar": "اقعد في البيت", "en": "Stay home" }, "effects": { "morale": -1 } }
+    ] },
+  { "id": "D46", "kind": "decision", "icon": "shoe", "who": "youssef", "repeat": 2,
+    "title": { "ar": "جزمة يوسف", "en": "Youssef's shoes" },
+    "text": { "ar": "جزمة يوسف اتفتحت من قدام. بقت بتتكلم. حرفيًا، بتفتح وتقفل وهو ماشي.", "en": "Youssef's shoe split at the front. It talks now. Literally, it opens and closes as he walks." },
+    "options": [
+      { "id": "new", "label": { "ar": "جزمة جديدة", "en": "A new pair" }, "cost": "shoesNew", "show": ["morale"], "effects": { "morale": 3 } },
+      { "id": "cobbler", "label": { "ar": "الجزمجي", "en": "The cobbler" }, "cost": "cobbler" },
+      { "id": "glue", "label": { "ar": "سوبر جلو", "en": "Super glue" }, "effects": { "morale": -2, "schedule": [{ "card": "D46", "in": [6, 10], "chance": 0.5 }] } }
+    ] },
+  { "id": "D47", "kind": "decision", "icon": "pill", "who": "teta", "window": [10, 28], "when": { "seen": "D20" },
+    "title": { "ar": "الدوا زاد", "en": "The medicine went up" },
+    "text": { "ar": "الصيدلي: 'علبة الضغط زادت ١٥٪ من امبارح'. تيتة لسه محتاجة علبة كمان للشهر ده.", "en": "The pharmacist: 'the blood pressure box went up 15% yesterday.' Teta still needs one more box this month." },
+    "options": [
+      { "id": "pay", "label": { "ar": "ادفع", "en": "Pay it" }, "cost": "medsTopUp", "show": ["health"], "effects": { "health": 2 } },
+      { "id": "generic", "label": { "ar": "البديل", "en": "Switch to generic" }, "cost": "medsTopUpGeneric" },
+      { "id": "half", "label": { "ar": "نص علبة (شريط)", "en": "Half a box (one strip)" }, "cost": "medsHalf", "effects": { "health": -2, "set": ["tetaSkipped"], "schedule": [{ "card": "S08", "in": [4, 8], "chance": 0.3 }] } }
+    ] },
+  { "id": "D48", "kind": "decision", "icon": "boat", "who": "family", "weight": 2, "when": { "weekday": [5] },
+    "title": { "ar": "خروجة الجمعة", "en": "A Friday outing" },
+    "text": { "ar": "الجمعة. العيال عايزين يخرجوا. الكورنيش ببلاش، والفلوكة لأ، والدرة المشوي في النص.", "en": "Friday. The kids want to go out. The corniche is free, the felucca isn't, and the roasted corn is somewhere in between." },
+    "options": [
+      { "id": "felucca", "label": { "ar": "فلوكة ودرة", "en": "Felucca and roasted corn" }, "cost": "felucca", "show": ["morale"], "effects": { "morale": 8 } },
+      { "id": "walk", "label": { "ar": "مشي على الكورنيش", "en": "A walk on the corniche" }, "cost": "cornicheWalk", "show": ["morale"], "effects": { "morale": 4 } },
+      { "id": "home", "label": { "ar": "نقعد في البيت", "en": "Stay home" }, "effects": { "morale": -2 } }
+    ] },
+  { "id": "Z_HEALTH", "kind": "zero", "icon": "heart", "who": "teta", "chainOnly": true, "repeat": 2,
+    "title": { "ar": "ليلة طوارئ", "en": "Emergency night" },
+    "text": { "ar": "تيتة دايخة، ومريم بتكح، وضهر محمود مش قادر. ده مش يوم وحش، ده إنذار.", "en": "Teta is dizzy, Mariam is coughing and Mahmoud's back has given up. This isn't a bad day. It's a warning." },
+    "options": [
+      { "id": "private", "label": { "ar": "طوارئ مستشفى خاص", "en": "Private emergency room" }, "cost": "hospitalPrivate", "effects": { "setStat": { "health": 30 } } },
+      { "id": "gov", "label": { "ar": "استقبال مستشفى الحكومة", "en": "Public hospital ER" }, "cost": "govHospital", "effects": { "setStat": { "health": 25 }, "deduction": "day", "tags": ["noWork"] } }
+    ] },
+  { "id": "Z_MORALE", "kind": "zero", "icon": "people", "who": "hanan", "chainOnly": true, "repeat": 2,
+    "title": { "ar": "الخناقة الكبيرة", "en": "The big fight" },
+    "text": { "ar": "خناقة كبيرة على حاجة صغيرة، زي كل الخناقات الكبيرة. حنان خدت مريم وراحت عند مامتها.", "en": "A big fight about something small, like every big fight. Hanan took Mariam to her mother's." },
+    "options": [
+      { "id": "sweets", "label": { "ar": "روح صالحها بعلبة حلويات", "en": "Go make up with a box of sweets" }, "cost": "sweetsBox", "effects": { "setStat": { "morale": 30 }, "away": 1, "set": ["bigFight"] } },
+      { "id": "wait", "label": { "ar": "سيبها يومين", "en": "Give it two days" }, "effects": { "setStat": { "morale": 25 }, "away": 2, "set": ["bigFight"] } }
+    ] },
+  { "id": "Z_EDU", "kind": "zero", "icon": "school", "who": "youssef", "chainOnly": true, "repeat": 2,
+    "title": { "ar": "المدرسة طالبة ولي الأمر", "en": "The school wants to see you" },
+    "text": { "ar": "يوسف عنده غياب ودرجات 'محتاجة وقفة'. الوقفة دي غالبًا هتبقى في الصالة.", "en": "Youssef has absences and grades that 'need a talk'. The talk will probably happen in the living room." },
+    "options": [
+      { "id": "catchup", "label": { "ar": "حصص تعويضية", "en": "Catch-up sessions" }, "cost": "catchUp", "effects": { "setStat": { "education": 25 }, "set": ["eduCrash"] } },
+      { "id": "promise", "label": { "ar": "يوسف يوعد إنه هيذاكر", "en": "Youssef promises to study" }, "effects": { "setStat": { "education": 20 }, "morale": -3, "set": ["eduCrash"] } }
+    ] }
+]

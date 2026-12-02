@@ -1,0 +1,82 @@
+import './styles/main.css'
+import { Audio } from './engine/audio'
+import { GameLoop } from './engine/loop'
+import { FONTS } from './scene/assetTable'
+import type { Apartment } from './scene/apartment'
+import { App } from './ui/app'
+import { t } from './ui/strings'
+
+const boot = document.getElementById('boot')!
+const bar = boot.querySelector<HTMLElement>('.boot-bar i')!
+const retry = boot.querySelector<HTMLButtonElement>('button')!
+retry.addEventListener('click', () => location.reload())
+const progress = (p: number) => { bar.style.width = `${Math.round(10 + p * 90)}%` }
+
+/** Fonts come from the stable asset table; the game still starts with system fonts if they fail. */
+async function loadFonts(): Promise<void> {
+  const faces = [
+    new FontFace('Lalezar', `url(${FONTS.display}) format('woff2')`, { display: 'swap' }),
+    new FontFace('Cairo', `url(${FONTS.body}) format('woff2')`, { weight: '200 1000', display: 'swap' }),
+  ]
+  const loads = faces.map(face => face.load().then(f => { document.fonts.add(f) }).catch(err => console.warn('Font failed', err)))
+  await Promise.race([Promise.all(loads), new Promise(resolve => setTimeout(resolve, 4000))])
+}
+
+async function start(): Promise<void> {
+  progress(0.1)
+  await loadFonts()
+  progress(0.5)
+  const audio = new Audio()
+  const app = new App(document.getElementById('ui')!, audio)
+  app.onRetryLoad = () => location.reload()
+  let scene: Apartment | null = null
+  try {
+    const [{ Renderer, suggestQuality }, { Apartment }] = await Promise.all([import('./engine/renderer'), import('./scene/apartment')])
+    progress(0.9)
+    const canvas = document.querySelector<HTMLCanvasElement>('#game')!
+    const renderer = new Renderer(canvas, suggestQuality())
+    scene = new Apartment(renderer)
+    scene.onHonk = () => audio.play('honk')
+    app.attachScene(scene)
+    const s = scene
+    void s.load((done, total) => app.setLoading(done, total, false)).then(failures => {
+      if (failures.length) app.setLoading(1, 1, true)
+    })
+  } catch (err) {
+    console.warn('3D apartment unavailable', err)
+    document.body.classList.add('no-3d')
+    app.setLoading(1, 1, false)
+    const note = document.createElement('p')
+    note.className = 'no3d-note'
+    note.textContent = t('no3d', app.lang)
+    document.body.append(note)
+  }
+  progress(1)
+  boot.classList.add('done')
+  window.setTimeout(() => boot.remove(), 500)
+
+  if (import.meta.env.DEV) {
+    const [{ registerGameTuning }, { tuning }] = await Promise.all([import('../scripts/manus-tuning/adapter.js'), import('./game/tuning')])
+    await registerGameTuning(tuning)
+  }
+
+  const loop = new GameLoop({
+    step: () => {},
+    render: (_alpha, frameSeconds) => {
+      app.frame(frameSeconds)
+      if (scene) {
+        scene.update(frameSeconds)
+        scene.render()
+      }
+    },
+  })
+  loop.start()
+  // Read-only debug hook for the smoke test.
+  ;(window as unknown as { __game: unknown }).__game = { app, scene }
+}
+
+start().catch(err => {
+  console.error(err)
+  retry.hidden = false
+  boot.querySelector('p')!.textContent = `${String((err as Error)?.message ?? err).replace(/[<>&]/g, '')}`
+})

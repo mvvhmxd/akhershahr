@@ -1,0 +1,752 @@
+{
+  "month": {
+    "year": 2026,
+    "month": 11,
+    "days": 30,
+    "workdays": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "source": "November 2026: Sunday 1 to Monday 30. Mahmoud works Sunday to Thursday (22 workdays)."
+  },
+  "salary": {
+    "value": 8000,
+    "source": "Tuned with `pnpm tune` so a careful player ends near zero (careful median -29, typical in debt 98%). Admin-assistant net pay 6,000-10,000 (AECID notice, Aug 2026); private-sector minimum wage 7,000 (Ahram, Jul 2026); Cairo average 9,780 gross (Pebl, Oct 2026)."
+  },
+  "dayPay": {
+    "value": 365,
+    "source": "Salary / 22 workdays, rounded. A lost day is deducted from next month's pay."
+  },
+  "start": {
+    "health": 70,
+    "morale": 65,
+    "education": 60,
+    "meter": 120,
+    "gas": 9
+  },
+  "rules": {
+    "drift": {
+      "health": -0.5,
+      "morale": -0.5,
+      "education": -0.4
+    },
+    "cardsPerDay": [
+      0.6,
+      0.35,
+      0.05
+    ],
+    "shockRate": 1,
+    "maxCardsPerDay": 3,
+    "orderChance": 0.1,
+    "orderProfit": [
+      150,
+      450
+    ],
+    "bonusDay": 20,
+    "bonus": 1000,
+    "meterDaily": 13.5,
+    "zeroReset": {
+      "health": 25,
+      "morale": 25,
+      "education": 20
+    },
+    "passiveShortfallPenalty": 3,
+    "awayTakeaway": 100,
+    "weeklyCreep": 0.01
+  },
+  "credit": {
+    "brotherMax": 3000,
+    "grocerMax": 2000,
+    "ringValue": 11800,
+    "source": "Game estimates for family and grocer credit. Ring: 2 g of 21-karat gold at 6,145/g (Youm7, 2 Nov 2026) minus the dealer's cut."
+  },
+  "plans": {
+    "commute": {
+      "microbus": {
+        "price": "commuteMicrobus",
+        "late": 0.05
+      },
+      "walk": {
+        "price": "commuteWalk",
+        "health": 0.35,
+        "morale": -0.7,
+        "late": 0.2
+      },
+      "uber": {
+        "price": "commuteUber",
+        "morale": 0.5,
+        "late": 0
+      },
+      "uberFull": {
+        "price": "commuteUberFull",
+        "morale": 0.4,
+        "late": 0
+      }
+    },
+    "food": {
+      "good": {
+        "health": 0.8,
+        "morale": 0.8
+      },
+      "normal": {
+        "health": 0.15,
+        "morale": 0.1
+      },
+      "cheap": {
+        "health": -0.9,
+        "morale": -0.8
+      }
+    },
+    "tutoring": {
+      "full": {
+        "education": 0.9
+      },
+      "center": {
+        "education": 0.45
+      },
+      "online": {
+        "education": -0.9,
+        "morale": -0.15
+      },
+      "none": {
+        "education": -1.2
+      }
+    }
+  },
+  "defaults": {
+    "commute": "microbus",
+    "food": "normal",
+    "tutoring": "none"
+  },
+  "labels": {
+    "salary": {
+      "ar": "المرتب نزل",
+      "en": "Salary came in"
+    },
+    "staples": {
+      "ar": "عيش وخضار وبيض وشاي",
+      "en": "Bread, vegetables, eggs, tea"
+    },
+    "bread": {
+      "ar": "عيش من بره (من غير تموين)",
+      "en": "Market bread (no ration card)"
+    },
+    "takeaway": {
+      "ar": "أكل جاهز (حنان عند مامتها)",
+      "en": "Takeaway (Hanan is at her mother's)"
+    },
+    "commute": {
+      "ar": "مواصلات محمود",
+      "en": "Mahmoud's commute"
+    },
+    "bonus": {
+      "ar": "الحافز",
+      "en": "Monthly bonus"
+    },
+    "order": {
+      "ar": "أوردر من مطبخ حنان",
+      "en": "Order from Hanan's kitchen"
+    },
+    "deduction": {
+      "ar": "خصم يوم (من مرتب الشهر الجاي)",
+      "en": "Lost day (deducted from next month)"
+    },
+    "noWay": {
+      "ar": "مفيش أي طريقة ندفع",
+      "en": "There's no way to pay"
+    },
+    "cantAfford": {
+      "ar": "مش معانا، هنتصرف",
+      "en": "We can't afford it. We'll manage."
+    },
+    "skipped": {
+      "ar": "اتصرفنا. الصحة والمزاج دفعوا التمن.",
+      "en": "We managed. Health and morale paid for it."
+    },
+    "borrowed": {
+      "ar": "لسه ناقص شوية.",
+      "en": "Still a little short."
+    }
+  },
+  "prices": {
+    "staples": {
+      "value": 110,
+      "unit": "per day",
+      "category": "food",
+      "source": "Game estimate: 25 subsidized loaves at 0.20 (Youm7, 17 Aug 2026) plus tomatoes, potatoes, onions at 40-60/kg (Ahram Agri, 2 Nov 2026), eggs at 128 per tray (Al-Mal, 2 Nov 2026), cheese and tea."
+    },
+    "breadMarketDaily": {
+      "value": 30,
+      "unit": "per day",
+      "category": "food",
+      "source": "25 loaves at 1-2 each on the free market (Al-Masry Al-Youm, 11 Oct 2026) minus the 0.20 subsidized price."
+    },
+    "breadMarket3": {
+      "value": 90,
+      "unit": "3 days",
+      "category": "food",
+      "source": "breadMarketDaily x 3."
+    },
+    "rationLoss": {
+      "value": 150,
+      "unit": "month",
+      "category": "food",
+      "source": "Oil and sugar at market price (101.9/L, 34/kg, Masrawy, 9 Oct 2026) instead of ration prices (30 per 800 ml, 12.6/kg, Dostor, Nov 2026)."
+    },
+    "beefKg": {
+      "value": 440,
+      "unit": "kg",
+      "category": "food",
+      "source": "Beef 370-450, average 440 (Al-Ahram Gate, 29 Sep 2026)."
+    },
+    "chickenKg": {
+      "value": 88,
+      "unit": "kg",
+      "category": "food",
+      "source": "Whole chicken 84-90 (Al-Ahram Gate, 2 Nov 2026)."
+    },
+    "meatWeekGood": {
+      "value": 615,
+      "unit": "week",
+      "category": "food",
+      "source": "1 kg beef (440) + 2 kg chicken (176)."
+    },
+    "chickenWeek": {
+      "value": 350,
+      "unit": "week",
+      "category": "food",
+      "source": "4 kg chicken at 88."
+    },
+    "cheapWeek": {
+      "value": 220,
+      "unit": "week",
+      "category": "food",
+      "source": "2 kg chicken frames at 50 (Youm7, 1 Nov 2026), 1 kg lentils at 61 (Masrawy, 9 Oct 2026), 1 kg fava beans at 58 (Masrawy, 23 Jun 2026)."
+    },
+    "breakfastWeek": {
+      "value": 125,
+      "unit": "week",
+      "category": "food",
+      "source": "Foul and taameya from the cart, about 25 a day for 5 days (taameya 9-15, Masrawy, 23 Jun 2026)."
+    },
+    "guavaKg": {
+      "value": 35,
+      "unit": "kg",
+      "category": "food",
+      "source": "Game estimate from Obour market fruit ranges (Ahram Agri, Nov 2026)."
+    },
+    "guavaHalf": {
+      "value": 18,
+      "unit": "half kg",
+      "category": "food",
+      "source": "guavaKg / 2."
+    },
+    "chickenMeal": {
+      "value": 180,
+      "unit": "meal",
+      "category": "food",
+      "source": "2 kg chicken at 88 plus rice."
+    },
+    "kosharyFamily": {
+      "value": 150,
+      "unit": "meal",
+      "category": "food",
+      "source": "Game estimate: six medium koshary boxes."
+    },
+    "teaBiscuits": {
+      "value": 30,
+      "unit": "visit",
+      "category": "food",
+      "source": "Game estimate."
+    },
+    "cakeShop": {
+      "value": 180,
+      "unit": "cake",
+      "category": "food",
+      "source": "Game estimate for a small bakery cake."
+    },
+    "cakeHome": {
+      "value": 40,
+      "unit": "cake",
+      "category": "food",
+      "source": "Game estimate: flour, sugar, eggs, cocoa."
+    },
+    "stockUp": {
+      "value": 400,
+      "unit": "once",
+      "category": "food",
+      "source": "5 kg rice at 35 + 2 L oil at 102 (Masrawy, 9 Oct 2026)."
+    },
+    "hananIngredients": {
+      "value": 450,
+      "unit": "order",
+      "category": "food",
+      "source": "Game estimate: rice, vegetables and spices for 5 kg of mahshi."
+    },
+    "sweetsBox": {
+      "value": 150,
+      "unit": "box",
+      "category": "food",
+      "source": "Game estimate: a half-kilo box of oriental sweets."
+    },
+    "microbusShort": {
+      "value": 6,
+      "unit": "ride",
+      "category": "transport",
+      "source": "Short lines went from 5 to 6 after the March 2026 fuel hike (Nabd, 14 Mar 2026)."
+    },
+    "microbusLong": {
+      "value": 12,
+      "unit": "ride",
+      "category": "transport",
+      "source": "Long lines went from 10 to 12 (Nabd, 14 Mar 2026)."
+    },
+    "commuteMicrobus": {
+      "value": 36,
+      "unit": "workday",
+      "category": "transport",
+      "source": "Two rides each way: 2 x (6 + 12)."
+    },
+    "commuteWalk": {
+      "value": 24,
+      "unit": "workday",
+      "category": "transport",
+      "source": "Walk 40 minutes instead of the short ride: 2 x 12."
+    },
+    "commuteUber": {
+      "value": 80,
+      "unit": "workday",
+      "category": "transport",
+      "source": "UberX for about 15 km costs 60-100 per trip (Kalam Saleem, Oct 2026), split with a coworker."
+    },
+    "commuteUberFull": {
+      "value": 160,
+      "unit": "workday",
+      "category": "transport",
+      "source": "Same trip, unsplit."
+    },
+    "fareExtraWeek": {
+      "value": 30,
+      "unit": "week",
+      "category": "transport",
+      "source": "Game estimate: drivers rounding fares up by about 3 per ride, 10 rides."
+    },
+    "villageTrip": {
+      "value": 200,
+      "unit": "trip",
+      "category": "transport",
+      "source": "Game estimate: Cairo-Menoufia microbus for the family."
+    },
+    "villageAlone": {
+      "value": 150,
+      "unit": "trip",
+      "category": "transport",
+      "source": "Game estimate."
+    },
+    "gasOfficial": {
+      "value": 275,
+      "unit": "cylinder",
+      "category": "gas",
+      "source": "Official butagaz price 275 (Al-Masry Al-Youm, 29 Oct 2026)."
+    },
+    "gasDelivery": {
+      "value": 325,
+      "unit": "cylinder",
+      "category": "gas",
+      "source": "Delivery boys charge 350-400 during shortages (Al Manassa); 325 in a normal week."
+    },
+    "medsBrand": {
+      "value": 450,
+      "unit": "month",
+      "category": "medicine",
+      "source": "Game estimate: three chronic medicines priced with the Concor 5 mg (72) vs. Bisocard (42) ratio (Doctor News Web)."
+    },
+    "medsGeneric": {
+      "value": 260,
+      "unit": "month",
+      "category": "medicine",
+      "source": "Generic equivalents of the same three medicines."
+    },
+    "medsPartial": {
+      "value": 195,
+      "unit": "3 weeks",
+      "category": "medicine",
+      "source": "Generic, three weeks only."
+    },
+    "medsTopUp": {
+      "value": 150,
+      "unit": "box",
+      "category": "medicine",
+      "source": "One brand box after a 15% increase (EDA approved 10-20% rises on about 40 drugs, Al Manassa, Oct 2026)."
+    },
+    "medsTopUpGeneric": {
+      "value": 85,
+      "unit": "box",
+      "category": "medicine",
+      "source": "Generic box."
+    },
+    "medsHalf": {
+      "value": 75,
+      "unit": "half box",
+      "category": "medicine",
+      "source": "Pharmacies sell strips."
+    },
+    "medsImportedExtra": {
+      "value": 150,
+      "unit": "month",
+      "category": "medicine",
+      "source": "Game estimate for an imported alternative during a shortage."
+    },
+    "clinicVisit": {
+      "value": 500,
+      "unit": "visit",
+      "category": "medicine",
+      "source": "At least 500 for a specialist, up to 1,000 for a consultant (Al Khaleej, 27 May 2026)."
+    },
+    "clinicPlusAntibiotics": {
+      "value": 750,
+      "unit": "visit",
+      "category": "medicine",
+      "source": "clinicVisit + about 250 for antibiotics (game estimate)."
+    },
+    "clinicXray": {
+      "value": 800,
+      "unit": "visit",
+      "category": "medicine",
+      "source": "clinicVisit + X-ray (game estimate)."
+    },
+    "pharmacist": {
+      "value": 80,
+      "unit": "visit",
+      "category": "medicine",
+      "source": "Game estimate: fever syrup and paracetamol."
+    },
+    "pharmacyFlu": {
+      "value": 120,
+      "unit": "visit",
+      "category": "medicine",
+      "source": "Game estimate."
+    },
+    "physio": {
+      "value": 300,
+      "unit": "session",
+      "category": "medicine",
+      "source": "Game estimate."
+    },
+    "painkillers": {
+      "value": 60,
+      "unit": "box",
+      "category": "medicine",
+      "source": "Game estimate."
+    },
+    "govHospital": {
+      "value": 150,
+      "unit": "visit",
+      "category": "medicine",
+      "source": "Game estimate: ticket, tests and transport for a public hospital."
+    },
+    "hospitalPrivate": {
+      "value": 900,
+      "unit": "night",
+      "category": "medicine",
+      "source": "Game estimate: private emergency visit."
+    },
+    "meter300": {
+      "value": 300,
+      "unit": "recharge",
+      "category": "fixed",
+      "source": "Prepaid recharge. About 300 kWh a month costs about 400 after the 12% increase of Aug 2026 (Masrawy, 4 Aug 2026)."
+    },
+    "meter250": {
+      "value": 250,
+      "unit": "recharge",
+      "category": "fixed",
+      "source": "Prepaid recharge."
+    },
+    "meter150": {
+      "value": 150,
+      "unit": "recharge",
+      "category": "fixed",
+      "source": "Prepaid recharge."
+    },
+    "meter100": {
+      "value": 100,
+      "unit": "recharge",
+      "category": "fixed",
+      "source": "Prepaid recharge."
+    },
+    "meter50": {
+      "value": 50,
+      "unit": "recharge",
+      "category": "fixed",
+      "source": "Prepaid recharge."
+    },
+    "rentLegal": {
+      "value": 450,
+      "unit": "month",
+      "category": "fixed",
+      "source": "Old-rent law: middle zone pays 10x the old rent (45 -> 450), minimum 400 (Egypt Independent; Akhbar El-Yom, Jan 2026)."
+    },
+    "rentPrime": {
+      "value": 1000,
+      "unit": "month",
+      "category": "fixed",
+      "source": "Prime zone: 20x, minimum 1,000 (same sources)."
+    },
+    "rentDifference": {
+      "value": 550,
+      "unit": "once",
+      "category": "fixed",
+      "source": "rentPrime - rentLegal."
+    },
+    "gameyaInstallment": {
+      "value": 600,
+      "unit": "month",
+      "category": "fixed",
+      "source": "Game estimate: a 10-person gam'eya paying out 6,000."
+    },
+    "tutoringFull": {
+      "value": 2750,
+      "unit": "month",
+      "category": "fixed",
+      "source": "Small group for math and physics (250-350 a session) + center for two subjects (350-400 each a month) (Masrawy, 11 Aug 2026)."
+    },
+    "tutoringCenter": {
+      "value": 1500,
+      "unit": "month",
+      "category": "fixed",
+      "source": "Center groups, 4 subjects at 350-400 each a month (Masrawy, 11 Aug 2026)."
+    },
+    "tutoringOnline": {
+      "value": 100,
+      "unit": "month",
+      "category": "fixed",
+      "source": "Mobile data for video lessons (1.4 GB for 37, El Watan, Jun 2026)."
+    },
+    "tutorSession": {
+      "value": 250,
+      "unit": "session",
+      "category": "fixed",
+      "source": "Small group session 250-350 (Masrawy, 11 Aug 2026)."
+    },
+    "revisionSession": {
+      "value": 150,
+      "unit": "session",
+      "category": "fixed",
+      "source": "Large center group session 120-180 (Masrawy, 11 Aug 2026)."
+    },
+    "readingSessions": {
+      "value": 600,
+      "unit": "4 sessions",
+      "category": "fixed",
+      "source": "Game estimate: 4 primary-level sessions at 150."
+    },
+    "catchUp": {
+      "value": 600,
+      "unit": "once",
+      "category": "fixed",
+      "source": "Game estimate: four emergency revision sessions."
+    },
+    "booklet": {
+      "value": 120,
+      "unit": "booklet",
+      "category": "other",
+      "source": "Game estimate for a teacher's booklet (malzama)."
+    },
+    "bookletCopy": {
+      "value": 30,
+      "unit": "copy",
+      "category": "other",
+      "source": "Game estimate: photocopying."
+    },
+    "nuqtaBig": {
+      "value": 300,
+      "unit": "wedding",
+      "category": "fixed",
+      "source": "Game estimate. No reliable typical figure exists."
+    },
+    "nuqtaSmall": {
+      "value": 100,
+      "unit": "wedding",
+      "category": "fixed",
+      "source": "Game estimate."
+    },
+    "collectionBig": {
+      "value": 100,
+      "unit": "once",
+      "category": "fixed",
+      "source": "Game estimate."
+    },
+    "collectionSmall": {
+      "value": 50,
+      "unit": "once",
+      "category": "fixed",
+      "source": "Game estimate."
+    },
+    "schoolTrip": {
+      "value": 200,
+      "unit": "trip",
+      "category": "fixed",
+      "source": "Game estimate."
+    },
+    "schoolTripDiscount": {
+      "value": 100,
+      "unit": "trip",
+      "category": "fixed",
+      "source": "Game estimate."
+    },
+    "schoolDonation": {
+      "value": 100,
+      "unit": "once",
+      "category": "fixed",
+      "source": "Game estimate."
+    },
+    "uniform": {
+      "value": 320,
+      "unit": "set",
+      "category": "other",
+      "source": "T-shirt 100-205, trousers 120-275 (Youm7, 6 Sep 2026)."
+    },
+    "artSupplies": {
+      "value": 80,
+      "unit": "project",
+      "category": "other",
+      "source": "Game estimate."
+    },
+    "internetWE": {
+      "value": 296,
+      "unit": "month",
+      "category": "other",
+      "source": "WE home internet, 150 GB: 296.4 incl. VAT (El Balad, May 2026)."
+    },
+    "mobileBundles": {
+      "value": 120,
+      "unit": "month",
+      "category": "other",
+      "source": "A few mobile data bundles at 37 for 1.4 GB (El Watan, Jun 2026)."
+    },
+    "neighborWifi": {
+      "value": 100,
+      "unit": "month",
+      "category": "other",
+      "source": "Game estimate."
+    },
+    "screenOriginal": {
+      "value": 1200,
+      "unit": "repair",
+      "category": "other",
+      "source": "Game estimate."
+    },
+    "screenCheap": {
+      "value": 450,
+      "unit": "repair",
+      "category": "other",
+      "source": "Game estimate."
+    },
+    "usedPhone": {
+      "value": 1500,
+      "unit": "phone",
+      "category": "other",
+      "source": "Game estimate."
+    },
+    "heaterRepair": {
+      "value": 350,
+      "unit": "repair",
+      "category": "other",
+      "source": "Game estimate."
+    },
+    "plumberShare": {
+      "value": 200,
+      "unit": "repair",
+      "category": "other",
+      "source": "Game estimate."
+    },
+    "waterPump": {
+      "value": 300,
+      "unit": "flat",
+      "category": "other",
+      "source": "Game estimate."
+    },
+    "bottledWater": {
+      "value": 120,
+      "unit": "2 days",
+      "category": "other",
+      "source": "Game estimate."
+    },
+    "rechargeLamp": {
+      "value": 250,
+      "unit": "lamp",
+      "category": "other",
+      "source": "Game estimate."
+    },
+    "candles": {
+      "value": 20,
+      "unit": "pack",
+      "category": "other",
+      "source": "Game estimate."
+    },
+    "receiverFix": {
+      "value": 150,
+      "unit": "repair",
+      "category": "other",
+      "source": "Game estimate."
+    },
+    "cafeMatch": {
+      "value": 40,
+      "unit": "evening",
+      "category": "other",
+      "source": "Game estimate: tea and a minimum charge."
+    },
+    "cafeNight": {
+      "value": 50,
+      "unit": "evening",
+      "category": "other",
+      "source": "Game estimate."
+    },
+    "washerInstallment": {
+      "value": 900,
+      "unit": "month",
+      "category": "fixed",
+      "source": "Game estimate: 900 a month for 12 months."
+    },
+    "washerRepair": {
+      "value": 400,
+      "unit": "repair",
+      "category": "other",
+      "source": "Game estimate."
+    },
+    "shoesNew": {
+      "value": 450,
+      "unit": "pair",
+      "category": "other",
+      "source": "Game estimate."
+    },
+    "cobbler": {
+      "value": 60,
+      "unit": "repair",
+      "category": "other",
+      "source": "Game estimate."
+    },
+    "fbBoost": {
+      "value": 100,
+      "unit": "boost",
+      "category": "fixed",
+      "source": "Game estimate."
+    },
+    "felucca": {
+      "value": 200,
+      "unit": "outing",
+      "category": "other",
+      "source": "Game estimate: felucca ride and roasted corn."
+    },
+    "cornicheWalk": {
+      "value": 30,
+      "unit": "outing",
+      "category": "other",
+      "source": "Game estimate: roasted corn only."
+    }
+  }
+}
