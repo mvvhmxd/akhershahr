@@ -1,16 +1,14 @@
-import lock from '../../assets.lock.json'
-
 /**
- * Runtime media table. Production loads the stable `/manus-storage/...` addresses registered in
- * `assets.lock.json`; the local dev server serves the restored files from `assets/` directly.
+ * Runtime media table. Vite bundles every model and font under `assets/` and gives each a
+ * hashed URL, so the game loads its media from wherever it is hosted (dev server, GitHub Pages,
+ * any static host), not from Manus storage.
  */
-type Lock = { assets: Record<string, { path: string }> }
-const registered = (lock as Lock).assets
+const files = import.meta.glob<string>('../../assets/**/*.{glb,woff2}', { eager: true, query: '?url', import: 'default' })
 
 function url(key: string): string {
-  const entry = registered[key]
-  if (!entry) throw new Error(`Asset not registered: ${key}`)
-  return import.meta.env.DEV ? `./${key}` : entry.path
+  const found = files[`../../${key}`]
+  if (!found) throw new Error(`Asset not found: ${key}`)
+  return found
 }
 
 export const FAMILY_MODELS = {
