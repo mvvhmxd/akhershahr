@@ -37,6 +37,8 @@ export type Config = {
     weeklyCreep: number
   }
   credit: { brotherMax: number; grocerMax: number; ringValue: number; source: string }
+  /** End-of-month score weights. Read only by `score.ts`, never by the sim. */
+  score: { money: number; stats: Record<StatKey, number>; zeroPenalty: number; source: string }
   plans: Record<PlanKey, Record<string, PlanEffect>>
   defaults: Record<PlanKey, string>
   prices: Record<string, Price>

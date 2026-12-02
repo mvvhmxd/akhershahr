@@ -6,6 +6,7 @@ import type { Mood, Reaction } from '../scene/apartment'
 import { cardById, choose, createRun, currentView, endDay, net, nextDay, normalizeSeed, price, startCards, totalDebt } from '../sim/engine'
 import type { CardView, Lang, LedgerLine, Member, RunState, StatKey, Text } from '../sim/types'
 import { STATS } from '../sim/types'
+import { scoreRun } from '../sim/score'
 import { defaultSave, loadSave, writeSave, type Saved } from '../store'
 import { icon } from './icons'
 import { shareResult } from './share'
@@ -653,6 +654,27 @@ export class App {
       <button class="btn primary wide" data-act="sleep" data-primary>${esc(last ? t('toPayday', L) : t('sleep', L))}</button>`
   }
 
+  /** Ending-screen score block: the total, then one row per part so the sum is visible (story 001). */
+  private scoreHtml(s: RunState): string {
+    const L = this.lang
+    const sc = scoreRun(content, s)
+    const weights = content.config.score.stats
+    const pts = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${num(Math.abs(n), L)}`
+    const rows = sc.parts.map(p => {
+      const label = p.key === 'money' ? t('monthNet', L)
+        : p.key === 'zero' ? t('scoreZero', L, { stat: t(p.stat, L), n: p.hits })
+        : t('scoreStat', L, { stat: t(p.key, L), v: p.value, w: weights[p.key] })
+      return `<li class="${p.amount < 0 ? 'pen' : ''}"><span>${esc(label)}</span><b>${pts(p.amount)}</b></li>`
+    }).join('')
+    const notes = [sc.tier === 'rent' ? t('scoreRent', L) : '', sc.ranked ? '' : t('scoreUnranked', L)].filter(Boolean)
+    return `
+        <div class="score score-${sc.tier}">
+          <div class="score-head"><span>${esc(t('score', L))}</span><b>${pts(sc.total)}</b></div>
+          ${notes.map(x => `<p class="score-note">${esc(x)}</p>`).join('')}
+          <ul class="breakdown score-parts">${rows}<li class="total"><span>${esc(t('scoreTotal', L))}</span><b>${pts(sc.total)}</b></li></ul>
+        </div>`
+  }
+
   private endHtml(s: RunState): string {
     const L = this.lang
     const ending = content.endings.find(e => e.id === s.ending) ?? content.endings[content.endings.length - 1]
@@ -678,6 +700,7 @@ export class App {
           ${extra.join('')}
         </ul>
         <div class="end-stats">${statRows}</div>
+        ${this.scoreHtml(s)}
         <div class="actions">
           <button class="btn primary" data-act="share" data-primary>${icon('share', 22)} ${esc(t('share', L))}</button>
           <button class="btn" data-act="restart">${esc(t('replay', L))}</button>

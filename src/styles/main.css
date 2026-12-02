@@ -226,6 +226,15 @@ html[lang='en'] .facts-title { font-weight: 900; }
 .facts a { font-size: 12.5px; color: var(--blue); word-break: break-word; }
 .seed-line { text-align: center; font-size: 12.5px; color: var(--ink-soft); margin: 14px 0 0; }
 .end .link-btn { display: block; margin: 4px auto 0; }
+.score { margin-top: 16px; padding: 12px; border-radius: 16px; background: var(--paper-2); }
+.score-head { display: flex; justify-content: space-between; align-items: baseline; font-weight: 800; color: var(--ink-soft); }
+.score-head b { font-family: var(--display); font-weight: 400; font-size: 34px; color: var(--ink); font-variant-numeric: tabular-nums; }
+html[lang='en'] .score-head b { font-weight: 900; }
+.score-rent .score-head b { color: var(--red); }
+.score-note { margin: 4px 0 0; font-size: 13.5px; font-weight: 700; color: var(--red); }
+.score-parts b { font-variant-numeric: tabular-nums; }
+.score-parts .pen b { color: var(--red); }
+.score-parts .total { font-weight: 800; border-bottom: 0; }
 
 .toast {
   position: fixed; top: calc(14px + var(--safe-t)); left: 50%; transform: translateX(-50%); z-index: 20; max-width: 90vw;

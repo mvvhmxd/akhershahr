@@ -57,6 +57,16 @@
     "awayTakeaway": 100,
     "weeklyCreep": 0.01
   },
+  "score": {
+    "money": 1,
+    "stats": {
+      "health": 30,
+      "morale": 30,
+      "education": 30
+    },
+    "zeroPenalty": 2500,
+    "source": "Score = net money (the ending's big number) x money + each family stat (0-100, as shown) x its weight - zeroPenalty for each time a stat hit zero (the engine counts at most 2 hits per stat). Calibrated with node scripts/calibrate-score.mjs (500 seeds): one zero hit (2,500) outweighs the money-only policy's median cash lead over the careful bot (about 2,370); the careful bot outranks the richer money-only run on the same seed 99.2% of the time (comfortable 98.4%), and stat weights stay low enough that the comfortable bot (median 4,408 in debt) ranks below careful. See production/qa/evidence/story-001-wellbeing-score/calibration.md."
+  },
   "credit": {
     "brotherMax": 3000,
     "grocerMax": 2000,

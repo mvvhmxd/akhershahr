@@ -75,6 +75,13 @@ export function validateContent(content: Content): string[] {
     for (const [v, p] of Object.entries(plan)) if (p.price && !prices[p.price]) problems.push(`plan ${k}.${v}: unknown price ${p.price}`)
     if (!plan[config.defaults[k as keyof typeof config.defaults]]) problems.push(`plan ${k}: unknown default`)
   }
+  const sc = config.score
+  if (!sc) problems.push('missing config.score')
+  else {
+    const weights: [string, unknown][] = [['money', sc.money], ['zeroPenalty', sc.zeroPenalty], ...STATS.map(st => [`stats.${st}`, sc.stats?.[st]] as [string, unknown])]
+    for (const [k, v] of weights) if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) problems.push(`score.${k}: must be a number >= 0`)
+    if (!sc.source?.trim()) problems.push('score: missing source')
+  }
   for (const key of ['staples', 'breadMarketDaily']) if (!prices[key]) problems.push(`missing price ${key}`)
   for (const [k, p] of Object.entries(prices)) if (!p.source?.trim()) problems.push(`price ${k}: missing source`)
   for (const l of Object.values(config.labels)) textOk(l, 'label')
