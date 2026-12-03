@@ -1,4 +1,10 @@
 {
+  "situations": {
+    "enabled": true,
+    "fadeMs": 350,
+    "preloadDelayMs": 200,
+    "source": "Story 005: a card whose icon maps to a scene in situations.json moves the view there (microbus, market, clinic) and back home after the choice. fadeMs is the cross-fade between views (the whole change must stay under 1 s on a mid-range phone); preloadDelayMs waits after the apartment loads before the scenes are loaded and compiled in the background. enabled is the default of the Tweak control ui.scenes."
+  },
   "ai": {
     "enabled": true,
     "timeoutMs": 3000,

@@ -3,7 +3,7 @@ import { Audio } from './engine/audio'
 import { GameLoop } from './engine/loop'
 import { createHook, install, manual } from './hook'
 import { FONTS } from './scene/assetTable'
-import type { Apartment } from './scene/apartment'
+import type { Situations } from './scene/situations'
 import { App } from './ui/app'
 import { t } from './ui/strings'
 
@@ -39,18 +39,21 @@ async function start(): Promise<void> {
   const audio = new Audio()
   const app = new App(document.getElementById('ui')!, audio)
   app.onRetryLoad = () => location.reload()
-  let scene: Apartment | null = null
+  let scene: Situations | null = null
   try {
-    const [{ Renderer, suggestQuality }, { Apartment }] = await Promise.all([import('./engine/renderer'), import('./scene/apartment')])
+    const [{ Renderer, suggestQuality }, { Apartment }, { Situations }] = await Promise.all([import('./engine/renderer'), import('./scene/apartment'), import('./scene/situations')])
     progress(0.9)
     const canvas = document.querySelector<HTMLCanvasElement>('#game')!
     const renderer = new Renderer(canvas, suggestQuality())
-    scene = new Apartment(renderer)
-    scene.onHonk = () => audio.play('honk')
+    const home = new Apartment(renderer)
+    home.onHonk = () => audio.play('honk')
+    // The situation scenes (story 005) wrap the apartment; the UI and the loop talk to them.
+    scene = new Situations(renderer, home)
     app.attachScene(scene)
     const s = scene
-    void s.load((done, total) => app.setLoading(done, total, false)).then(failures => {
+    void home.load((done, total) => app.setLoading(done, total, false)).then(failures => {
       if (failures.length) app.setLoading(1, 1, true)
+      return s.preload()
     })
   } catch (err) {
     console.warn('3D apartment unavailable', err)

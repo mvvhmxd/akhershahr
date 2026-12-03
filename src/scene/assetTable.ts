@@ -34,6 +34,14 @@ export const STREET_MODELS = {
   tuktuk: url('assets/models/street/tuktuk.glb'),
 }
 
+/**
+ * Resolves a model named by its path under `assets/models/` without the extension (e.g. `scenes/market_stall`),
+ * for data tables such as `src/content/situations.json`. Returns undefined when no such model was bundled.
+ */
+export function modelUrl(path: string): string | undefined {
+  return files[`../../assets/models/${path}.glb`]
+}
+
 export const FONTS = {
   display: url('assets/fonts/Lalezar-Regular.woff2'),
   body: url('assets/fonts/Cairo-Variable.woff2'),

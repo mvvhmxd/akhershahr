@@ -1,0 +1,59 @@
+{
+  "source": "Story 005 situation scenes. 'icons' maps a card's icon to a scene id; a card whose icon is not listed stays in the apartment. Each scene lists its models (path under assets/models/ without .glb; 'size' re-fits a model to that height ('y') or longest side ('long'), omitted = authored size in metres), the camera (look at 'target' along the line from 'from'; 'fit' = metres [wide, high] kept in view above the card, 'fitTall' replaces the width on portrait gaps), the light, and an 'actor' slot: the card's family member stands there, or 'member' when the card is about the whole family. Yaw is radians, 0 = facing the camera side (+Z). Adding a scene or an icon here needs no code change.",
+  "icons": {
+    "microbus": "microbus",
+    "food": "market",
+    "pill": "clinic",
+    "fever": "clinic",
+    "heart": "clinic"
+  },
+  "scenes": {
+    "microbus": {
+      "background": "#cfd3cc",
+      "exposure": 1.0,
+      "light": {
+        "sky": "#f6f1e6", "ground": "#85796c", "hemi": 1.05,
+        "sun": "#fff0d8", "sunIntensity": 2.1, "sunFrom": [-6, 10, 5], "sunTarget": [0, 0, -1],
+        "lamps": []
+      },
+      "camera": { "target": [-0.2, 1.15, -1.4], "from": [1.6, 2.5, 6.0], "fit": [7.2, 3.1], "fitTall": 6.2, "maxDistance": 14, "minDistance": 4 },
+      "models": [
+        { "model": "scenes/microbus_stop", "at": [0, 0, 0], "yaw": 0 },
+        { "model": "street/microbus", "at": [1.6, 0, 0.35], "yaw": 0, "size": 5.2, "axis": "long" },
+        { "model": "street/tuktuk", "at": [-6.4, 0, 1.3], "yaw": 1.5708, "size": 2.6, "axis": "long" }
+      ],
+      "actor": { "member": "mahmoud", "at": [-2.3, 0, -1.45], "yaw": 0.5 }
+    },
+    "market": {
+      "background": "#d8cdb8",
+      "exposure": 1.0,
+      "light": {
+        "sky": "#fff1d6", "ground": "#8c7b68", "hemi": 0.95,
+        "sun": "#ffd7a0", "sunIntensity": 2.0, "sunFrom": [5, 8, 6], "sunTarget": [0, 0, -1.5],
+        "lamps": [{ "color": "#e9f4ff", "intensity": 2.5, "distance": 6, "at": [0, 2.4, -2.6] }]
+      },
+      "camera": { "target": [0.1, 1.0, -1.4], "from": [1.3, 2.4, 5.5], "fit": [6.4, 2.9], "fitTall": 5.4, "maxDistance": 12, "minDistance": 3.5 },
+      "models": [
+        { "model": "scenes/market_stall", "at": [0, 0, 0], "yaw": 0 }
+      ],
+      "actor": { "member": "hanan", "at": [-1.25, 0, -0.35], "yaw": 2.5 }
+    },
+    "clinic": {
+      "background": "#3a332d",
+      "exposure": 1.0,
+      "light": {
+        "sky": "#eef6ff", "ground": "#85796c", "hemi": 0.75,
+        "sun": "#f4f7ff", "sunIntensity": 1.3, "sunFrom": [1.5, 6, 4], "sunTarget": [0, 0, -1.5],
+        "lamps": [
+          { "color": "#e9f4ff", "intensity": 4, "distance": 7, "at": [-1.4, 3.2, -1.2] },
+          { "color": "#e9f4ff", "intensity": 4, "distance": 7, "at": [1.6, 3.2, -1.2] }
+        ]
+      },
+      "camera": { "target": [0.2, 1.25, -1.5], "from": [1.1, 2.3, 5.0], "fit": [5.6, 2.9], "fitTall": 4.8, "maxDistance": 7.5, "minDistance": 3.2 },
+      "models": [
+        { "model": "scenes/pharmacy_counter", "at": [0, 0, 0], "yaw": 0 }
+      ],
+      "actor": { "member": "teta", "at": [-0.7, 0, -0.55], "yaw": 2.6 }
+    }
+  }
+}

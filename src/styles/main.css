@@ -26,6 +26,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
 #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+/* Story 005: snapshot of the previous view, faded out over the new one when the view changes scene. */
+.scene-fade { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.scene-fade[hidden] { display: none; }
 body.no-3d { background: linear-gradient(#8fbbe0, #ebe4d6 55%); }
 .no3d-note { position: fixed; top: 40%; inset-inline: 0; text-align: center; margin: 0; padding: 0 24px; color: var(--ink-soft); font-size: 15px; }
 

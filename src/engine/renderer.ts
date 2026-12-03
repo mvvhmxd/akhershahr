@@ -28,8 +28,8 @@ export class Renderer {
   readonly gl: THREE.WebGLRenderer
   private composer?: EffectComposer
   private bloom?: UnrealBloomPass
+  private renderPass?: RenderPass
   private preset: Preset
-  private scene?: THREE.Scene
   private camera?: THREE.PerspectiveCamera
 
   constructor(readonly canvas: HTMLCanvasElement, quality: Quality) {
@@ -55,17 +55,23 @@ export class Renderer {
     this.composer?.dispose()
     this.composer = undefined
     this.bloom = undefined
+    this.renderPass = undefined
     this.resize()
   }
 
   private ensureComposer(scene: THREE.Scene, camera: THREE.PerspectiveCamera): EffectComposer | undefined {
     if (!this.preset.bloom) return undefined
-    if (this.composer && this.scene === scene && this.camera === camera) return this.composer
-    this.scene = scene
     this.camera = camera
+    // Switching scenes (story 005 situation scenes) only repoints the render pass; the composer and bloom targets stay.
+    if (this.composer && this.renderPass) {
+      this.renderPass.scene = scene
+      this.renderPass.camera = camera
+      return this.composer
+    }
     const size = this.gl.getSize(new THREE.Vector2())
     this.composer = new EffectComposer(this.gl)
-    this.composer.addPass(new RenderPass(scene, camera))
+    this.renderPass = new RenderPass(scene, camera)
+    this.composer.addPass(this.renderPass)
     this.bloom = new UnrealBloomPass(size, 0.45, 0.3, 1.6)
     this.composer.addPass(this.bloom)
     this.composer.addPass(new OutputPass())

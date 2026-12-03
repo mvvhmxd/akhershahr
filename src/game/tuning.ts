@@ -30,6 +30,7 @@ number('scene', 'sway', 'Camera drift', 'Gentle idle movement of the apartment c
 number('scene', 'exposure', 'Scene brightness', 'Overall exposure of the 3D apartment.', 0.5, 2, 0.05, '')
 number('ui', 'moneyTick', 'Money counter speed', 'Seconds the balance takes to roll to a new value.', 0.1, 3, 0.1, 's')
 number('ui', 'aiLines', 'AI family lines', '1 lets the family talk back with live AI lines; 0 shows only the scripted lines. Never changes the month.', 0, 1, 1, '')
+number('ui', 'scenes', 'Situation scenes', '1 moves the view to the microbus, market or clinic for matching cards; 0 keeps the apartment. Never changes the month.', 0, 1, 1, '')
 number('run', 'salary', "Mahmoud's salary", 'Monthly salary paid on day 1.', 5000, 15000, 100, 'EGP', 'run')
 number('run', 'shockRate', 'Shock frequency', 'Multiplier on the chance of random shock events.', 0, 2, 0.05, '×', 'run')
 number('run', 'orderChance', "Hanan's order chance", 'Daily chance of a home-cooking order.', 0, 0.5, 0.01, '', 'run')

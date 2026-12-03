@@ -12,13 +12,16 @@ import { FAMILY_MODELS, HOME_MODELS, STREET_MODELS } from './assetTable'
  */
 export type Mood = 'morning' | 'day' | 'evening' | 'dark'
 export type Reaction = 'good' | 'bad' | 'neutral'
-type FamilyName = keyof typeof FAMILY_MODELS
-type Rect = { x: number; y: number; w: number; h: number }
+/** A family member with a model (everyone but the whole-family `family`). */
+export type FamilyName = keyof typeof FAMILY_MODELS
+/** A screen rectangle in CSS px. */
+export type Rect = { x: number; y: number; w: number; h: number }
 
 /** Model forward axis correction (radians) so a yaw of 0 faces +Z. */
-const MODEL_YAW = -Math.PI / 2
+export const MODEL_YAW = -Math.PI / 2
 
-const FAMILY: Record<FamilyName, { height: number; pos: [number, number]; clips: Record<Reaction, string[]> }> = {
+/** Each member's standing height (m), place in the flat and reaction clips. */
+export const FAMILY: Record<FamilyName, { height: number; pos: [number, number]; clips: Record<Reaction, string[]> }> = {
   teta: { height: 1.5, pos: [-2.15, 0.55], clips: { good: ['laugh_01'], bad: ['agree'], neutral: ['agree'] } },
   mahmoud: { height: 1.74, pos: [-1.05, -0.75], clips: { good: ['cheer'], bad: ['frustrated_01', 'scratch'], neutral: ['scratch'] } },
   hanan: { height: 1.62, pos: [0.45, -1.05], clips: { good: ['clap'], bad: ['complain_01'], neutral: [] } },
@@ -102,7 +105,8 @@ class Character {
 export class Apartment {
   readonly scene = new THREE.Scene()
   readonly camera = new THREE.PerspectiveCamera(38, 1, 0.1, 120)
-  private assets = new Assets()
+  /** Shared model cache; the situation scenes clone from it rather than loading the family twice. */
+  readonly assets = new Assets()
   private family = new Map<FamilyName, Character>()
   private hemi = new THREE.HemisphereLight('#fff', '#888', 1)
   private sun = new THREE.DirectionalLight('#fff', 2)
@@ -560,42 +564,65 @@ export class Apartment {
 
   // ─── camera framing ──────────────────────────────────────────────────────
   private updateCamera(): void {
-    const canvas = this.renderer.canvas
-    const W = canvas.clientWidth || window.innerWidth
-    const H = canvas.clientHeight || window.innerHeight
-    const f = this.free
-    const fw = Math.max(80, f.w)
-    const fh = Math.max(80, f.h)
-    let vfov = THREE.MathUtils.degToRad(CONFIG.scene.fov)
-    // Fit the family (about 5.4 m wide, 4.7 m on tall screens) and 2.3 m of height into the free rectangle.
-    const fitW = fw / Math.max(1, fh) < 1 ? 4.7 : 5.4
-    const ppm = Math.min(fw / fitW, fh / 2.3)
-    // The camera must stay inside the room box; on narrow screens widen the lens instead of backing out.
-    const maxD = 10.5
-    let d = (H / 2) / (ppm * Math.tan(vfov / 2))
-    if (d > maxD) {
-      vfov = Math.min(THREE.MathUtils.degToRad(72), 2 * Math.atan((H / 2) / (ppm * maxD)))
-      d = Math.min(maxD, (H / 2) / (ppm * Math.tan(vfov / 2)))
-    }
-    d = Math.max(3.5, d)
-    const dir = this.camBase.clone().sub(this.target).normalize()
-    const sway = CONFIG.scene.sway
-    const swayV = new THREE.Vector3(Math.sin(this.time * 0.21) * 0.12 * sway, Math.sin(this.time * 0.17) * 0.05 * sway, 0)
-    this.camera.position.copy(this.target).addScaledVector(dir, d).add(swayV)
-    this.camera.lookAt(this.target)
-    const cx = f.x + fw / 2
-    const cy = f.y + fh / 2
-    const Wf = 2 * Math.max(cx, W - cx)
-    const Hf = 2 * Math.max(cy, H - cy)
-    this.camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(vfov / 2) * Hf / H))
-    this.camera.aspect = Wf / Hf
-    this.camera.setViewOffset(Wf, Hf, Wf / 2 - cx, Hf / 2 - cy, W, H)
-    this.camera.updateProjectionMatrix()
+    frameInRect(this.camera, this.renderer.canvas, this.free, {
+      target: this.target, from: this.camBase, fit: [5.4, 2.3], fitTall: 4.7, maxDistance: 10.5, minDistance: 3.5, time: this.time,
+    })
   }
 }
 
+/** How a camera frames its subject inside the free rectangle above the card. */
+export type Framing = {
+  /** Point the camera looks at. */
+  target: THREE.Vector3
+  /** Any point on the line the camera looks along (sets the direction only). */
+  from: THREE.Vector3
+  /** Width and height (m) that must fit in the free rectangle; `fitTall` replaces the width on portrait rectangles. */
+  fit: [number, number]
+  fitTall: number
+  /** The camera stays within this distance of the target (inside the room); a narrow screen widens the lens instead. */
+  maxDistance: number
+  minDistance: number
+  /** Seconds, for the idle drift (`CONFIG.scene.sway`). */
+  time: number
+}
+
+/**
+ * Frames `f.fit` metres of the scene inside the screen rectangle `free` with an off-centre view, so the subject sits
+ * in the gap above the card rather than under it. Shared by the apartment and the situation scenes.
+ */
+export function frameInRect(camera: THREE.PerspectiveCamera, canvas: HTMLCanvasElement, free: Rect, f: Framing): void {
+  const W = canvas.clientWidth || window.innerWidth
+  const H = canvas.clientHeight || window.innerHeight
+  const fw = Math.max(80, free.w)
+  const fh = Math.max(80, free.h)
+  let vfov = THREE.MathUtils.degToRad(CONFIG.scene.fov)
+  const fitW = fw / Math.max(1, fh) < 1 ? f.fitTall : f.fit[0]
+  const ppm = Math.min(fw / fitW, fh / f.fit[1])
+  const maxD = f.maxDistance
+  let d = (H / 2) / (ppm * Math.tan(vfov / 2))
+  if (d > maxD) {
+    vfov = Math.min(THREE.MathUtils.degToRad(72), 2 * Math.atan((H / 2) / (ppm * maxD)))
+    d = Math.min(maxD, (H / 2) / (ppm * Math.tan(vfov / 2)))
+  }
+  d = Math.max(f.minDistance, d)
+  const dir = f.from.clone().sub(f.target).normalize()
+  const sway = CONFIG.scene.sway
+  const swayV = new THREE.Vector3(Math.sin(f.time * 0.21) * 0.12 * sway, Math.sin(f.time * 0.17) * 0.05 * sway, 0)
+  camera.position.copy(f.target).addScaledVector(dir, d).add(swayV)
+  camera.lookAt(f.target)
+  const cx = free.x + fw / 2
+  const cy = free.y + fh / 2
+  const Wf = 2 * Math.max(cx, W - cx)
+  const Hf = 2 * Math.max(cy, H - cy)
+  camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(vfov / 2) * Hf / H))
+  camera.aspect = Wf / Hf
+  camera.setViewOffset(Wf, Hf, Wf / 2 - cx, Hf / 2 - cy, W, H)
+  camera.updateProjectionMatrix()
+}
+
 // ─── helpers ───────────────────────────────────────────────────────────────
-function tameMaterial(material: THREE.Material | THREE.Material[]): void {
+/** Keeps imported materials matte and non-metallic so they sit in the worn, flat-lit look. */
+export function tameMaterial(material: THREE.Material | THREE.Material[]): void {
   for (const m of Array.isArray(material) ? material : [material]) {
     const s = m as THREE.MeshStandardMaterial
     if (s.isMeshStandardMaterial) {
@@ -606,7 +633,7 @@ function tameMaterial(material: THREE.Material | THREE.Material[]): void {
 }
 
 /** Scales a model so its height (or longest horizontal side) equals `size`, then grounds and centers it. */
-function fit(obj: THREE.Object3D, size: number, axis: 'y' | 'long'): void {
+export function fit(obj: THREE.Object3D, size: number, axis: 'y' | 'long'): void {
   obj.updateMatrixWorld(true)
   const box3 = new THREE.Box3().setFromObject(obj, true)
   const s = box3.getSize(new THREE.Vector3())
