@@ -167,9 +167,10 @@ export class Building {
         const phase = (C.moveIn.flicker - f.flicker) * 30
         k *= Math.sin(phase) > -0.2 || f.flicker < 0.15 ? 1 : 0.15
       }
-      const warm = new THREE.Color(C.colors.warm)
-      f.wall.emissive.copy(warm.lerp(new THREE.Color(C.colors.money), f.money))
-      f.wall.emissiveIntensity = k * (1.15 + f.money * 0.6)
+      const lit = new THREE.Color(C.colors.warm).lerp(new THREE.Color(C.colors.money), f.money)
+      const on = Math.min(1, k * 3)
+      f.wall.emissive.copy(new THREE.Color(C.colors.empty).lerp(lit, on))
+      f.wall.emissiveIntensity = C.emptyGlow * (1 - on) + k * (1.15 + f.money * 0.6)
     }
     this.updateCamera(dt)
   }
@@ -231,7 +232,7 @@ export class Building {
     const z = this.front + 0.06
     const frameMat = new THREE.MeshStandardMaterial({ color: C.colors.frame, roughness: 0.9 })
     const slabMat = new THREE.MeshStandardMaterial({ color: C.colors.slab, roughness: 0.95 })
-    const darkMat = new THREE.MeshStandardMaterial({ color: '#141216', roughness: 1 })
+    const darkMat = new THREE.MeshStandardMaterial({ color: '#2a2630', roughness: 1 })
     this.flats = []
     for (let i = 1; i <= C.floors; i++) {
       const y = this.floorY(i)

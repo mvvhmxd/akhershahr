@@ -38,6 +38,8 @@ export const HOST_CONFIG = {
   rush: 2.2,
   /** Seconds for a floor's light to fade between levels. */
   lightFade: 0.5,
+  /** Glow strength of an empty, unlit flat (0 = black). Fades out as the flat's own light comes on. */
+  emptyGlow: 0.32,
   /** Light level of a flat whose player is disconnected (1 = fully lit). */
   dimLevel: 0.35,
   /** Light level of every flat while the reveal is about to light them in order. */
@@ -49,7 +51,9 @@ export const HOST_CONFIG = {
   /** Colours of the 3D scene. */
   colors: {
     sky: '#221f2c', ground: '#3a332d', concrete: '#b9ab96', slab: '#8e8273', frame: '#d8cbb6',
-    darkFlat: '#24212a', warm: '#ffc47a', money: '#19c46b', neighbour: '#4a4249',
+    darkFlat: '#4b5162', warm: '#ffc47a', money: '#19c46b', neighbour: '#6b6068',
+    /** Faint cool glow of an empty flat, so it reads as an empty apartment and not a hole. */
+    empty: '#6f86b0',
   },
 } as const
 
