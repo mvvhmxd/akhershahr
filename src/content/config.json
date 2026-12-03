@@ -1,4 +1,17 @@
 {
+  "ai": {
+    "enabled": true,
+    "timeoutMs": 3000,
+    "retry": 0,
+    "maxLen": { "reaction": 240, "evening": 240, "ticker": 150, "moment": 280, "letter": 800 },
+    "hard": { "minSpend": 300, "minStatDrop": 3, "perDay": 1 },
+    "keywords": {
+      "medicine": "دوا|أدوية|علاج|صيدلي|دكتور|كشف|عيادة|medicine|pharmac|doctor|clinic|treatment|prescription",
+      "school": "مدرس|درس|مدرسة|كتب|مصاريف|school|tutor|lesson|books|tuition",
+      "food": "أكل|لحمة|فراخ|خضار|بقال|عيش|food|meat|chicken|grocer|veg|bread"
+    },
+    "source": "Story 004: family lines are flavour only. 3 s timeout, no retry, then scripted fallback. 'hard' = the choice cost at least minSpend EGP or dropped a family stat by minStatDrop; at most perDay reaction lines per day."
+  },
   "month": {
     "year": 2026,
     "month": 11,

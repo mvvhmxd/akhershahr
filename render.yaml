@@ -11,3 +11,5 @@ services:
         value: "22.12.0"
       - key: ROOM_TTL
         value: "7200"
+      - key: ANTHROPIC_API_KEY
+        sync: false

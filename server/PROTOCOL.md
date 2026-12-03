@@ -4,7 +4,7 @@ One Node process (`node server/index.mjs`, `pnpm run server`) serves the built g
 
 **Trust model.** This is a demo. The server validates shape and ranges of what phones report, not the sim: a determined player can post any score. Room state (including every player's id) is readable by anyone who knows the room code. Only `hostToken` is secret.
 
-All bodies are JSON (`content-type: application/json`, max 4 KB). Errors are `{ "error": "<code>" }` with the HTTP status. Rate limit: 60 requests per 10 s per IP (X-Forwarded-For first entry when present) -> 429 `rate_limited`.
+All bodies are JSON (`content-type: application/json`, max 4 KB). Errors are `{ "error": "<code>" }` with the HTTP status. Rate limit: 60 requests per 10 s per IP (the LAST X-Forwarded-For entry, which the Render proxy appends; earlier entries are client-supplied and ignored) -> 429 `rate_limited`.
 
 ## Endpoints
 
@@ -65,3 +65,18 @@ Comment lines `: ka` every 15 s keep proxies open. `Last-Event-ID` is not used: 
 
 ### Opening the stream as a host (no player)
 Omit `playerId`: `new EventSource('/api/rooms/KQRT/events')`. A host does not need the token to watch, only to `start` and `finish`. Keep `hostToken` from `POST /api/rooms` in memory or `sessionStorage` and never put it in the QR or the URL.
+
+## AI proxy: family talks back (story 004)
+
+The browser never holds an AI key. It calls the server, which calls the Anthropic Messages API. Code: `server/ai.mjs` (proxy, system prompt, limits), `server/aiTone.mjs` (scripted tone check and word lists).
+
+Env (all optional, read by the server only): `ANTHROPIC_API_KEY` (unset = AI off; set it in the Render dashboard, `render.yaml` lists it with `sync: false`), `AI_MODEL` (default `claude-sonnet-5-5`), `AI_BASE_URL` (default `https://api.anthropic.com`; the smoke test points it at a fake).
+
+| Method and path | Body | Success | Errors |
+|---|---|---|---|
+| `GET /api/ai/status` | | 200 `{enabled:boolean}` (true only when a key is set; never reveals key or model) | |
+| `POST /api/ai/line` | `{kind, lang, context}` | 200 `{text, source:'ai'}` | 400 `bad_json`/`bad_body`/`bad_kind`/`bad_lang`/`bad_context`/`too_large`, 429 `rate_limited`, 502 `upstream`/`tone`, 503 `ai_disabled`, 504 `timeout` |
+
+`kind`: reaction, evening, ticker, moment, letter. `lang`: ar (Egyptian colloquial), en. `context` keys (others dropped): day, speaker, choiceTitle, choiceLabel, shocks[], events[], money, debt, stats{health,morale,education}, ending, style (saver|borrower|spender|balanced), hard. Strings <= 200 chars, arrays <= 6 items, numbers finite; anything else is 400. Body cap 16 KB.
+
+Every non-200 answer is `{error}` and the client shows its scripted line. The upstream call is aborted after 2.5 s (504). A model line that fails the tone check is 502 `tone`. Rate limit: 240 requests per minute per IP on `/api/ai/line` (a room shares one wifi IP). Global cap on upstream calls: 1500 per rolling hour (env `AI_HOURLY_CAP`), over it 503 `ai_busy`; cache hits do not count. A reply cut off at max_tokens is 502 `truncated` and not cached. `speaker` must be one of hanan, mahmoud, youssef, teta, mariam, kareem, tamer; `ending` must match `[a-z0-9_-]{1,32}` (an ending id). Identical kind + lang + context share one upstream call and return the same text for 10 minutes (in memory), so a room's phones see the same ticker.

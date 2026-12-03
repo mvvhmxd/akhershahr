@@ -1,5 +1,5 @@
 // One origin for the built game (dist/) and the room API. Node ESM, node:http only, no dependencies.
-// Run: `pnpm run server` (after `pnpm run build`). Env: PORT (8787), ROOM_TTL (seconds). Protocol: server/PROTOCOL.md.
+// Run: `pnpm run server` (after `pnpm run build`). Env: PORT (8787), ROOM_TTL (seconds), optional ANTHROPIC_API_KEY / AI_MODEL / AI_BASE_URL (AI proxy). Protocol: server/PROTOCOL.md.
 import { createServer } from 'node:http'
 import { createReadStream } from 'node:fs'
 import { pipeline } from 'node:stream'
@@ -7,6 +7,7 @@ import { stat } from 'node:fs/promises'
 import { extname, join, normalize, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CONFIG, RoomError, createRooms } from './rooms.mjs'
+import { AI_LIMITS, createAiService } from './ai.mjs'
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -20,7 +21,8 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)))
  * Starts the server. Options: `port` (0 = any free port), `config` (replacement for rooms CONFIG), `distDir`.
  * Resolves to `{ server, port, rooms, close() }`.
  */
-export async function startServer({ port = Number(process.env.PORT) || 8787, config = CONFIG, distDir = join(ROOT, 'dist') } = {}) {
+export async function startServer({ port = Number(process.env.PORT) || 8787, config = CONFIG, distDir = join(ROOT, 'dist'), env = process.env } = {}) {
+  const ai = createAiService({ env, rate: config.aiRateLimit ?? AI_LIMITS.rate })
   /** room code -> Set<{res, playerId}> */
   const streams = new Map()
   const send = (res, data) => res.write(`event: state\ndata: ${JSON.stringify(data)}\n\n`)
@@ -45,12 +47,12 @@ export async function startServer({ port = Number(process.env.PORT) || 8787, con
     res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' })
     res.end(JSON.stringify(body))
   }
-  const readBody = req => new Promise((ok, no) => {
+  const readBody = (req, maxBytes = config.bodyMaxBytes) => new Promise((ok, no) => {
     let size = 0
     const chunks = []
     req.on('data', c => {
       size += c.length
-      if (size > config.bodyMaxBytes) { no(new RoomError(413, 'body_too_large')); req.pause(); return }
+      if (size > maxBytes) { no(new RoomError(413, 'body_too_large')); req.pause(); return }
       chunks.push(c)
     })
     req.on('end', () => {
@@ -98,6 +100,19 @@ export async function startServer({ port = Number(process.env.PORT) || 8787, con
     throw new RoomError(404, 'not_found')
   }
 
+  /** /api/ai/status and /api/ai/line (story 004). Own rate limit and body cap; oversized input is a 400. */
+  async function aiApi(req, res, url, ip) {
+    if (url.pathname === '/api/ai/status') {
+      if (req.method !== 'GET') throw new RoomError(405, 'method_not_allowed')
+      return json(res, 200, ai.status())
+    }
+    if (url.pathname !== '/api/ai/line') throw new RoomError(404, 'not_found')
+    if (req.method !== 'POST') throw new RoomError(405, 'method_not_allowed')
+    if (ai.limited(ip)) { res.setHeader('retry-after', '30'); throw new RoomError(429, 'rate_limited') }
+    const body = await readBody(req, AI_LIMITS.bodyMaxBytes).catch(err => { throw err.status === 413 ? new RoomError(400, 'too_large') : err })
+    return json(res, 200, await ai.line(body))
+  }
+
   async function files(req, res, url) {
     if (req.method !== 'GET' && req.method !== 'HEAD') throw new RoomError(405, 'method_not_allowed')
     let rel
@@ -120,9 +135,10 @@ export async function startServer({ port = Number(process.env.PORT) || 8787, con
   const server = createServer(async (req, res) => {
     try {
       const url = new URL(req.url ?? '/', 'http://x')
-      // Behind Render/Fly the client address is the first X-Forwarded-For entry.
-      const ip = String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || req.socket.remoteAddress || '?'
+      // Behind Render the proxy APPENDS the real client address, so the LAST X-Forwarded-For entry is trustworthy; earlier ones are client-supplied.
+      const ip = String(req.headers['x-forwarded-for'] ?? '').split(',').at(-1).trim() || req.socket.remoteAddress || '?'
       if (url.pathname === '/healthz') return json(res, 200, { ok: true, rooms: rooms.rooms.size })
+      if (url.pathname === '/api/ai' || url.pathname.startsWith('/api/ai/')) return await aiApi(req, res, url, ip)
       if (url.pathname.startsWith('/api/rooms')) return await api(req, res, url, ip)
       await files(req, res, url)
     } catch (err) {
@@ -137,6 +153,7 @@ export async function startServer({ port = Number(process.env.PORT) || 8787, con
       for (const s of streams.get(code) ?? []) s.res.end()
       streams.delete(code)
     }
+    ai.sweep()
     const t = Date.now()
     for (const [ip, h] of hits) if (t > h.reset) hits.delete(ip)
   }, config.sweepMs)

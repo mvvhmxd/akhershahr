@@ -374,3 +374,21 @@ html[lang='en'] .host-winner b { font-weight: 900; }
 .host-winner::before { content: ''; position: absolute; inset: -1.4vh calc(50% - min(19vw, 20em)); border-radius: 26px; background: rgba(24, 20, 30, 0.86); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45); }
 .host.full .host-winner::before { inset: -1.4vh calc(50% - min(18vw, 22em)); }
 .host-labels i.rk { display: inline-grid; place-items: center; min-width: 1.5em; height: 1.6em; margin-inline-end: 0.35em; border-radius: 999px; background: var(--ink); color: var(--paper); font-style: normal; font-weight: 900; font-size: 1.05em; line-height: 1; }
+
+/* ── Family talks back (story 004) ── */
+.family-line, .family-letter { position: relative; margin: 10px 0; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.07); border-inline-start: 3px solid var(--accent, #e8b04a); }
+.family-line .fl-who { display: block; font-size: 0.78rem; opacity: 0.75; margin-block-end: 2px; }
+.family-line .line-text { margin: 0; line-height: 1.5; }
+.family-line.fl-reaction { margin-block: 0 10px; }
+.family-letter .letter-title { margin: 0 0 6px; font-size: 0.8rem; letter-spacing: 0.04em; opacity: 0.75; }
+.family-letter .line-text { margin: 0; line-height: 1.7; white-space: pre-line; }
+.family-letter .letter-from { margin: 8px 0 0; font-size: 0.85rem; opacity: 0.8; }
+.ai-tag { display: inline-block; margin-block-start: 6px; padding: 1px 8px; border-radius: 999px; font-size: 0.68rem; line-height: 1.5; border: 1px solid currentColor; opacity: 0.6; white-space: nowrap; }
+.ai-tag[hidden] { display: none !important; }
+.ticker-body { display: flex; flex-direction: column; align-items: flex-start; padding-block-end: 8px; }
+.ticker-body .ticker-text { padding-block-end: 2px; }
+.ticker .ai-tag { margin-block-start: 0; margin-inline-start: 12px; }
+.moment .ai-tag { display: block; inline-size: fit-content; }
+.line-in .line-text { animation: lineIn 0.6s ease both; }
+@keyframes lineIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .line-in .line-text { animation: none; } }

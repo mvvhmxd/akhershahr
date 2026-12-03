@@ -15,6 +15,8 @@ export const DEFAULT_CONFIG = {
   ui: {
     /** Seconds the money counter takes to roll to a new value. */
     moneyTick: 0.9,
+    /** 1 = family lines may be written live by the AI (with a scripted fallback); 0 = scripted only. */
+    aiLines: 1,
   },
   run: {
     salary: contentConfig.salary.value,

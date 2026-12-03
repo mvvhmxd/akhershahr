@@ -10,6 +10,7 @@ import { STATS } from '../sim/types'
 import { scoreRun } from '../sim/score'
 import { defaultSave, loadSave, writeSave, type Saved } from '../store'
 import { RoomClient, RoomRequestError, loadSession, roomCodeFromUrl, saveSession, type RoomState } from '../net/roomClient'
+import { eveningSpeaker, fallbackEvening, fallbackLetter, fallbackReaction, getLine, isHardChoice, REACTIONS_PER_DAY, type Line, type LineContext, type LineKind } from '../ai/familyVoice'
 import { icon } from './icons'
 import { shareResult } from './share'
 import { dateLine, esc, fill, money, num, t, WHO, type UiKey } from './strings'
@@ -52,6 +53,16 @@ export class App {
   /** Live-room state; null in solo play (no ?room= in the address). */
   private reading = false
   private room: { code: string; client: RoomClient; joined: boolean; joining: boolean; link: boolean; error: string; draft: string; players: number } | null = null
+  /**
+   * Family-voice lines (story 004), UI state only: never saved, never read by the sim. Rendered at once with the scripted
+   * text; a live AI line swaps in (with a tag) if it arrives within the timeout. The game never waits on it.
+   */
+  private lines = new Map<string, Line>()
+  private asked = new Set<string>()
+  /** Bumped by every new or restarted month; a reply from an older generation is dropped. */
+  private runGen = 0
+  private reaction: { speaker: string; day: number; title: Text; label: Text; vars: Record<string, number>; hard: boolean } | null = null
+  private reactCount = { day: 0, n: 0 }
   onRetryLoad?: () => void
 
   private el: {
@@ -311,6 +322,10 @@ export class App {
     const urlAdapt = new URLSearchParams(location.search).get('adapt')
     // A live room always adapts, so every phone plays by the same rules.
     const adapt = this.room ? true : urlAdapt === 'off' ? false : urlAdapt === 'on' ? true : CONFIG.run.adapt >= 0.5
+    this.runGen += 1
+    this.lines.clear()
+    this.asked.clear()
+    this.reaction = null
     this.save.run = createRun(content, seed, tuning.unranked, adapt, !!this.room)
     this.save.played += 1
     this.urlSeed = seed
@@ -415,6 +430,7 @@ export class App {
   }
 
   private sleep(s: RunState): void {
+    this.reaction = null
     nextDay(content, s)
     this.persist()
     if (s.phase === 'ended') return this.toEnd()
@@ -482,6 +498,13 @@ export class App {
     const view = currentView(content, s)
     const opt = view?.options.find(o => o.id === optionId)
     const r = choose(content, s, optionId)
+    this.reaction = null
+    if (this.reactCount.day !== s.day) this.reactCount = { day: s.day, n: 0 }
+    if (!r.ended && opt && isHardChoice(r.spent, r.deltas) && this.reactCount.n < REACTIONS_PER_DAY) {
+      this.reactCount.n += 1
+      const who = card.who ?? 'family'
+      this.reaction = { speaker: ['hanan', 'youssef', 'mariam', 'teta'].includes(who) ? who : 'hanan', day: s.day, title: card.title, label: opt.label, vars: view?.vars ?? {}, hard: true }
+    }
     this.persist()
     this.audio.unlock()
     if (r.spent > r.gained) this.audio.play('spend')
@@ -656,6 +679,96 @@ export class App {
     this.toastTimer = window.setTimeout(() => { el.hidden = true }, 2600)
   }
 
+  // ─── family voice (story 004) ──────────────────────────────────────────────
+  /** Text as plain string (placeholders filled), for fallbacks and AI context. */
+  private plain(text: Text, vars: Record<string, number>): string {
+    const s = this.run
+    const raw = text[this.lang].replace(/\{p:(\w+)\}/g, (_m, key: string) => (s ? num(price(content, s, key), this.lang) : key))
+    return fill(raw, this.lang, vars)
+  }
+
+  private baseCtx(s: RunState): LineContext {
+    return {
+      day: s.day, money: Math.round(s.money), debt: Math.round(totalDebt(s)),
+      stats: { health: Math.round(s.stats.health), morale: Math.round(s.stats.morale), education: Math.round(s.stats.education) },
+      ...(lastStyle(s) ? { style: lastStyle(s)! } : {}),
+    }
+  }
+
+  /** The line to show now: the cached one, or `fallback` while a live line is requested in the background. */
+  private lineSlot(kind: LineKind, key: string, ctx: LineContext, fallback: string): Line {
+    const have = this.lines.get(key)
+    if (have) return have
+    if (!this.asked.has(key)) {
+      this.asked.add(key)
+      const lang = this.lang
+      const gen = this.runGen
+      void getLine(kind, ctx, lang, fallback).then(line => {
+        if (this.runGen !== gen) return
+        this.lines.set(key, line)
+        if (line.source === 'ai') this.paintLine(key, line)
+      })
+    }
+    return { text: fallback, source: 'script' }
+  }
+
+  private aiTag(line: Line): string {
+    return `<span class="ai-tag" ${line.source === 'ai' ? '' : 'hidden'}>${esc(t('aiTag', this.lang))}</span>`
+  }
+
+  /** Swaps a late live line into whatever is on screen for `key` (a fade; no layout change to the buttons). */
+  private paintLine(key: string, line: Line): void {
+    for (const el of this.el.sheet.querySelectorAll<HTMLElement>('[data-line]')) {
+      if (el.dataset.line !== key) continue
+      const txt = el.querySelector<HTMLElement>('.line-text')
+      if (txt) txt.textContent = line.text
+      el.querySelector<HTMLElement>('.ai-tag')?.removeAttribute('hidden')
+      el.classList.remove('line-in')
+      void el.offsetWidth
+      el.classList.add('line-in')
+    }
+  }
+
+  private bubble(key: string, who: string, line: Line, cls: string): string {
+    const L = this.lang
+    return `<div class="family-line ${cls}" data-line="${key}"><b class="fl-who">${esc((WHO[who] ?? WHO.family)[L])}</b><p class="line-text">${esc(line.text)}</p>${this.aiTag(line)}</div>`
+  }
+
+  private reactionHtml(s: RunState): string {
+    const r = this.reaction
+    if (!r) return ''
+    const L = this.lang
+    const ctx: LineContext = { ...this.baseCtx(s), day: r.day, speaker: r.speaker, choiceTitle: this.plain(r.title, r.vars), choiceLabel: this.plain(r.label, r.vars), hard: true }
+    const key = `reaction:${s.seed}:${r.day}:${L}`
+    return this.bubble(key, r.speaker, this.lineSlot('reaction', key, ctx, fallbackReaction(ctx, L)), 'fl-reaction')
+  }
+
+  private eveningLineHtml(s: RunState): string {
+    const L = this.lang
+    const speaker = eveningSpeaker(s.day)
+    const ctx: LineContext = { ...this.baseCtx(s), speaker, events: s.ledger.filter(l => !l.note).slice(0, 6).map(l => this.plain(l.label, {})) }
+    const key = `evening:${s.seed}:${s.day}:${L}`
+    return this.bubble(key, speaker, this.lineSlot('evening', key, ctx, fallbackEvening(ctx, L)), 'fl-evening')
+  }
+
+  private momentHtml(s: RunState): string {
+    if (!s.moment) return ''
+    const L = this.lang
+    const ctx: LineContext = { ...this.baseCtx(s), events: s.ledger.filter(l => !l.note).slice(0, 6).map(l => this.plain(l.label, {})) }
+    const key = `moment:${s.seed}:${s.day}:${L}`
+    const line = this.lineSlot('moment', key, ctx, this.plain(s.moment, {}))
+    return `<blockquote class="moment" data-line="${key}"><span class="line-text">${esc(line.text)}</span>${this.aiTag(line)}</blockquote>`
+  }
+
+  private letterHtml(s: RunState): string {
+    const L = this.lang
+    const zeroed = STATS.filter(st => s.zeroCount[st] > 0)
+    const ctx: LineContext = { ...this.baseCtx(s), money: Math.round(net(s)), ending: s.ending ?? undefined, events: zeroed.map(st => t(st, L) + (L === 'ar' ? ' وصلت للصفر' : ' hit zero')) }
+    const key = `letter:${s.seed}:${L}`
+    const line = this.lineSlot('letter', key, ctx, fallbackLetter(ctx, L, zeroed))
+    return `<div class="family-letter" data-line="${key}"><p class="letter-title">${esc(t('letterTitle', L))}</p><p class="line-text">${esc(line.text)}</p>${this.aiTag(line)}</div>`
+  }
+
   // ─── text helpers ────────────────────────────────────────────────────────
   private tx(text: Text | null | undefined, vars: Record<string, number> = {}): string {
     if (!text) return ''
@@ -752,7 +865,13 @@ export class App {
   private morningHtml(s: RunState): string {
     const L = this.lang
     const c = content.config
-    const ticker = s.ticker ? `<div class="ticker"><span class="tag">${esc(t('breaking', L))}</span><span class="ticker-text">${this.tx(s.ticker)}</span></div>` : ''
+    let ticker = ''
+    if (s.ticker) {
+      const shocks = s.queue.map(id => cardById(content, id)).filter(cd => cd.kind !== 'decision').map(cd => this.plain(cd.title, {}))
+      for (const e of content.events) if (e.ticker && s.guaranteed[e.id] === s.day + 1) shocks.push(this.plain(e.title, {}))
+      const line = this.lineSlot('ticker', `ticker:${s.seed}:${s.day}:${L}`, { ...this.baseCtx(s), shocks }, this.plain(s.ticker, {}))
+      ticker = `<div class="ticker" data-line="ticker:${s.seed}:${s.day}:${L}"><span class="tag">${esc(t('breaking', L))}</span><div class="ticker-body"><span class="ticker-text line-text">${esc(line.text)}</span>${this.aiTag(line)}</div></div>`
+    }
     return `
       <div class="morning-head">${icon('sun', 40)}<div>
         <p class="eyebrow">${esc(t('morning', L))}</p>
@@ -776,7 +895,7 @@ export class App {
         <span class="opt-main"><span class="opt-label">${this.tx(o.label, v.vars)}</span>
         <span class="opt-meta">${this.costChip(o, v)}${this.arrows(o.arrows, o.hidden)}${o.needsBorrow && v.kind !== 'borrow' ? `<span class="chip warn">${esc(t('needsBorrow', L))}</span>` : ''}</span></span>
       </button>`).join('')
-    return `
+    return `${this.reactionHtml(s)}
       <div class="card card-${v.kind}">
         <div class="card-head">
           <div class="card-icon">${icon(v.icon, 42)}</div>
@@ -795,7 +914,7 @@ export class App {
     if (!n) return ''
     const L = this.lang
     const ended = this.run?.phase === 'ended'
-    return `
+    return `${this.run ? this.reactionHtml(this.run) : ''}
       <div class="card card-note">
         <p class="eyebrow">${this.tx(n.title)}</p>
         ${n.choice ? `<p class="chosen">${this.tx(n.choice)}</p>` : ''}
@@ -830,7 +949,9 @@ export class App {
       <div class="totals"><span class="in">${esc(t('todayIn', L))} ${money(income, L)}</span><span class="out">${esc(t('todayOut', L))} ${money(spent, L)}</span></div></div>
       ${list}
       ${this.deltaChips(deltas, 0, 0, totalDebt(s) - s.dayStart.debt)}
-      ${s.moment ? `<blockquote class="moment">${this.tx(s.moment)}</blockquote>` : ''}
+      ${this.momentHtml(s)}
+      ${this.reactionHtml(s)}
+      ${this.eveningLineHtml(s)}
       <button class="btn primary wide" data-act="sleep" data-primary>${esc(last ? t('toPayday', L) : t('sleep', L))}</button>`
   }
 
@@ -873,6 +994,7 @@ export class App {
         <p class="eyebrow">${esc(s.endReason === 'rent' ? t('endEarly', L) : t('payday', L))}</p>
         <h2 class="end-title">${esc(ending.title[L])}</h2>
         <p class="end-text">${esc(ending.text[L])}</p>
+        ${this.letterHtml(s)}
         ${lastStyle(s) ? `<p class="end-read">${esc(t(this.room ? 'readRoom' : 'readYou', L, { style: t(`style_${lastStyle(s)}` as UiKey, L) }))}</p>` : ''}
         <div class="net"><span>${esc(t('monthNet', L))}</span><b class="${result < 0 ? 'neg' : 'pos'}">${money(result, L, true)}</b></div>
         <ul class="breakdown">

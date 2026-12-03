@@ -1,0 +1,80 @@
+{
+  "reaction": {
+    "medicine": {
+      "ar": ["الدوا ده مش بيتأجل. بكرة نظبط الباقي.", "اتأكدنا إن العلاج واصل. ده المهم.", "الصحة الأول، والحساب بعدين.", "ماشي. هنوفر من مكان تاني."],
+      "en": ["Medicine does not wait. We will sort the rest tomorrow.", "The treatment is covered. That is what matters.", "Health first, the sums after.", "Fine. We will save somewhere else."]
+    },
+    "school": {
+      "ar": ["المذاكرة استثمار. هنعدّيها.", "الدرس ده هيفرق في آخر السنة.", "هنظبط الميزانية حوالين المدرسة.", "ماشي، المدرسة مش هنقصّر فيها."],
+      "en": ["Schooling is an investment. We will manage.", "This lesson will matter at the end of the year.", "We will plan the budget around school.", "Agreed. We will not cut school."]
+    },
+    "food": {
+      "ar": ["الأكل على السفرة، وده المهم.", "هنظبط المصروف باقي الأسبوع.", "اتصرفنا. العيال هتاكل كويس.", "مش أحسن حاجة، بس عدّت."],
+      "en": ["There is food on the table. That is what counts.", "We will adjust the spending for the rest of the week.", "We handled it. The kids will eat well.", "Not the best option, but it works."]
+    },
+    "generic": {
+      "ar": ["قرار صعب، بس اتخدنا سوا.", "ماشي. نكمّل ونحسبها بكرة.", "عدّت. نعدّل الباقي على قدّه.", "كنا عارفين إنها هتيجي. كمّل."],
+      "en": ["A hard call, but we made it together.", "All right. We carry on and count again tomorrow.", "It is done. We will trim the rest to fit.", "We knew it was coming. Let us continue."]
+    }
+  },
+  "evening": {
+    "mahmoud": {
+      "ar": ["خلصنا اليوم. بكرة نبص على الأرقام تاني.", "اتصرفنا النهارده. نام وإنت مرتاح.", "الحساب مظبوط لحد دلوقتي."],
+      "en": ["The day is done. Tomorrow we look at the numbers again.", "We managed today. Sleep easy.", "The accounts hold so far."]
+    },
+    "hanan": {
+      "ar": ["العيال ناموا. الدفتر عندي، ومعايا حساب كل جنيه.", "هنظبطها. أنا ماسكة الدفتر.", "النهارده عدّى كويس. بكرة نشوف."],
+      "en": ["The kids are asleep. I have the notebook, and every pound is counted.", "We will manage. I am keeping the book.", "Today went well enough. We will see tomorrow."]
+    },
+    "youssef": {
+      "ar": ["خلصت مذاكرة النهارده. ماتقلقوش عليا.", "أنا عارف الشهر صعب. هركز في المدرسة.", "تصبحوا على خير. أنا جاهز لبكرة."],
+      "en": ["I finished studying for today. Do not worry about me.", "I know the month is tight. I will focus on school.", "Good night. I am ready for tomorrow."]
+    },
+    "mariam": {
+      "ar": ["رسمت النهارده الشقة. حطيت فيها نور كتير.", "أنا مش زعلانة. بس عايزة أحكيلكم حاجة بكرة.", "تصبحوا على خير. بكرة يوم جديد."],
+      "en": ["I drew the flat today. I gave it lots of light.", "I am not upset. I just have something to tell you tomorrow.", "Good night. Tomorrow is a new day."]
+    },
+    "teta": {
+      "ar": ["عدّينا كتير قبل كده. وده كمان هيعدّي.", "اشربوا حاجة سخنة ونامو. الصبح أحسن.", "ربنا يسترها. وإنتم بتعملوا اللي عليكم."],
+      "en": ["We have been through worse. This will pass too.", "Have something warm and sleep. Morning is better.", "God willing. And you are doing your part."]
+    }
+  },
+  "letter": {
+    "open": {
+      "good": {
+        "ar": "وصلنا لآخر الشهر وصافي الحساب {net}. بيتنا فضل واقف على رجليه.",
+        "en": "We reached the end of the month with a net of {net}. Our home stayed on its feet."
+      },
+      "mixed": {
+        "ar": "وصلنا لآخر الشهر وصافي الحساب {net}. مش شهر سهل، بس عدّيناه.",
+        "en": "We reached the end of the month with a net of {net}. Not an easy month, but we got through it."
+      },
+      "hard": {
+        "ar": "الشهر ده كان تقيل، وصافي الحساب {net}. بس لسه مع بعض.",
+        "en": "This month was heavy, with a net of {net}. But we are still together."
+      }
+    },
+    "debt": {
+      "ar": "لسه علينا {debt}، وهنسددها واحدة واحدة.",
+      "en": "We still owe {debt}, and we will pay it down step by step."
+    },
+    "saved": {
+      "ar": "قدرنا نحافظ على {stats}.",
+      "en": "We managed to keep {stats} up."
+    },
+    "hit": {
+      "ar": "{stats} وقعت للصفر في وقت من الشهر، وده درس هنفتكره.",
+      "en": "{stats} fell to zero at one point this month, and we will remember that."
+    },
+    "style": {
+      "saver": { "ar": "اتعلمنا نحوّش وإحنا بنراعي البيت.", "en": "We learned to save while still looking after the home." },
+      "borrower": { "ar": "استلفنا لما اضطرينا، وعارفين إن الدين محتاج صبر.", "en": "We borrowed when we had to, and we know debt needs patience." },
+      "spender": { "ar": "صرفنا على البيت، وده كان اختيارنا.", "en": "We spent on the home, and that was our choice." },
+      "balanced": { "ar": "مشينا بالمعقول وحسبناها كل يوم.", "en": "We kept a steady balance and counted every day." }
+    },
+    "close": {
+      "ar": "شكرًا إنك كنت معانا. الشهر الجاي نكمّل. محمود وحنان والعيال.",
+      "en": "Thank you for being with us. Next month, we carry on. Mahmoud, Hanan and the kids."
+    }
+  }
+}

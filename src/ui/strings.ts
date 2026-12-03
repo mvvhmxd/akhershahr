@@ -117,6 +117,9 @@ export const UI = {
   loadFailed: { ar: 'التحميل وقف. النت غالبًا.', en: 'Loading stopped. Probably the internet.' },
   no3d: { ar: 'الشقة الـ3D مش شغالة على الجهاز ده، بس اللعبة شغالة عادي.', en: 'The 3D flat cannot run on this device, but the game works fine.' },
   family: { ar: 'العيلة', en: 'The family' },
+  aiTag: { ar: 'مكتوب بالذكاء الاصطناعي', en: 'AI-written' },
+  letterTitle: { ar: 'جواب من البيت', en: 'A letter from home' },
+  letterFrom: { ar: 'محمود وحنان والعيال', en: 'Mahmoud, Hanan and the kids' },
   credits: { ar: 'عيلة خيالية. أسعار حقيقية من نوفمبر ٢٠٢٦.', en: 'A fictional family. Real prices from November 2026.' },
 } satisfies Record<string, Text>
 
