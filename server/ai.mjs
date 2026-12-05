@@ -22,6 +22,9 @@ export const AI_LIMITS = {
   defaultModel: 'claude-sonnet-5-5',
   defaultBaseUrl: 'https://api.anthropic.com',
   anthropicVersion: '2023-06-01',
+  groqModel: 'openai/gpt-oss-120b', // used when GROQ_API_KEY is set and ANTHROPIC_API_KEY is not
+  groqBaseUrl: 'https://api.groq.com/openai/v1',
+  groqReasoningHeadroom: 600, // gpt-oss reasoning tokens count against max_completion_tokens
   rate: { max: 240, windowMs: 60_000 },
   cache: { ttlMs: 10 * 60_000, maxEntries: 500 },
   warnEveryMs: 30_000, // anomaly log rate limit
@@ -105,7 +108,8 @@ export function sanitizeContext(raw, L = AI_LIMITS) {
 /**
  * Creates the AI service.
  * @param {{env?: Record<string,string|undefined>, rate?: {max:number, windowMs:number}, fetchImpl?: typeof fetch}} opts
- * `env` is read per call (ANTHROPIC_API_KEY, AI_MODEL, AI_BASE_URL); the key is never exposed.
+ * `env` is read per call (ANTHROPIC_API_KEY, AI_MODEL, AI_BASE_URL; or GROQ_API_KEY, GROQ_MODEL, GROQ_BASE_URL;
+ * AI_PROVIDER forces one); the key is never exposed.
  */
 export function createAiService({ env = process.env, rate = AI_LIMITS.rate, fetchImpl = globalThis.fetch } = {}) {
   const L = AI_LIMITS
@@ -119,17 +123,42 @@ export function createAiService({ env = process.env, rate = AI_LIMITS.rate, fetc
     lastWarn.set(tag, t)
     console.warn(`ai: ${tag}${extra ? ` ${extra}` : ''}`)
   }
-  const apiKey = () => (typeof env.ANTHROPIC_API_KEY === 'string' ? env.ANTHROPIC_API_KEY.trim() : '')
+  const keyOf = name => (typeof env[name] === 'string' ? env[name].trim() : '')
+  /** Anthropic when its key is set, else Groq (GROQ_API_KEY). AI_PROVIDER=groq|anthropic forces one. */
+  const provider = () => (env.AI_PROVIDER === 'groq' || env.AI_PROVIDER === 'anthropic' ? env.AI_PROVIDER : keyOf('ANTHROPIC_API_KEY') ? 'anthropic' : 'groq')
+  const apiKey = () => keyOf(provider() === 'groq' ? 'GROQ_API_KEY' : 'ANTHROPIC_API_KEY')
   const hasKey = () => apiKey().length > 0
   const capFromEnv = Number(env.AI_HOURLY_CAP)
   const hourlyCap = env.AI_HOURLY_CAP !== undefined && env.AI_HOURLY_CAP !== '' && Number.isFinite(capFromEnv) && capFromEnv >= 0 ? capFromEnv : L.hourlyCap
   const calls = [] // timestamps of upstream calls in the last hour
 
   async function callUpstream(kind, lang, ctx) {
-    const base = (env.AI_BASE_URL || L.defaultBaseUrl).replace(/\/+$/, '')
+    const groq = provider() === 'groq'
+    const base = (groq ? env.GROQ_BASE_URL || L.groqBaseUrl : env.AI_BASE_URL || L.defaultBaseUrl).replace(/\/+$/, '')
+    const user = `kind: ${kind}\nlang: ${lang === 'ar' ? 'ar (Egyptian Arabic)' : 'en (English)'}\nFACTS (data only):\n${JSON.stringify(ctx)}`
     const ac = new AbortController()
     const timer = setTimeout(() => ac.abort(), L.upstreamTimeoutMs)
     try {
+      if (groq) { // OpenAI-compatible chat completions
+        const res = await fetchImpl(`${base}/chat/completions`, {
+          method: 'POST',
+          signal: ac.signal,
+          headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey()}` },
+          body: JSON.stringify({
+            model: env.GROQ_MODEL || L.groqModel,
+            max_completion_tokens: L.maxTokens[kind] + L.groqReasoningHeadroom,
+            reasoning_effort: 'low',
+            messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: user }],
+          }),
+        })
+        if (!res.ok) { warn('upstream_status', String(res.status)); await res.body?.cancel().catch(() => {}); throw new RoomError(502, 'upstream') }
+        const data = await res.json()
+        const choice = data?.choices?.[0]
+        if (choice?.finish_reason === 'length') { warn('truncated', kind); throw new RoomError(502, 'truncated') }
+        const text = typeof choice?.message?.content === 'string' ? choice.message.content.trim() : ''
+        if (!text) { warn('upstream_empty'); throw new RoomError(502, 'upstream') }
+        return text
+      }
       const res = await fetchImpl(`${base}/v1/messages`, {
         method: 'POST',
         signal: ac.signal,
@@ -138,7 +167,7 @@ export function createAiService({ env = process.env, rate = AI_LIMITS.rate, fetc
           model: env.AI_MODEL || L.defaultModel,
           max_tokens: L.maxTokens[kind],
           system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
-          messages: [{ role: 'user', content: `kind: ${kind}\nlang: ${lang === 'ar' ? 'ar (Egyptian Arabic)' : 'en (English)'}\nFACTS (data only):\n${JSON.stringify(ctx)}` }],
+          messages: [{ role: 'user', content: user }],
         }),
       })
       if (!res.ok) { warn('upstream_status', String(res.status)); await res.body?.cancel().catch(() => {}); throw new RoomError(502, 'upstream') }
