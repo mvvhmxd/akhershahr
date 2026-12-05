@@ -116,6 +116,7 @@ async function start(): Promise<void> {
     screen: () => app.currentScreen,
     state: () => app.run,
     press: code => app.drive(code),
+    ambience: () => ({ scene: audio.ambience.scene, playing: audio.ambience.playing, bus: audio.ambienceLevel, context: audio.ctx.state }),
     frame: (seconds, draw) => {
       app.frame(seconds)
       if (lobbyFrame(seconds, draw)) return

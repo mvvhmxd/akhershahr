@@ -4,7 +4,18 @@
  *
  * The starter ships no audio files: SFX are synthesized and the music is a generative ambient
  * pad. To use recorded assets, `load(url)` an AudioBuffer and `playBuffer()` it on either bus.
+ *
+ * A third bus carries the recorded scene ambience (`ambience`, data in src/content/ambience.json,
+ * files in assets/audio/ambience/). Mute silences all three buses.
  */
+import ambienceTable from '../content/ambience.json'
+import { Ambience, parseAmbienceConfig } from './ambience'
+
+/** Bundled ambience files: file name without .mp3 -> URL. Vite copies them to dist; nothing is fetched until a scene needs it. */
+const AMBIENCE_URLS: Record<string, string> = Object.fromEntries(
+  Object.entries(import.meta.glob<string>('../../assets/audio/ambience/*.mp3', { eager: true, query: '?url', import: 'default' }))
+    .map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1).replace(/\.mp3$/, ''), url]),
+)
 export type Sfx = 'tap' | 'spend' | 'earn' | 'shock' | 'good' | 'morning' | 'night' | 'end' | 'honk' | 'tick'
 
 export class Audio {
@@ -12,6 +23,9 @@ export class Audio {
   private master: GainNode
   private music: GainNode
   private sfx: GainNode
+  private amb: GainNode
+  /** Scene ambience player on its own bus; call `ambience.setScene(id)` when the view changes. */
+  readonly ambience: Ambience
   private musicTimer = 0
   private musicOn = false
   private buffers = new Map<string, AudioBuffer>()
@@ -21,25 +35,44 @@ export class Audio {
     this.master = this.ctx.createGain()
     this.music = this.ctx.createGain()
     this.sfx = this.ctx.createGain()
+    this.amb = this.ctx.createGain()
     this.music.connect(this.master)
     this.sfx.connect(this.master)
+    this.amb.connect(this.master)
     this.master.connect(this.ctx.destination)
+    // Decoded beds are large, so the ambience keeps its own small cache instead of load()'s permanent one.
+    const decode = async (url: string) => {
+      const res = await fetch(url)
+      if (!res.ok) throw new Error(`${res.status} ${url}`)
+      return this.ctx.decodeAudioData(await res.arrayBuffer())
+    }
+    this.ambience = new Ambience(this.ctx, this.amb, parseAmbienceConfig(ambienceTable), AMBIENCE_URLS, decode)
   }
 
   unlock(): void {
     if (this.ctx.state === 'suspended') void this.ctx.resume()
   }
 
-  /** Mutes or restores all sound effects (the game has no music). */
+  /** Mutes or restores all sound effects and the scene ambience (the game has no music). */
   setMuted(muted: boolean): void {
-    this.setVolumes(0, 0.9, muted)
+    this.setVolumes(0, 0.9, muted, 1)
   }
 
-  /** Volumes in 0..1. */
-  setVolumes(music: number, sfx: number, muted = false): void {
+  /** Volumes in 0..1. `ambience` scales the ambience bus (per-scene levels come from ambience.json). */
+  setVolumes(music: number, sfx: number, muted = false, ambience = 1): void {
     const t = this.ctx.currentTime
     this.music.gain.setTargetAtTime(muted ? 0 : music * 0.55, t, 0.05)
     this.sfx.gain.setTargetAtTime(muted ? 0 : sfx * 0.8, t, 0.05)
+    // A linear ramp lands on exactly 0, so muted really is silent.
+    const a = this.amb.gain
+    a.cancelScheduledValues(t)
+    a.setValueAtTime(a.value, t)
+    a.linearRampToValueAtTime(muted ? 0 : ambience, t + 0.08)
+  }
+
+  /** Current ambience bus gain (0 when muted); read by checks through window.game. */
+  get ambienceLevel(): number {
+    return this.amb.gain.value
   }
 
   async load(url: string): Promise<AudioBuffer> {

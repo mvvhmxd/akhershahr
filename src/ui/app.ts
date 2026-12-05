@@ -1,5 +1,6 @@
 import type { Audio, Sfx } from '../engine/audio'
 import { content } from '../content'
+import situationTable from '../content/situations.json'
 import { CONFIG } from '../game/config'
 import { tuning } from '../game/tuning'
 import type { Mood, Reaction } from '../scene/apartment'
@@ -695,11 +696,22 @@ export class App {
     this.el.stats.innerHTML = `${bars}<div class="stat debt ${debt > 0 ? 'owing' : ''}" title="${esc(t('debt', L))}">${icon('debt', 22, t('debt', L))}<span class="val">${money(debt, L)}</span></div>`
   }
 
+  /** The 3D scene id the card on show moves the view to (situations.json `icons`), or null for the apartment. */
+  private sceneIdFor(screen: string, s: RunState | null): string | null {
+    if (!s || screen !== 'card' || !s.current) return null
+    const card = cardById(content, s.current)
+    const scened = card?.kind === 'borrow' && s.pending ? cardById(content, s.pending.card) : card
+    const icons: Record<string, string> = situationTable.icons
+    return (scened && icons[scened.icon]) ?? null
+  }
+
   private syncScene(): void {
-    const sc = this.scene
-    if (!sc) return
     const s = this.run
     const screen = this.screen
+    // Ambience follows the same rule as the view (home on every other screen), even when WebGL is unavailable.
+    this.audio.ambience.setScene(this.sceneIdFor(screen, s))
+    const sc = this.scene
+    if (!sc) return
     if (!s || screen === 'title' || screen === 'multi' || screen === 'join' || screen === 'wait') {
       sc.setMood('morning')
       sc.focus(null)

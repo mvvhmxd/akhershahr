@@ -1,0 +1,20 @@
+Scene ambience check — 2026-12-05T21:54:48.371Z
+Built game (pnpm run build) served by PORT=8798 node server/index.mjs, headless Chromium 390x844 mobile, seed 4242.
+
+title, before any tap: {"scene":"home","playing":null,"bus":1,"context":"suspended"}
+morning after first tap: {"scene":"home","playing":"home","bus":1,"context":"running"}
+PASS home bed plays after the first tap
+card D01 icon=microbus expected=microbus -> {"scene":"microbus","playing":"microbus","bus":1,"context":"running"}
+PASS card D01: ambience follows scene (microbus)
+card D05 icon=food expected=market -> {"scene":"market","playing":"market","bus":1,"context":"running"}
+PASS card D05: ambience follows scene (market)
+card D20 icon=pill expected=clinic -> {"scene":"clinic","playing":"clinic","bus":1,"context":"running"}
+PASS card D20: ambience follows scene (clinic)
+PASS reached at least one mapped scene (seen: microbus, market, clinic)
+mute button used: .sheet [data-act=mute]
+muted: {"scene":"home","playing":"home","bus":0,"context":"running"} (before 1)
+PASS mute drops ambience bus gain to exactly 0
+PASS unmute restores ambience bus (1)
+mp3 requests: 200 home-CNIQZvxx.mp3, 200 traffic-BwFoCzSy.mp3, 200 market-fc9Jy_ua.mp3, 200 cafe-D8AJEDSb.mp3, 200 door_bell-CM8k0Pku.mp3
+PASS no console errors/warnings or page errors
+RESULT: OK

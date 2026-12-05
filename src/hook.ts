@@ -23,7 +23,12 @@ export interface GameHook {
   hold(code: string, on: boolean): void
   /** Runs n frames of 1/60 s (money ticker, family animation), then draws unless draw is false. */
   step(n?: number, draw?: boolean): void
+  /** Read-only ambience state: scene key asked for, key actually playing, ambience bus gain (0 = muted). */
+  readonly ambience?: AmbienceView
 }
+
+/** What a check can read about the scene ambience. */
+export interface AmbienceView { scene: string | null; playing: string | null; bus: number; context: string }
 
 declare global {
   interface Window {
@@ -40,6 +45,7 @@ export interface HookTarget {
   state(): unknown
   press(code: string): void
   frame(seconds: number, draw: boolean): void
+  ambience?(): AmbienceView
 }
 
 /** Builds the hook over a target. */
@@ -47,6 +53,7 @@ export function createHook(target: HookTarget): GameHook {
   return {
     get scene() { return target.screen() },
     get state() { return target.state() },
+    get ambience() { return target.ambience?.() },
     press: code => target.press(code),
     hold: () => {},
     step: (n = 1, draw = true) => {
