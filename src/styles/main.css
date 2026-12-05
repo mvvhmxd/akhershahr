@@ -415,3 +415,49 @@ html[lang='en'] .host-winner b { font-weight: 900; }
 .board-row.rent .pts { color: #b3261e; }
 .board-row.unranked { opacity: 0.55; }
 .board-note { margin: 0.5em 0 0; font-size: 0.85em; opacity: 0.75; }
+
+/* ─── small screens, portrait: the scene keeps at least half the screen ─────
+   Layout contract (scenes frame against it): HUD ≈ 64–76px on top, in-run sheet ≤ 42% of the height. */
+.sheet-grip { display: none; }
+@media (orientation: portrait) {
+  .hud { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'menu day money' 'stats stats stats'; align-items: center; column-gap: 6px; row-gap: 2px; padding: 4px 8px 6px; }
+  .hud-row { display: contents; }
+  .hud-row [data-act='menu'] { grid-area: menu; height: 38px; min-width: 38px; }
+  .hud-row .day-line { grid-area: day; align-items: flex-start; }
+  .hud-row [data-act='lang'], .hud-row [data-act='mute'] { display: none; }
+  .hud .money { grid-area: money; margin: 0; }
+  .hud .money-num { font-size: 30px; }
+  .hud .stats { grid-area: stats; gap: 4px 8px; }
+  .hud .stat { font-size: 12px; }
+  .hud .stat .ico, .hud .stat svg { width: 18px; height: 18px; }
+
+  .in-run .sheet { max-height: 42dvh; padding-top: 0; transition: max-height 0.25s ease; }
+  .in-run .sheet-grip { display: flex; position: sticky; top: 0; z-index: 2; width: calc(100% + 32px); margin: 0 -16px 6px; padding: 6px 0 4px;
+    flex-direction: column; align-items: center; gap: 2px; border: none; background: var(--paper); font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+  .sheet-grip i { display: block; width: 44px; height: 5px; border-radius: 5px; background: var(--ink-soft); opacity: 0.6; }
+  .sheet-grip .grip-show { display: none; }
+  .in-run .sheet.peek { max-height: 52px; overflow: hidden; }
+  .sheet.peek .grip-hide { display: none; }
+  .sheet.peek .grip-show { display: inline; }
+
+  .in-run .card-head { gap: 8px; margin-bottom: 4px; }
+  .in-run .card-icon { width: 42px; height: 42px; }
+  .in-run .card-icon svg { width: 26px; height: 26px; }
+  .in-run .card-title { font-size: 20px; }
+  .in-run .card-text { font-size: 14.5px; line-height: 1.55; margin-bottom: 8px; }
+  .in-run .opts { gap: 7px; }
+  .in-run .opt { min-height: 46px; padding: 6px 10px; border-radius: 14px; box-shadow: 0 3px 0 var(--ink); }
+  .in-run .opt-label { font-size: 15px; line-height: 1.4; }
+  .in-run .chip { font-size: 12.5px; padding: 1px 7px; }
+  .in-run .big-day { font-size: 26px; }
+  .in-run .morning-head svg { width: 30px; height: 30px; }
+  .in-run .wallet { margin-top: 8px; padding: 6px 12px; }
+  .in-run .wallet b { font-size: 21px; }
+  .in-run .ticker { margin-top: 8px; }
+  .in-run .ticker-text { font-size: 13.5px; padding: 6px 10px; }
+  .in-run .btn.wide { min-height: 46px; }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .hud .money-num { font-size: 26px; }
+  .in-run .card-text { font-size: 14px; }
+}

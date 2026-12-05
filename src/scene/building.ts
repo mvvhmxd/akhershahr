@@ -26,6 +26,7 @@ const smooth = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t 
  */
 export class Building {
   readonly scene = new THREE.Scene()
+  private free: { x: number; y: number; w: number; h: number } | null = null
   readonly camera = new THREE.PerspectiveCamera(C.fov, 16 / 9, 0.1, 400)
   /** True once the GLB is in; false if the plain-box fallback is used. */
   usedGlb = false
@@ -140,6 +141,14 @@ export class Building {
     else this.focusFloor = null
   }
 
+  /**
+   * Phones: frames the building inside this screen rectangle (CSS px), the part the sheet leaves free.
+   * null goes back to whole-canvas framing with `setPanel` (the host screen).
+   */
+  setFreeRect(rect: { x: number; y: number; w: number; h: number } | null): void {
+    this.free = rect && rect.w > 0 && rect.h > 0 ? rect : null
+  }
+
   /** Frames the building in the part of the screen the panel leaves free. */
   setPanel(side: PanelSide): void {
     this.side = side
@@ -191,8 +200,11 @@ export class Building {
     this.sideX += Math.sign(sideTarget - this.sideX) * Math.min(Math.abs(sideTarget - this.sideX), dt / C.layoutEase)
 
     const cam = this.camera
-    const w = this.renderer.canvas.clientWidth || innerWidth
-    const h = this.renderer.canvas.clientHeight || innerHeight
+    const W = this.renderer.canvas.clientWidth || innerWidth
+    const H = this.renderer.canvas.clientHeight || innerHeight
+    const free = this.free
+    const w = free ? free.w : W
+    const h = free ? free.h : H
     const aspect = w / h
     const tan = Math.tan(THREE.MathUtils.degToRad(C.fov / 2))
     const freeFrac = 1 - Math.abs(this.sideX) * C.panelFrac
@@ -208,6 +220,22 @@ export class Building {
     const yaw = THREE.MathUtils.degToRad(C.panYawDeg) * Math.sin((this.time / C.panPeriod) * Math.PI * 2)
     cam.position.set(tx + Math.sin(yaw) * dist, ty + 1.2 * (1 - z), Math.cos(yaw) * dist)
     cam.lookAt(tx, ty, 0)
+    if (free) {
+      // Shift the projection so the frame above lands centred on the free rectangle (same trick as the apartment).
+      const cx = free.x + free.w / 2
+      const cy = free.y + free.h / 2
+      const Wf = 2 * Math.max(cx, W - cx)
+      const Hf = 2 * Math.max(cy, H - cy)
+      cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(tan * Hf / h))
+      cam.aspect = Wf / Hf
+      cam.setViewOffset(Wf, Hf, Wf / 2 - cx, Hf / 2 - cy, W, H)
+      cam.updateProjectionMatrix()
+    } else if (cam.view?.enabled) {
+      cam.clearViewOffset()
+      cam.fov = C.fov
+      cam.aspect = W / H
+      cam.updateProjectionMatrix()
+    }
   }
 
   private buildFallbackShell(): void {

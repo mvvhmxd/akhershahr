@@ -246,6 +246,20 @@ export class App {
   // ─── public ──────────────────────────────────────────────────────────────
   get lang(): Lang { return this.save.lang }
   get run(): RunState | null { return this.save.run }
+  /** Screen rectangle (CSS px) the sheet and HUD leave free; the lobby building frames itself in it. */
+  freeRect: { x: number; y: number; w: number; h: number } | null = null
+
+  /**
+   * While a phone is on a room's join or waiting screen: which floors have families in them, and this
+   * phone's floor (0 before it joins). The loop then shows the building instead of the apartment.
+   */
+  get lobby(): { lit: number[]; mine: number } | null {
+    const r = this.room
+    if (!r || (this.screen !== 'join' && this.screen !== 'wait')) return null
+    const players = r.client.state?.players ?? []
+    return { lit: players.filter(p => p.connected).map(p => p.floor), mine: r.joined ? r.client.floor : 0 }
+  }
+
   /** The screen on show, for the game-state hook. */
   get currentScreen(): string { return this.root.dataset.screen ?? this.screen }
 
@@ -313,6 +327,9 @@ export class App {
     }
     const sheet = this.el.sheet
     sheet.className = `sheet scr-${screen}`
+    // In-run screens get a grip that folds the sheet down so the whole scene shows (small screens). A new screen always opens unfolded.
+    const peekable = inRun && (screen === 'morning' || screen === 'card' || screen === 'note' || screen === 'evening')
+    if (peekable) html = `<button class="sheet-grip" data-act="peek" aria-expanded="true"><i></i><span class="grip-hide">${esc(t('peekHide', this.lang))}</span><span class="grip-show">${esc(t('peekShow', this.lang))}</span></button>${html}`
     sheet.innerHTML = html
     sheet.scrollTop = 0
     void sheet.offsetWidth
@@ -402,6 +419,12 @@ export class App {
           this.route('menu')
         }
         break
+      case 'peek': {
+        const folded = this.el.sheet.classList.toggle('peek')
+        this.el.sheet.querySelector('.sheet-grip')?.setAttribute('aria-expanded', String(!folded))
+        this.reportFreeRect()
+        break
+      }
       case 'close-menu':
         this.route(this.back)
         break
@@ -713,7 +736,8 @@ export class App {
       { x: right, y: 0, w: Math.max(0, W - right), h: H },
     ]
     const best = cands.reduce((a, b) => (b.w * b.h > a.w * a.h ? b : a))
-    this.scene.setFreeRect(best.w * best.h < W * H * 0.08 ? { x: 0, y: top, w: W, h: H - top } : best)
+    this.freeRect = best.w * best.h < W * H * 0.08 ? { x: 0, y: top, w: W, h: H - top } : best
+    this.scene.setFreeRect(this.freeRect)
   }
 
   private applyLang(): void {

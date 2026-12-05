@@ -2,7 +2,9 @@ import './styles/main.css'
 import { Audio } from './engine/audio'
 import { GameLoop } from './engine/loop'
 import { createHook, install, manual } from './hook'
+import { HOST_CONFIG } from './game/hostConfig'
 import { FONTS } from './scene/assetTable'
+import type { Building } from './scene/building'
 import type { Situations } from './scene/situations'
 import { App } from './ui/app'
 import { t } from './ui/strings'
@@ -40,11 +42,36 @@ async function start(): Promise<void> {
   const app = new App(document.getElementById('ui')!, audio)
   app.onRetryLoad = () => location.reload()
   let scene: Situations | null = null
+  let renderer: import('./engine/renderer').Renderer | null = null
+  // The room building (families moving in) shows behind a phone's join and waiting screens. Loaded on first need.
+  let building: Building | null = null
+  let buildingLoading = false
+  const lobbyFrame = (seconds: number, draw: boolean): boolean => {
+    const lob = app.lobby
+    if (!lob || !renderer) return false
+    if (!building) {
+      if (!buildingLoading) {
+        buildingLoading = true
+        const r = renderer
+        void import('./scene/building').then(async ({ Building }) => {
+          const b = new Building(r)
+          await b.load()
+          building = b
+        }).catch(err => console.warn('Lobby building unavailable', err))
+      }
+      return false
+    }
+    building.setFreeRect(app.freeRect)
+    for (let f = 1; f <= HOST_CONFIG.floors; f++) building.setFloor(f, lob.lit.includes(f) ? 1 : 0, { flicker: true, money: f === lob.mine })
+    building.update(seconds)
+    if (draw) building.render()
+    return true
+  }
   try {
     const [{ Renderer, suggestQuality }, { Apartment }, { Situations }] = await Promise.all([import('./engine/renderer'), import('./scene/apartment'), import('./scene/situations')])
     progress(0.9)
     const canvas = document.querySelector<HTMLCanvasElement>('#game')!
-    const renderer = new Renderer(canvas, suggestQuality())
+    renderer = new Renderer(canvas, suggestQuality())
     const home = new Apartment(renderer)
     home.onHonk = () => audio.play('honk')
     // The situation scenes (story 005) wrap the apartment; the UI and the loop talk to them.
@@ -77,6 +104,7 @@ async function start(): Promise<void> {
     step: () => {},
     render: (_alpha, frameSeconds) => {
       app.frame(frameSeconds)
+      if (lobbyFrame(frameSeconds, true)) return
       if (scene) {
         scene.update(frameSeconds)
         scene.render()
@@ -90,6 +118,7 @@ async function start(): Promise<void> {
     press: code => app.drive(code),
     frame: (seconds, draw) => {
       app.frame(seconds)
+      if (lobbyFrame(seconds, draw)) return
       if (scene) {
         scene.update(seconds)
         if (draw) scene.render()

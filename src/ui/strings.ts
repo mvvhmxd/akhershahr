@@ -27,6 +27,8 @@ export const UI = {
   roomNetwork: { ar: 'مفيش اتصال بالسيرفر. جرب تاني.', en: 'Cannot reach the server. Try again.' },
   hostOpen: { ar: 'افتح أوضة', en: 'Open a room' },
   singlePlayer: { ar: 'لعب فردي', en: 'Single player' },
+  peekHide: { ar: 'شوف المشهد', en: 'See the scene' },
+  peekShow: { ar: 'رجّع الكارت', en: 'Back to the card' },
   multiplayer: { ar: 'لعب جماعي', en: 'Multiplayer' },
   multiHint: { ar: 'ادخل بكود الأوضة اللي على الشاشة الكبيرة، أو افتح أوضة من الجهاز ده.', en: 'Join with the code on the big screen, or open a room from this device.' },
   roomCodeLabel: { ar: 'كود الأوضة (٤ حروف)', en: 'Room code (4 letters)' },

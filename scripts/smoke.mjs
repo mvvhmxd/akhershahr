@@ -77,8 +77,12 @@ await page.waitForTimeout(2500)
 const after = await page.textContent('.money-num')
 if (before !== after) await fail(`balance changed across refresh: ${before} → ${after}`)
 
-// English toggle.
-await page.click('[data-act=lang]')
+// English toggle. On portrait phones the HUD hides it; it lives in the menu there.
+if (await page.locator('.hud [data-act=lang]').isVisible()) await page.click('.hud [data-act=lang]')
+else {
+  await page.click('.hud [data-act=menu]')
+  await page.click('.sheet [data-act=lang]')
+}
 await page.waitForTimeout(500)
 const lang = await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir])
 if (lang[0] !== 'en' || lang[1] !== 'ltr') await fail(`English toggle failed: ${lang}`)
