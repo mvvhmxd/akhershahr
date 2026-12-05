@@ -32,6 +32,29 @@ export class RoomRequestError extends Error {
 }
 
 const SESSION_KEY = 'akhershahr.room.v1'
+const HOST_KEY = 'akhershahr.roomhost.v1'
+
+/** Opens a new room from a phone. Resolves to the room code and the host token that starts it. */
+export async function createRoom(): Promise<{ code: string; hostToken: string }> {
+  let res: Response
+  try { res = await fetch('/api/rooms', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }) } catch { throw new RoomRequestError(0, 'network') }
+  const data = await res.json().catch(() => ({})) as { code?: string; hostToken?: string; error?: string }
+  if (!res.ok || !data.code || !data.hostToken) throw new RoomRequestError(res.status, data.error ?? 'server_error')
+  return { code: data.code, hostToken: data.hostToken }
+}
+
+/** Remembers that this phone opened room `code` (the token lets it start the month). */
+export function saveHostToken(code: string, hostToken: string): void {
+  try { localStorage.setItem(HOST_KEY, JSON.stringify({ code, hostToken })) } catch { /* private mode */ }
+}
+
+/** The host token if this phone opened room `code`, else null. */
+export function loadHostToken(code: string): string | null {
+  try {
+    const s = JSON.parse(localStorage.getItem(HOST_KEY) ?? 'null') as { code?: string; hostToken?: string } | null
+    return s?.code === code && typeof s.hostToken === 'string' ? s.hostToken : null
+  } catch { return null }
+}
 
 /** The room code in the address (`?room=ABCD`), uppercased, or null. */
 export function roomCodeFromUrl(search: string = location.search): string | null {
@@ -111,6 +134,11 @@ export class RoomClient {
   }
 
   /** Closes the stream. */
+  /** Host only: lobby -> running. */
+  async start(hostToken: string): Promise<void> {
+    await this.post('start', { hostToken })
+  }
+
   close(): void {
     this.es?.close()
     this.es = null

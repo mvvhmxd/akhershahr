@@ -65,8 +65,6 @@ export class HostScreen {
   private movedIn = 0
   private reveal: { t: number; order: RoomPlayer[]; lit: number; done: boolean } | null = null
   private armedUntil = 0
-  private qrFor = ''
-  private qr = ''
   private tags: HTMLElement[] = []
   private el: { panel: HTMLElement; labels: HTMLElement; banner: HTMLElement; winner: HTMLElement; link: HTMLElement; lang: HTMLButtonElement; brand: HTMLElement }
 
@@ -357,15 +355,14 @@ export class HostScreen {
       html = `<div class="host-center">
         <h1>${esc(t('title', L))}</h1>
         <p class="host-intro">${esc(t('hostIntro', L))}</p>
-        ${this.session ? `<p class="host-intro">${esc(t('connecting', L))}</p>` : `<button class="btn primary" data-act="open" ${this.busy ? 'disabled' : ''}>${esc(t('hostOpen', L))}</button>`}
+        ${this.session ? `<p class="host-intro">${esc(t('connecting', L))}</p>` : `<button class="btn primary" data-act="open" ${this.busy ? 'disabled' : ''}>${esc(t('hostOpen', L))}</button>
+        <button class="btn ghost" data-act="solo">${esc(t('playAlone', L))}</button>`}
         ${err}</div>`
     } else if (s.phase === 'lobby') {
-      if (this.qrFor !== s.code) { this.qrFor = s.code; this.qr = qrSvg(joinUrl(s.code)) }
-      const url = joinUrl(s.code).replace(/^https?:\/\//, '')
+      const url = `${location.host}${location.pathname}`.replace(/\/$/, '')
       const names = s.players.filter(p => this.shown.has(p.id)).map(p => `<span>${esc(p.name)}</span>`).join('')
       html = `<p class="eyebrow">${esc(t('roomEyebrow', L, { code: s.code }))}</p>
         <p class="host-scan">${esc(t('hostScan', L))}</p>
-        <div class="host-qr">${this.qr}</div>
         <div class="host-code" aria-label="room code">${esc(s.code)}</div>
         <p class="host-url">${esc(t('hostOrOpen', L))} <bdi dir="ltr">${esc(url)}</bdi></p>
         <p class="host-count">${esc(s.players.length ? t('hostFamilies', L, { n: s.players.length, max: C.floors }) : t('hostWaiting', L))}</p>
@@ -453,6 +450,7 @@ export class HostScreen {
       if (this.armedUntil > performance.now()) { this.armedUntil = 0; void this.command('finish') }
       else { this.armedUntil = performance.now() + C.finishArm * 1000; this.renderPanel() }
     } else if (act === 'new') this.reset()
+    else if (act === 'solo') location.href = location.pathname
   }
 
   private player(id: string): RoomPlayer | undefined {

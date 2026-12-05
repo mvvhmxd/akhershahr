@@ -9,7 +9,7 @@ import type { CardView, Lang, LedgerLine, Member, RunState, StatKey, Text } from
 import { STATS } from '../sim/types'
 import { scoreRun } from '../sim/score'
 import { defaultSave, loadSave, writeSave, type Saved } from '../store'
-import { RoomClient, RoomRequestError, loadSession, roomCodeFromUrl, saveSession, type RoomState } from '../net/roomClient'
+import { RoomClient, RoomRequestError, createRoom, loadHostToken, loadSession, roomCodeFromUrl, saveHostToken, saveSession, type RoomState } from '../net/roomClient'
 import { eveningSpeaker, fallbackEvening, fallbackLetter, fallbackReaction, getLine, isHardChoice, REACTIONS_PER_DAY, type Line, type LineContext, type LineKind } from '../ai/familyVoice'
 import { icon } from './icons'
 import { shareResult } from './share'
@@ -26,7 +26,7 @@ export type SceneHooks = {
   setSituation(icon: string | null, who: Member | null): void
 }
 
-type Screen = 'join' | 'wait' | 'title' | 'morning' | 'card' | 'note' | 'evening' | 'end' | 'menu'
+type Screen = 'join' | 'wait' | 'title' | 'multi' | 'morning' | 'card' | 'note' | 'evening' | 'end' | 'menu'
 type Note = { title: Text; choice: Text | null; note: Text | null; spent: number; gained: number; deltas: Record<StatKey, number> }
 
 const KIND_LABEL: Record<string, Text> = {
@@ -38,6 +38,8 @@ const KIND_LABEL: Record<string, Text> = {
 
 export class App {
   private save: Saved
+  /** A room open or start request is in flight (blocks double taps). */
+  private opening = false
   private screen: Screen = 'title'
   private back: Screen = 'title'
   private note: Note | null = null
@@ -113,6 +115,14 @@ export class App {
 
   // ─── live room (story 002): phone side ─────────────────────────────────────
   private onSubmit(e: Event): void {
+    const codeForm = (e.target as HTMLElement).closest<HTMLFormElement>('[data-form="code"]')
+    if (codeForm) {
+      e.preventDefault()
+      const code = roomCodeFromUrl(`?room=${encodeURIComponent(String(new FormData(codeForm).get('code') ?? ''))}`)
+      if (code) location.href = `${location.pathname}?room=${code}`
+      else codeForm.parentElement?.querySelector<HTMLElement>('.room-error')?.removeAttribute('hidden')
+      return
+    }
     const form = (e.target as HTMLElement).closest<HTMLFormElement>('[data-form="join"]')
     if (!form || !this.room) return
     e.preventDefault()
@@ -218,8 +228,14 @@ export class App {
       <p class="eyebrow">${esc(t('roomEyebrow', L, { code: r.code }))}</p>
       <h2 class="sheet-title">${esc(r.draft)}</h2>
       <p class="floor-badge">${esc(t('yourFloor', L, { n: r.client.floor }))}</p>
+      ${!finished && loadHostToken(r.code) ? `
+      <p class="how">${esc(t('youHost', L))}</p>
+      <div class="phone-room-code" dir="ltr">${esc(r.code)}</div>
+      <p class="room-count">${esc(t('inRoom', L, { n: r.players }))}</p>
+      <button class="btn primary wide" data-act="room-start" data-primary>${esc(t('hostStartPhone', L))}</button>
+      <p class="room-error" role="alert" hidden></p>` : `
       <p class="how">${esc(t(finished ? 'roomFinished' : 'waitHost', L))}</p>
-      <p class="room-count">${esc(t('inRoom', L, { n: r.players }))}</p>`
+      <p class="room-count">${esc(t('inRoom', L, { n: r.players }))}</p>`}`
   }
 
   // ─── public ──────────────────────────────────────────────────────────────
@@ -281,6 +297,7 @@ export class App {
     if (screen === 'title') html = this.titleHtml()
     else if (screen === 'join' && this.room) html = this.joinHtml()
     else if (screen === 'wait' && this.room) html = this.waitHtml()
+    else if (screen === 'multi') html = this.multiHtml()
     else if (screen === 'menu') html = this.menuHtml()
     else if (s) {
       if (screen === 'morning') html = this.morningHtml(s)
@@ -387,6 +404,35 @@ export class App {
         if (this.room) return
         this.startMonth(randomSeed())
         break
+      case 'multi':
+        if (!this.room) this.route('multi')
+        break
+      case 'host':
+        location.href = `${location.pathname}?host=1`
+        break
+      case 'open-room':
+        if (this.room || this.opening) return
+        this.opening = true
+        void createRoom().then(r => {
+          saveHostToken(r.code, r.hostToken)
+          location.href = `${location.pathname}?room=${r.code}`
+        }, () => {
+          this.opening = false
+          const e = this.el.sheet.querySelector<HTMLElement>('.room-error')
+          if (e) { e.textContent = t('roomOpenFailed', this.lang); e.hidden = false }
+        })
+        break
+      case 'room-start': {
+        const r = this.room
+        const token = r && loadHostToken(r.code)
+        if (!r?.joined || !token || this.opening) return
+        this.opening = true
+        void r.client.start(token).catch(() => {
+          const e = this.el.sheet.querySelector<HTMLElement>('.room-error')
+          if (e) { e.textContent = t('roomNetwork', this.lang); e.hidden = false }
+        }).finally(() => { this.opening = false })
+        break
+      }
       case 'seed':
         if (this.room) return
         this.startMonth(Number(target?.dataset.seed) || randomSeed())
@@ -626,7 +672,7 @@ export class App {
     if (!sc) return
     const s = this.run
     const screen = this.screen
-    if (!s || screen === 'title' || screen === 'join' || screen === 'wait') {
+    if (!s || screen === 'title' || screen === 'multi' || screen === 'join' || screen === 'wait') {
       sc.setMood('morning')
       sc.focus(null)
       sc.setDay(1, content.config.start.meter, false)
@@ -836,7 +882,8 @@ export class App {
     const buttons: string[] = []
     if (inProgress) buttons.push(`<button class="btn primary" data-act="continue" data-primary>${esc(t('continue', L))} <small>${esc(t('dayOf', L, { d: s!.day, n: content.config.month.days }))}</small></button>`)
     if (seedOffer) buttons.push(`<button class="btn ${inProgress ? '' : 'primary'}" data-act="seed" data-seed="${this.urlSeed}" ${inProgress ? '' : 'data-primary'}>${esc(t('playSeed', L, { seed: String(this.urlSeed) }))}</button>`)
-    buttons.push(`<button class="btn ${inProgress || seedOffer ? 'ghost' : 'primary'}" data-act="new" ${inProgress || seedOffer ? '' : 'data-primary'}>${esc(t('newMonth', L))}</button>`)
+    buttons.push(`<button class="btn ${inProgress || seedOffer ? 'ghost' : 'primary'}" data-act="new" ${inProgress || seedOffer ? '' : 'data-primary'}>${esc(t('singlePlayer', L))} <small>${esc(t('newMonth', L))}</small></button>`)
+    buttons.push(`<button class="btn ${inProgress || seedOffer ? 'ghost' : ''}" data-act="multi">${esc(t('multiplayer', L))}</button>`)
     const best = this.save.best !== null ? `<p class="best">${L === 'ar' ? 'أحسن شهر ليك' : 'Your best month'}: <b>${money(this.save.best, L, true)}</b></p>` : ''
     return `
       <div class="title-top">
@@ -852,6 +899,26 @@ export class App {
       ${best}
       <div class="load-slot">${this.loadHtml()}</div>
       <p class="credits">${esc(t('credits', L))}</p>`
+  }
+
+  /** Multiplayer choice from the title: join a room by its code, or host one on this device. */
+  private multiHtml(): string {
+    const L = this.lang
+    return `
+      <div class="title-top"><button class="icon-btn lang-btn" data-act="lang">${esc(t('language', L))}</button></div>
+      <h2 class="sheet-title">${esc(t('multiplayer', L))}</h2>
+      <p class="how">${esc(t('multiHint', L))}</p>
+      <form class="join-form" data-form="code" novalidate>
+        <label class="field-label" for="room-code">${esc(t('roomCodeLabel', L))}</label>
+        <input id="room-code" class="field" name="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" required pattern="[A-Za-z]{4}" placeholder="KQRT">
+        <button class="btn primary wide" type="submit" data-primary>${esc(t('joinBtn', L))}</button>
+      </form>
+      <p class="room-error" role="alert" hidden>${esc(t('roomCodeBad', L))}</p>
+      <div class="actions">
+        <button class="btn" data-act="open-room">${esc(t('hostHere', L))}</button>
+        <button class="link-btn" data-act="host">${esc(t('bigScreen', L))}</button>
+        <button class="link-btn" data-act="quit">${esc(t('back', L))}</button>
+      </div>`
   }
 
   private menuHtml(): string {
