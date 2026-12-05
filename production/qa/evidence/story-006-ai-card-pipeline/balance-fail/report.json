@@ -1,0 +1,54 @@
+{
+  "generatedAt": "2026-12-05T17:46:30.638Z",
+  "source": "LOCAL TEST STAND-IN, NOT THE REAL MODEL",
+  "provider": "anthropic",
+  "model": "standin-model",
+  "standIn": true,
+  "counts": {
+    "requested": 3,
+    "received": 3,
+    "rejected": 0,
+    "accepted": 3,
+    "shipped": 0
+  },
+  "targets": {
+    "runs": 400,
+    "carefulMedianAbs": 300,
+    "typicalDebtMin": 0.65
+  },
+  "runsPerBot": 400,
+  "adaptation": "off",
+  "balanceBefore": {
+    "careful": {
+      "median": -49,
+      "inDebt": 0.5275
+    },
+    "typical": {
+      "median": -3687,
+      "inDebt": 0.9825
+    },
+    "comfortable": {
+      "median": -4419,
+      "inDebt": 1
+    }
+  },
+  "balanceAfter": {
+    "careful": {
+      "median": 3731,
+      "inDebt": 0.0275
+    },
+    "typical": {
+      "median": 558,
+      "inDebt": 0.405
+    },
+    "comfortable": {
+      "median": -282,
+      "inDebt": 0.565
+    }
+  },
+  "shipped": [],
+  "rejected": [],
+  "batchErrors": [],
+  "verdict": "Nothing shipped: with the 3 valid card(s) the balance targets fail (careful median 3731, allowed +-300; typical in debt 41%, needs 65%).",
+  "out": null
+}

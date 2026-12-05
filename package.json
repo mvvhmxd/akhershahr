@@ -13,7 +13,8 @@
     "smoke": "node scripts/smoke.mjs",
     "server": "node server/index.mjs",
     "manus:build-source": "tsc --noEmit && vite build && node scripts/check-size.mjs",
-    "tune": "TUNE_RUNS=2000 vitest run tests/balance.test.ts"
+    "tune": "TUNE_RUNS=2000 vitest run tests/balance.test.ts",
+    "generate-cards": "node --env-file-if-exists=.env scripts/generate-cards.mjs"
   },
   "dependencies": {
     "qrcode-generator": "^2.0.4",

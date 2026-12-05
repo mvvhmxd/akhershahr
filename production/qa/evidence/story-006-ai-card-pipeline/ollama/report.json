@@ -1,0 +1,112 @@
+{
+  "generatedAt": "2026-12-05T17:46:22.322Z",
+  "source": "LOCAL TEST STAND-IN, NOT THE REAL MODEL",
+  "provider": "ollama",
+  "model": "standin-model",
+  "standIn": true,
+  "counts": {
+    "requested": 8,
+    "received": 8,
+    "rejected": 5,
+    "accepted": 3,
+    "shipped": 3
+  },
+  "targets": {
+    "runs": 400,
+    "carefulMedianAbs": 300,
+    "typicalDebtMin": 0.65
+  },
+  "runsPerBot": 400,
+  "adaptation": "off",
+  "balanceBefore": {
+    "careful": {
+      "median": -49,
+      "inDebt": 0.5275
+    },
+    "typical": {
+      "median": -3687,
+      "inDebt": 0.9825
+    },
+    "comfortable": {
+      "median": -4419,
+      "inDebt": 1
+    }
+  },
+  "balanceAfter": {
+    "careful": {
+      "median": -105,
+      "inDebt": 0.545
+    },
+    "typical": {
+      "median": -3447,
+      "inDebt": 0.965
+    },
+    "comfortable": {
+      "median": -4318,
+      "inDebt": 1
+    }
+  },
+  "shipped": [
+    {
+      "id": "G01",
+      "title": {
+        "ar": "باقة النت بتخلص",
+        "en": "The data pack runs out"
+      }
+    },
+    {
+      "id": "G02",
+      "title": {
+        "ar": "حنان بتعمل كحك لحد",
+        "en": "Hanan bakes for a neighbour"
+      }
+    },
+    {
+      "id": "G03",
+      "title": {
+        "ar": "جزمة مريم اتقطعت",
+        "en": "Mariam's shoe split"
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "id": "G04",
+      "title": "Electricity message",
+      "reasons": [
+        "G04.pay.label: unknown price placeholder noSuchPrice"
+      ]
+    },
+    {
+      "id": "G05",
+      "title": "",
+      "reasons": [
+        "G05: title needs ar and en"
+      ]
+    },
+    {
+      "id": "G06",
+      "title": "A neighbour in need",
+      "reasons": [
+        "tone (ar, banned_word): \"جارنا مسكين ومحتاج مساعدة في نقل الأثاث.\""
+      ]
+    },
+    {
+      "id": "G01",
+      "title": "Same id again",
+      "reasons": [
+        "duplicate card id G01"
+      ]
+    },
+    {
+      "id": "G08",
+      "title": "Huge prize",
+      "reasons": [
+        "G08.take: income 90000 outside 0..1500"
+      ]
+    }
+  ],
+  "batchErrors": [],
+  "verdict": "Shipped 3 card(s): balance targets still hold.",
+  "out": "C:\\Users\\Mahmoud\\AppData\\Local\\Temp\\tmp.JoEp95fGRu\\o.json"
+}

@@ -907,7 +907,7 @@ export class App {
         <div class="card-head">
           <div class="card-icon">${icon(v.icon, 42)}</div>
           <div class="card-head-text">
-            <div class="card-tags">${kind ? `<span class="kind">${esc(kind[L])}</span>` : ''}<span class="who">${esc(who[L])}</span></div>
+            <div class="card-tags">${kind ? `<span class="kind">${esc(kind[L])}</span>` : ''}<span class="who">${esc(who[L])}</span>${v.aiGenerated ? `<span class="card-ai-tag">${esc(t('aiTag', L))}</span>` : ''}</div>
             <h2 class="card-title">${this.tx(v.title, v.vars)}</h2>
           </div>
         </div>

@@ -347,7 +347,7 @@ export function currentView(content: Content, s: RunState): CardView | null {
       ? { id: '__end', label: L.noWay, cost: 0, income: 0, affordable: true, needsBorrow: false, arrows: {}, hidden: false }
       : { id: '__skip', label: L.cantAfford, cost: 0, income: 0, affordable: true, needsBorrow: false, arrows: { health: -4, morale: -4 }, hidden: false })
   }
-  return { id: card.id, kind: card.kind, icon: card.icon, who, title: card.title, text: card.text, options, vars: {} }
+  return { id: card.id, kind: card.kind, icon: card.icon, who, title: card.title, text: card.text, options, vars: {}, ...(card.aiGenerated ? { aiGenerated: true } : {}) }
 }
 
 // ─── choices ───────────────────────────────────────────────────────────────

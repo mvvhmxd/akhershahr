@@ -75,10 +75,33 @@ export type Config = {
     multipliers: Record<string, Record<AdaptGroup, number>>
     source: string
   }
+  /** Build-time AI card pipeline limits (story 006). Read only by `validate.ts` and `scripts/generate-cards.mjs`, never by the sim. */
+  cardGen?: CardGenConfig
   plans: Record<PlanKey, Record<string, PlanEffect>>
   defaults: Record<PlanKey, string>
   prices: Record<string, Price>
   labels: Record<string, Text>
+}
+
+/** Limits for generated cards and the balance gate; values live in `config.json` under `cardGen`. */
+export type CardGenConfig = {
+  idPattern: string
+  options: { min: number; max: number }
+  /** Largest absolute stat change per option or outcome. */
+  maxStatDelta: number
+  maxIncome: number
+  /** Largest plain-number cost. */
+  maxCost: number
+  weight: { min: number; max: number }
+  maxOutcomes: number
+  icons: string[]
+  who: Member[]
+  /** Effect keys a generated card may use. */
+  allowedEffects: string[]
+  /** Same targets as tests/balance.test.ts, with adaptation off. */
+  balance: { runs: number; carefulMedianAbs: number; typicalDebtMin: number }
+  defaults: { count: number; batchSize: number; maxTokens: number; timeoutMs: number; out: string; reportDir: string }
+  source: string
 }
 
 export type CostSpec = number | string | { price: string; mult?: number; add?: number }
@@ -171,6 +194,8 @@ export type Card = {
   ticker?: Text
   onShow?: Effects
   priority?: number
+  /** True for a card written by the build-time AI pipeline (`scripts/generate-cards.mjs`); the card UI shows a tag. */
+  aiGenerated?: boolean
 }
 
 export type Moment = { id: string; text: Text; when?: Cond; weight?: number }
@@ -267,6 +292,8 @@ export type CardView = {
   text: Text
   options: OptionView[]
   vars: Record<string, number>
+  /** Set when the card was written by the AI card pipeline. */
+  aiGenerated?: boolean
 }
 
 export type DayResult = {

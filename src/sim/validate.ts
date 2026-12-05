@@ -112,3 +112,71 @@ export function validateContent(content: Content): string[] {
 
 /** Cards that can appear in a run without being chained from another card. */
 export const isEntryCard = (c: Card) => !c.chainOnly
+
+const isText = (t: unknown): t is Text => !!t && typeof t === 'object' && typeof (t as Text).ar === 'string' && typeof (t as Text).en === 'string' && !!(t as Text).ar.trim() && !!(t as Text).en.trim()
+
+/**
+ * Checks one candidate decision card from the AI pipeline against `content`. Runs every existing
+ * `validateContent` check with the card added (only problems the card introduces are returned), plus the
+ * generated-card rules from `config.cardGen`: id pattern and uniqueness, kind/icon/who, both languages on
+ * every text, option count, allowed effect keys, and value bounds. Returns an empty list when the card is fine.
+ */
+export function validateGeneratedCard(content: Content, card: Card): string[] {
+  const gen = content.config.cardGen
+  if (!gen) return ['config.cardGen is missing']
+  const problems: string[] = []
+  if (!card || typeof card !== 'object' || typeof card.id !== 'string') return ['card is not an object with an id']
+  const w = card.id
+  if (!new RegExp(gen.idPattern).test(w)) problems.push(`${w}: id must match ${gen.idPattern}`)
+  if (card.kind !== 'decision') problems.push(`${w}: kind must be "decision"`)
+  if (!gen.icons.includes(card.icon)) problems.push(`${w}: unknown icon ${card.icon}`)
+  if (card.who !== undefined && !gen.who.includes(card.who)) problems.push(`${w}: unknown who ${card.who}`)
+  for (const k of ['chainOnly', 'days', 'guaranteed', 'onShow', 'when', 'ticker', 'critical', 'priority', 'repeat', 'chance'] as const) {
+    if (card[k] !== undefined) problems.push(`${w}: generated cards may not set ${k}`)
+  }
+  if (card.weight !== undefined && !(card.weight >= gen.weight.min && card.weight <= gen.weight.max)) problems.push(`${w}: weight outside ${gen.weight.min}..${gen.weight.max}`)
+  if (card.window !== undefined && !(Array.isArray(card.window) && card.window.length === 2 && card.window[0] >= 1 && card.window[1] <= content.config.month.days && card.window[0] <= card.window[1])) problems.push(`${w}: bad window`)
+  if (!isText(card.title)) problems.push(`${w}: title needs ar and en`)
+  if (!isText(card.text)) problems.push(`${w}: text needs ar and en`)
+  if (!Array.isArray(card.options) || card.options.length < gen.options.min || card.options.length > gen.options.max) {
+    problems.push(`${w}: needs ${gen.options.min}..${gen.options.max} options`)
+  }
+  const effectsBounds = (e: Effects | undefined, where: string) => {
+    if (!e) return
+    for (const [k, v] of Object.entries(e)) {
+      if (!gen.allowedEffects.includes(k)) { problems.push(`${where}: effect ${k} is not allowed`); continue }
+      if (typeof v !== 'number' || !Number.isFinite(v)) { problems.push(`${where}: effect ${k} must be a number`); continue }
+      if (k === 'income' && (v < 0 || v > gen.maxIncome)) problems.push(`${where}: income ${v} outside 0..${gen.maxIncome}`)
+      else if ((k === 'health' || k === 'morale' || k === 'education') && Math.abs(v) > gen.maxStatDelta) problems.push(`${where}: ${k} ${v} beyond +-${gen.maxStatDelta}`)
+    }
+  }
+  const ids = new Set<string>()
+  for (const o of Array.isArray(card.options) ? card.options : []) {
+    const ow = `${w}.${o?.id}`
+    if (!o || typeof o.id !== 'string' || !o.id) { problems.push(`${w}: option without id`); continue }
+    if (ids.has(o.id)) problems.push(`${ow}: duplicate option id`)
+    ids.add(o.id)
+    if (!isText(o.label)) problems.push(`${ow}: label needs ar and en`)
+    if (o.note !== undefined && !isText(o.note)) problems.push(`${ow}: note needs ar and en`)
+    if (o.when !== undefined) problems.push(`${ow}: generated options may not set when`)
+    if (typeof o.cost === 'number' && (o.cost < 0 || o.cost > gen.maxCost)) problems.push(`${ow}: cost ${o.cost} outside 0..${gen.maxCost}`)
+    if (typeof o.cost === 'string' && o.cost.startsWith('debt:')) problems.push(`${ow}: debt costs are not allowed`)
+    if (o.cost && typeof o.cost === 'object' && ((o.cost.mult ?? 1) > 3 || Math.abs(o.cost.add ?? 0) > gen.maxCost)) problems.push(`${ow}: cost spec out of range`)
+    effectsBounds(o.effects, ow)
+    const paysMoney = typeof o.cost === 'number' ? o.cost > 0 : !!o.cost
+    const earnsMoney = (o.effects?.income ?? 0) > 0 || (o.outcomes ?? []).some(out => (out?.effects?.income ?? 0) > 0)
+    if (paysMoney && earnsMoney) problems.push(`${ow}: an option may cost money or earn income, not both`)
+    const e = o.effects ?? {}
+    if (e.busy !== undefined && !(Number.isInteger(e.busy) && e.busy >= 1 && e.busy <= 3)) problems.push(`${ow}: busy must be 1..3 days`)
+    if ((e.income ?? 0) > 0 && !((e.health ?? 0) < 0 || (e.morale ?? 0) < 0 || (e.busy ?? 0) > 0)) problems.push(`${ow}: income must be paid for with health, morale or busy days`)
+    if ((o.outcomes?.length ?? 0) > gen.maxOutcomes) problems.push(`${ow}: more than ${gen.maxOutcomes} outcomes`)
+    for (const out of o.outcomes ?? []) {
+      if (!(out.chance > 0 && out.chance <= 1)) problems.push(`${ow}: outcome chance must be in (0, 1]`)
+      effectsBounds(out.effects, `${ow}.outcome`)
+    }
+  }
+  if (problems.length) return problems
+  const baseline = new Set(validateContent(content))
+  const withCard: Content = { ...content, decisions: [...content.decisions, card] }
+  return [...new Set(validateContent(withCard).filter(p => !baseline.has(p)))]
+}

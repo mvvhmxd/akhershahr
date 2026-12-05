@@ -1,0 +1,449 @@
+{
+  "generatedAt": "2026-12-05T18:38:12.072Z",
+  "source": "groq / openai/gpt-oss-120b",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "standIn": false,
+  "counts": {
+    "requested": 9,
+    "received": 9,
+    "rejected": 6,
+    "accepted": 3,
+    "shipped": 3
+  },
+  "targets": {
+    "runs": 400,
+    "carefulMedianAbs": 300,
+    "typicalDebtMin": 0.65
+  },
+  "runsPerBot": 400,
+  "adaptation": "worst of on and off",
+  "balanceBefore": {
+    "careful": {
+      "median": -241,
+      "inDebt": 0.6125,
+      "mode": "adapt on"
+    },
+    "typical": {
+      "median": -3687,
+      "inDebt": 0.9725,
+      "mode": "adapt off"
+    },
+    "comfortable": {
+      "median": -4419,
+      "inDebt": 1,
+      "mode": "adapt on"
+    }
+  },
+  "balanceAfter": {
+    "careful": {
+      "median": 263,
+      "inDebt": 0.395,
+      "mode": "adapt off"
+    },
+    "typical": {
+      "median": -3252,
+      "inDebt": 0.975,
+      "mode": "adapt on"
+    },
+    "comfortable": {
+      "median": -3875,
+      "inDebt": 1,
+      "mode": "adapt on"
+    }
+  },
+  "shipped": [
+    {
+      "id": "G01",
+      "title": {
+        "ar": "العباية الجديدة للمدرسة",
+        "en": "New school uniform"
+      }
+    },
+    {
+      "id": "G03",
+      "title": {
+        "ar": "سوق الخضار الأسبوعي",
+        "en": "Weekly vegetable market"
+      }
+    },
+    {
+      "id": "G06",
+      "title": {
+        "ar": "وجبة الفطور اليومية",
+        "en": "Daily breakfast meal"
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "id": "G02",
+      "title": "Morning shift at the warehouse",
+      "reasons": [
+        "G02.refuse: busy must be 1..3 days"
+      ],
+      "card": {
+        "id": "G02",
+        "kind": "decision",
+        "icon": "briefcase",
+        "who": "mahmoud",
+        "weight": 1.3,
+        "title": {
+          "ar": "شغل الصبح في المخزن",
+          "en": "Morning shift at the warehouse"
+        },
+        "text": {
+          "ar": "صاحب المخزن القريب طلب حد يساعده في التحميل يوم الاثنين. الأجر 500 جنيه، لكن الشغل تقيل على الظهر.",
+          "en": "The nearby warehouse owner needs an extra hand for loading on Monday. Pay 500 EGP, but the work strains the back."
+        },
+        "options": [
+          {
+            "id": "takeJob",
+            "label": {
+              "ar": "أشتغل في المخزن",
+              "en": "Take the warehouse job"
+            },
+            "effects": {
+              "income": 500,
+              "health": -5,
+              "busy": 2
+            }
+          },
+          {
+            "id": "refuse",
+            "label": {
+              "ar": "أقرف عن الشغل",
+              "en": "Refuse the job"
+            },
+            "effects": {
+              "morale": -3,
+              "busy": 0
+            }
+          },
+          {
+            "id": "swap",
+            "label": {
+              "ar": "بدل مع صديق يشتغل بدلاً عني",
+              "en": "Swap with a friend"
+            },
+            "effects": {
+              "income": 0,
+              "morale": -1,
+              "busy": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "G04",
+      "title": "Late microbus",
+      "reasons": [
+        "G04.van: an option may cost money or earn income, not both"
+      ],
+      "card": {
+        "id": "G04",
+        "kind": "decision",
+        "icon": "microbus",
+        "who": "hanan",
+        "weight": 1.1,
+        "title": {
+          "ar": "الركوب المتأخر",
+          "en": "Late microbus"
+        },
+        "text": {
+          "ar": "المايكروباص الصبح بيطلع بدري والحدود بين المواقف متغيّرة. في شاحنات خاصة بتستقبل ركاب إضافيين بس بدفع {p:commuteMicrobus}.",
+          "en": "The morning microbus leaves early and the stops shift. Private vans take extra riders for a fee of {p:commuteMicrobus}."
+        },
+        "options": [
+          {
+            "id": "van",
+            "label": {
+              "ar": "ركوب الميكروباص الخاص",
+              "en": "Take the private van"
+            },
+            "cost": "commuteMicrobus",
+            "effects": {
+              "income": 200,
+              "busy": 2,
+              "health": -3
+            }
+          },
+          {
+            "id": "wait",
+            "label": {
+              "ar": "استنى المايكروباص العام",
+              "en": "Wait for the public microbus"
+            },
+            "effects": {
+              "morale": -2,
+              "health": -2,
+              "busy": 1
+            }
+          },
+          {
+            "id": "walk",
+            "label": {
+              "ar": "امشي مشية طويلة",
+              "en": "Walk the long route"
+            },
+            "effects": {
+              "health": -5,
+              "morale": -3,
+              "busy": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "G05",
+      "title": "Extra shift at the workshop",
+      "reasons": [
+        "G05.sell: an option may cost money or earn income, not both"
+      ],
+      "card": {
+        "id": "G05",
+        "kind": "decision",
+        "icon": "briefcase",
+        "who": "mahmoud",
+        "weight": 1.3,
+        "title": {
+          "ar": "شغل إضافي في الورشة",
+          "en": "Extra shift at the workshop"
+        },
+        "text": {
+          "ar": "صاحب محل صيانة عايز حد يظبط حسابات الأسبوع. بيعرض 500 جنيه للنهاردة لو قدرت تخلص قبل العشاء.",
+          "en": "The repair shop owner needs weekly accounts done. He offers 500 EGP today if you finish before dinner."
+        },
+        "options": [
+          {
+            "id": "account",
+            "label": {
+              "ar": "أكمل الدفاتر",
+              "en": "Finish the books"
+            },
+            "effects": {
+              "income": 500,
+              "health": -4,
+              "busy": 2
+            }
+          },
+          {
+            "id": "skip",
+            "label": {
+              "ar": "أرفض وأكمل شغلي الحالي",
+              "en": "Decline and keep current work"
+            },
+            "effects": {
+              "morale": -2,
+              "busy": 1
+            }
+          },
+          {
+            "id": "sell",
+            "label": {
+              "ar": "أبيع علبة أدوات قديمة",
+              "en": "Sell an old tool box"
+            },
+            "cost": "tornUniform",
+            "effects": {
+              "income": 300,
+              "health": -2,
+              "busy": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "G06",
+      "title": "Restocking breakfast stock",
+      "reasons": [
+        "G06.skip: busy must be 1..3 days"
+      ],
+      "card": {
+        "id": "G06",
+        "kind": "decision",
+        "icon": "food",
+        "who": "family",
+        "weight": 0.9,
+        "title": {
+          "ar": "تجديد مخزون الفطور",
+          "en": "Restocking breakfast stock"
+        },
+        "text": {
+          "ar": "المخزن قرب يخلص من الفول والجبن. ممكن تشتروا من السوق بـ {p:breakfastWeek} أو تستلف من الجيران. ",
+          "en": "The pantry is low on beans and cheese. You can buy from the market for {p:breakfastWeek} or borrow from neighbors."
+        },
+        "options": [
+          {
+            "id": "buy",
+            "label": {
+              "ar": "اشتري من السوق",
+              "en": "Buy from market"
+            },
+            "cost": "breakfastWeek",
+            "effects": {
+              "income": 0,
+              "health": 2,
+              "morale": 1
+            }
+          },
+          {
+            "id": "borrow",
+            "label": {
+              "ar": "استلف من الجيران",
+              "en": "Borrow from neighbors"
+            },
+            "effects": {
+              "morale": -3,
+              "health": -1,
+              "busy": 1
+            }
+          },
+          {
+            "id": "skip",
+            "label": {
+              "ar": "استغنى عن الفطور",
+              "en": "Skip breakfast"
+            },
+            "effects": {
+              "morale": -4,
+              "health": -5,
+              "busy": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "G04",
+      "title": "Weekly commute",
+      "reasons": [
+        "G04.uber: an option may cost money or earn income, not both"
+      ],
+      "card": {
+        "id": "G04",
+        "kind": "decision",
+        "icon": "microbus",
+        "who": "family",
+        "weight": 1.1,
+        "title": {
+          "ar": "مواصلات الأسبوع",
+          "en": "Weekly commute"
+        },
+        "text": {
+          "ar": "الجو حر ومواعيد المترو متأخرة، لازم تختار طريقة تنقل للعمال من شبرا للمنزل.",
+          "en": "The heat is high and metro times are delayed, need a transport plan for the workers from Shubra to home."
+        },
+        "options": [
+          {
+            "id": "microbus",
+            "label": {
+              "ar": "ركوب الميكروباص",
+              "en": "Take the microbus"
+            },
+            "cost": "commuteMicrobus",
+            "effects": {
+              "health": -3,
+              "morale": -2,
+              "busy": 2
+            }
+          },
+          {
+            "id": "walk",
+            "label": {
+              "ar": "المشي على الأقدام",
+              "en": "Walk"
+            },
+            "cost": "commuteWalk",
+            "effects": {
+              "health": -5,
+              "morale": -4,
+              "busy": 1
+            }
+          },
+          {
+            "id": "uber",
+            "label": {
+              "ar": "تطبيق أوبر",
+              "en": "Uber app"
+            },
+            "cost": "commuteUber",
+            "effects": {
+              "income": 300,
+              "health": -2,
+              "morale": -1,
+              "busy": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "G05",
+      "title": "Extra evening job",
+      "reasons": [
+        "G05.rest: unknown price candle"
+      ],
+      "card": {
+        "id": "G05",
+        "kind": "decision",
+        "icon": "briefcase",
+        "who": "mahmoud",
+        "weight": 1.3,
+        "title": {
+          "ar": "شغل مسائي إضافي",
+          "en": "Extra evening job"
+        },
+        "text": {
+          "ar": "صاحب مخزن خضار عايز حد يرتب المخزون يوم الخميس بعد الشغل، وبيقول إن فيه مكافأة.",
+          "en": "A vegetable store owner needs someone to organize stock on Thursday night after work, offering a bonus."
+        },
+        "options": [
+          {
+            "id": "stock",
+            "label": {
+              "ar": "تنظيم المخزن",
+              "en": "Organize the store"
+            },
+            "effects": {
+              "income": 500,
+              "health": -4,
+              "busy": 2
+            }
+          },
+          {
+            "id": "delivery",
+            "label": {
+              "ar": "توصيل طلبات للمتجر",
+              "en": "Deliver store orders"
+            },
+            "effects": {
+              "income": 400,
+              "health": -5,
+              "busy": 1,
+              "morale": -1
+            }
+          },
+          {
+            "id": "rest",
+            "label": {
+              "ar": "الراحة في البيت",
+              "en": "Rest at home"
+            },
+            "cost": "candle",
+            "effects": {
+              "morale": 3,
+              "health": 2
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "batchErrors": [],
+  "verdict": "Shipped 3 of 3 valid card(s): balance targets hold with them.",
+  "out": "C:\\Users\\Mahmoud\\Desktop\\akhershahr\\src\\content\\cards.generated.json"
+}
