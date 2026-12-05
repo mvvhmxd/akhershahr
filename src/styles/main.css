@@ -399,3 +399,19 @@ html[lang='en'] .host-winner b { font-weight: 900; }
 
 /* Room code on the phone of whoever opened the room */
 .phone-room-code { text-align: center; font-weight: 900; font-size: 3em; letter-spacing: 0.2em; padding-inline-start: 0.2em; margin: 0.2em 0 0.3em; border: 2px dashed var(--ink); border-radius: 14px; }
+
+/* Room standings on the phone's end screen */
+.room-board { margin: 0.8em 0; padding: 0.7em; border: 2px solid var(--ink); border-radius: 14px; background: rgba(255,255,255,0.5); }
+.board-title { margin: 0 0 0.5em; font-size: 1.05em; }
+.board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35em; }
+.board-row { display: grid; grid-template-columns: 1.8em minmax(0,1fr) auto; align-items: center; gap: 0.5em; padding: 0.35em 0.5em; border-radius: 10px; background: rgba(0,0,0,0.04); }
+.board-row .rank { font-weight: 900; text-align: center; }
+.board-who { display: flex; flex-direction: column; min-width: 0; }
+.board-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-who small { opacity: 0.7; font-size: 0.8em; }
+.board-row .pts { font-weight: 900; direction: ltr; }
+.board-row.me { outline: 2px solid var(--ink); }
+.board-row.first { background: #f6d77a; }
+.board-row.rent .pts { color: #b3261e; }
+.board-row.unranked { opacity: 0.55; }
+.board-note { margin: 0.5em 0 0; font-size: 0.85em; opacity: 0.75; }

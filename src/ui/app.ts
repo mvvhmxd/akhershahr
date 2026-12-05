@@ -163,6 +163,11 @@ export class App {
     r.players = s.players.length
     this.updateChip()
     const mine = this.run?.seed === s.seed ? this.run : null
+    if (this.screen === 'end') {
+      const board = this.el.sheet.querySelector('.room-board')
+      if (board) board.innerHTML = this.roomBoardHtml()
+      return
+    }
     const waiting = this.screen === 'wait' || this.screen === 'join'
     if (!waiting) return
     if (s.phase === 'lobby') {
@@ -1050,6 +1055,23 @@ export class App {
         </div>`
   }
 
+  /** The room's standings on the phone's end screen, so a room with no big screen still sees who won. */
+  private roomBoardHtml(): string {
+    const L = this.lang
+    const st = this.room?.client.state
+    if (!st) return ''
+    const me = loadSession(this.room!.code)?.playerId
+    const final = st.phase === 'finished'
+    let rank = 0
+    const rows = st.standings.map(id => st.players.find(p => p.id === id)).filter(p => !!p).map(p => {
+      if (p.ranked) rank++
+      const status = p.ended ? t('hostDone', L) : p.day > 0 ? t('hostDay', L, { d: p.day }) : t('hostNotYet', L)
+      const cls = ['board-row', p.id === me ? 'me' : '', p.ranked ? '' : 'unranked', p.ranked && p.tier === 'rent' ? 'rent' : '', final && rank === 1 && p.ranked && p.tier !== 'rent' ? 'first' : ''].filter(Boolean).join(' ')
+      return `<li class="${cls}"><span class="rank">${p.ranked ? esc(num(rank, L)) : '·'}</span><span class="board-who"><b>${esc(p.name)}${p.id === me ? ` (${esc(t('you', L))})` : ''}</b><small>${esc(status)}${p.tier === 'rent' ? ` · ${esc(t('hostRent', L))}` : ''}</small></span><span class="pts">${p.total < 0 ? '−' : ''}${esc(num(Math.abs(p.total), L))}</span></li>`
+    }).join('')
+    return `<h3 class="board-title">${esc(t(final ? 'roomBoardFinal' : 'roomBoard', L))}</h3><ol class="board">${rows}</ol>${final ? '' : `<p class="board-note">${esc(t('roomBoardWait', L))}</p>`}`
+  }
+
   private endHtml(s: RunState): string {
     const L = this.lang
     const ending = content.endings.find(e => e.id === s.ending) ?? content.endings[content.endings.length - 1]
@@ -1078,6 +1100,7 @@ export class App {
         </ul>
         <div class="end-stats">${statRows}</div>
         ${this.scoreHtml(s)}
+        ${this.room?.joined ? `<div class="room-board">${this.roomBoardHtml()}</div>` : ''}
         <div class="actions">
           <button class="btn primary" data-act="share" data-primary>${icon('share', 22)} ${esc(t('share', L))}</button>
           ${this.room ? '' : `<button class="btn" data-act="restart">${esc(t('replay', L))}</button>
