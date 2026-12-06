@@ -1,6 +1,7 @@
 import type { Audio, Sfx } from '../engine/audio'
 import { content } from '../content'
 import situationTable from '../content/situations.json'
+import credits from '../content/credits.json'
 import { CONFIG } from '../game/config'
 import { tuning } from '../game/tuning'
 import type { Mood, Reaction } from '../scene/apartment'
@@ -27,7 +28,7 @@ export type SceneHooks = {
   setSituation(icon: string | null, who: Member | null): void
 }
 
-type Screen = 'join' | 'wait' | 'title' | 'multi' | 'morning' | 'card' | 'note' | 'evening' | 'end' | 'menu'
+type Screen = 'join' | 'wait' | 'title' | 'multi' | 'morning' | 'card' | 'note' | 'evening' | 'end' | 'menu' | 'credits'
 type Note = { title: Text; choice: Text | null; note: Text | null; spent: number; gained: number; deltas: Record<StatKey, number> }
 
 const KIND_LABEL: Record<string, Text> = {
@@ -307,7 +308,7 @@ export class App {
 
   // ─── routing ─────────────────────────────────────────────────────────────
   private route(screen: Screen): void {
-    if (screen !== 'menu') this.screen = screen
+    if (screen !== 'menu' && screen !== 'credits') this.screen = screen
     const s = this.run
     const inRun = screen !== 'title' && screen !== 'join' && screen !== 'wait' && !!s
     this.el.hud.hidden = !inRun || screen === 'end'
@@ -319,6 +320,7 @@ export class App {
     else if (screen === 'wait' && this.room) html = this.waitHtml()
     else if (screen === 'multi') html = this.multiHtml()
     else if (screen === 'menu') html = this.menuHtml()
+    else if (screen === 'credits') html = this.creditsHtml()
     else if (s) {
       if (screen === 'morning') html = this.morningHtml(s)
       if (screen === 'card') html = this.cardHtml(s)
@@ -414,7 +416,7 @@ export class App {
         if (!this.save.muted) this.audio.play('tap')
         break
       case 'menu':
-        if (this.root.dataset.screen === 'menu') this.route(this.back)
+        if (this.root.dataset.screen === 'menu' || this.root.dataset.screen === 'credits') this.route(this.back)
         else {
           this.back = this.screen
           this.route('menu')
@@ -428,6 +430,13 @@ export class App {
       }
       case 'close-menu':
         this.route(this.back)
+        break
+      case 'credits':
+        this.creditsFrom = this.root.dataset.screen === 'menu' ? 'menu' : 'screen'
+        this.route('credits')
+        break
+      case 'credits-back':
+        this.route(this.creditsFrom === 'menu' ? 'menu' : this.screen)
         break
       case 'new':
         if (this.room) return
@@ -939,7 +948,7 @@ export class App {
       <div class="actions">${buttons.join('')}</div>
       ${best}
       <div class="load-slot">${this.loadHtml()}</div>
-      <p class="credits">${esc(t('credits', L))}</p>`
+      <p class="credits">${esc(t('credits', L))} <button class="link-btn" data-act="credits">${esc(t('creditsTitle', L))}</button></p>`
   }
 
   /** Multiplayer choice from the title: join a room by its code, or host one on this device. */
@@ -962,6 +971,9 @@ export class App {
       </div>`
   }
 
+  /** Where the credits screen returns to: the menu, or the screen under it (the title). */
+  private creditsFrom: 'menu' | 'screen' = 'menu'
+
   private menuHtml(): string {
     const L = this.lang
     return `
@@ -970,11 +982,27 @@ export class App {
         <button class="btn primary" data-act="close-menu" data-primary>${esc(t('back', L))}</button>
         <button class="btn" data-act="lang">${esc(t('language', L))}</button>
         <button class="btn" data-act="mute">${icon(this.save.muted ? 'mute' : 'sound', 22)} ${esc(t('sound', L))}</button>
+        <button class="btn ghost" data-act="credits">${esc(t('creditsTitle', L))}</button>
         ${this.room ? '' : `<button class="btn ghost" data-act="restart">${esc(t('restart', L))}</button>
         <button class="btn ghost" data-act="new">${esc(t('again', L))}</button>
         <button class="btn ghost" data-act="quit">${esc(t('quit', L))}</button>`}
       </div>
       ${this.run ? `<p class="seed-line">${esc(t('monthNo', L, { seed: String(this.run.seed) }))}</p>` : ''}`
+  }
+
+  /** Credits: every CC BY recording by title, author and licence (their licences require it), then the CC0 thanks. */
+  private creditsHtml(): string {
+    const L = this.lang
+    const lic = credits.licenceUrls as Record<string, string>
+    const rows = credits.attributed.map(c =>
+      `<li dir="ltr"><a href="${esc(c.url)}" target="_blank" rel="noopener">“${esc(c.title)}”</a> by ${esc(c.author)}, <a href="${esc(lic[c.licence] ?? '#')}" target="_blank" rel="noopener">${esc(c.licence)}</a></li>`).join('')
+    return `
+      <h2 class="sheet-title">${esc(t('creditsTitle', L))}</h2>
+      <ul class="credits-list">${rows}</ul>
+      ${credits.thanks[L].map(line => `<p class="credits-note" dir="auto">${esc(line)}</p>`).join('')}
+      <div class="actions">
+        <button class="btn primary" data-act="credits-back" data-primary>${esc(t('back', L))}</button>
+      </div>`
   }
 
   private morningHtml(s: RunState): string {

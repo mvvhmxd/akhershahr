@@ -1,0 +1,26 @@
+{
+  "source": "In-game credits screen (menu > Credits). 'attributed' lists every CC BY recording, whose licence requires credit; keep it in step with assets/audio/CREDITS.md. Everything else third-party is CC0 and credited by the 'thanks' lines.",
+  "attributed": [
+    { "title": "cairo_ambience2.wav", "author": "wjoojoo", "licence": "CC BY 4.0", "url": "https://freesound.org/s/472807/" },
+    { "title": "Post Office.wav", "author": "theplax", "licence": "CC BY 4.0", "url": "https://freesound.org/s/624908/" },
+    { "title": "Kaupan ovi, kello", "author": "YleArkisto", "licence": "CC BY 4.0", "url": "https://freesound.org/s/338056/" },
+    { "title": "Hammering in the Back of Automotive Shop", "author": "j_soundeffects", "licence": "CC BY 4.0", "url": "https://freesound.org/s/863978/" },
+    { "title": "Fellouqua", "author": "CyWeb", "licence": "CC BY 4.0", "url": "https://freesound.org/s/256195/" },
+    { "title": "morrocan_kids_003.wav", "author": "Gvido", "licence": "CC BY 3.0", "url": "https://freesound.org/s/36996/" }
+  ],
+  "licenceUrls": {
+    "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
+    "CC BY 3.0": "https://creativecommons.org/licenses/by/3.0/"
+  },
+  "thanks": {
+    "ar": [
+      "الأصوات من Freesound، وكلها اتقصّت واتعدّلت (مونو، وتسوية الصوت). باقي الأصوات CC0.",
+      "الموديلات ثلاثية الأبعاد (CC0)، عن طريق Poly Pizza:",
+      "Kenney · Quaternius · Kay Lousberg · Isa Lousberg"
+    ],
+    "en": [
+      "Sounds from Freesound, all edited (cut, mono, loudness-normalised). Other sounds are CC0.",
+      "3D models: Kenney, Quaternius, Kay and Isa Lousberg (CC0), via Poly Pizza."
+    ]
+  }
+}

@@ -773,8 +773,18 @@ function streetFootball() {
   for (let i = 0; i <= 10; i++) k.box(0.012, 1.3, 0.012, '#d6dbd8', [-1.2 + i * 0.24, 0.65, gz - 0.5])
   for (let j = 0; j <= 5; j++) k.box(2.4, 0.012, 0.012, '#d6dbd8', [0, j * 0.26, gz - 0.5])
   for (const x of [-1.2, 1.2]) k.box(0.012, 0.012, 0.5, '#d6dbd8', [x, 1.3, gz - 0.25])
-  // Brick goalposts at the near end.
-  for (const x of [-1.0, 1.0]) for (let i = 0; i < 2; i++) k.block(0.24, 0.12, 0.12, '#b5503c', [x, i * 0.12, 1.8])
+  // Near goal: two brick piles as posts (crossed courses, a dark contact patch under each so they sit on the
+  // asphalt), a chalk goal line between them and a pair of slippers dropped by one post.
+  const nz = 0.6
+  for (const x of [-1.5, 1.5]) {
+    k.tile(0.62, 0.5, '#3e3a36', [x, 0.004, nz])
+    for (let i = 0; i < 4; i++) {
+      const across = i % 2 === 1
+      for (const o of [-0.07, 0.07]) k.block(across ? 0.12 : 0.24, 0.1, across ? 0.24 : 0.12, k.vary('#b5503c', 0.1), [x + (across ? o : 0), i * 0.1, nz + (across ? 0 : o)], [0, (k.rnd() - 0.5) * 0.15, 0])
+    }
+  }
+  k.block(3.0, 0.004, 0.06, '#e9e6de', [0, 0.002, nz])
+  k.prop('isa_slippers', { at: [1.95, 0, nz + 0.25], size: 0.3, yaw: 0.7 })
   // Laundry lines across the lane overhead.
   for (const [y, z] of [[3.5, -2.2], [4.0, -3.9]]) {
     k.box(7, 0.01, 0.01, C.ink, [0, y, z])
@@ -815,13 +825,63 @@ function nileFelucca() {
   k.block(3.6, 0.35, 1.1, '#f3f0e8', [fx, -0.32, fz])
   k.block(3.6, 0.08, 1.14, '#3b6a9a', [fx, 0.03, fz])
   k.box(0.9, 0.3, 0.9, '#f3f0e8', [fx + 1.9, -0.2, fz], [0, Math.PI / 4, 0])
-  k.block(0.08, 2.2, 0.08, C.woodDark, [fx - 0.4, 0.0, fz])
+  // A round spar or rope between two points.
+  const spar = (p, q, r, color, seg = 6, mat = 'matte') => {
+    const a = new THREE.Vector3(...p), b = new THREE.Vector3(...q), d = b.clone().sub(a)
+    const g = new THREE.CylinderGeometry(r, r, d.length(), seg)
+    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()))
+    g.translate(...a.clone().add(b).multiplyScalar(0.5).toArray())
+    k.add(g, color, [0, 0, 0], [0, 0, 0], mat)
+  }
+  // Mast stepped forward of midships; the long lateen yard hangs from its head, low at the bow, high over the stern.
+  const mastX = fx + 0.4, mastTop = 2.2
+  spar([mastX, 0.05, fz], [mastX, mastTop, fz], 0.06, C.woodDark)
+  const yA = [fx + 1.7, 0.7, fz + 0.12], yB = [fx - 1.3, 3.7, fz + 0.12]   // yard: bow end, peak
+  const clew = [fx - 1.2, 0.55, fz + 0.12]                                   // sail's aft lower corner
+  spar(yA, yB, 0.045, C.woodDark)
+  spar(yA, clew, 0.025, C.woodDark)                                          // boom along the foot
+  // The sail: a subdivided triangle under the yard, billowed toward the viewer, in vertical cloth panels of two
+  // creams with darker seams, a little shaded toward the foot. Flat-shaded facets catch the dusk light.
+  const N = 10, P = (u, v) => {
+    const w = 1 - u - v, bulge = 0.3 * 27 * u * v * w
+    return [yA[0] + u * (yB[0] - yA[0]) + v * (clew[0] - yA[0]), yA[1] + u * (yB[1] - yA[1]) + v * (clew[1] - yA[1]), fz + 0.12 + bulge]
+  }
+  const pos = [], cols = []
+  const cloth = [new THREE.Color('#fff6e2'), new THREE.Color('#f7e8c8')], seam = new THREE.Color('#f7e8c8')
+  const tri = (a, b, c, col, shade) => { pos.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) cols.push(col.r * shade, col.g * shade, col.b * shade) }
+  for (let i = 0; i < N; i++) for (let j = 0; j < N - i; j++) {
+    const u0 = i / N, u1 = (i + 1) / N, v0 = j / N, v1 = (j + 1) / N
+    const x = P(u0, v0)[0], panel = Math.floor((x - (fx - 2)) / 0.42)
+    const col = (Math.abs(x - (fx - 2 + (panel + 1) * 0.42)) < 0.035) ? seam : cloth[panel & 1]
+    const shade = 0.9 + 0.1 * (i / N)
+    tri(P(u0, v0), P(u1, v0), P(u0, v1), col, shade)
+    if (i + j < N - 1) tri(P(u1, v0), P(u1, v1), P(u0, v1), col, shade)
+  }
   const sail = new THREE.BufferGeometry()
-  sail.setAttribute('position', new THREE.Float32BufferAttribute([fx - 1.8, 0.4, fz + 0.05, fx + 1.6, 0.6, fz + 0.05, fx - 0.2, 4.6, fz + 0.05, fx - 1.8, 0.4, fz + 0.04, fx - 0.2, 4.6, fz + 0.04, fx + 1.6, 0.6, fz + 0.04], 3))
-  k.add(sail, '#fbf6ea', [0, 0, 0], [0, 0, 0], 'sign')
-  k.box(0.05, 4.4, 0.05, C.woodDark, [fx - 0.95, 2.5, fz + 0.07], [0, 0, -0.38])
-  k.box(3.4, 0.04, 0.04, C.woodDark, [fx - 0.1, 0.5, fz + 0.07], [0, 0, 0.06])
-  k.box(0.02, 0.02, 2.6, '#d6cdbd', [fx + 0.4, 0.2, fz + 1.6], [0, 0.6, 0])
+  sail.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  // Both faces: the back copy with reversed winding.
+  const back = new THREE.BufferGeometry(), bp = []
+  for (let t = 0; t < pos.length; t += 9) bp.push(pos[t], pos[t + 1], pos[t + 2] - 0.01, pos[t + 6], pos[t + 7], pos[t + 8] - 0.01, pos[t + 3], pos[t + 4], pos[t + 5] - 0.01)
+  back.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3))
+  k.push(sail, new Float32Array(cols))
+  k.push(back, new Float32Array(cols))
+  // Seams fanning from the yard to the clew, laid just proud of the cloth on both faces, and a darker bolt rope.
+  for (let n = 1; n <= 7; n++) {
+    const sA = n / 8
+    for (let i = 0; i < 12; i++) {
+      const a = P(sA * (1 - i / 12), i / 12 * 0.96), b = P(sA * (1 - (i + 1) / 12), (i + 1) / 12 * 0.96)
+      for (const dz of [0.012, -0.022]) spar([a[0], a[1], a[2] + dz], [b[0], b[1], b[2] + dz], 0.012, '#b39a6c', 4)
+    }
+  }
+  for (let i = 0; i < 12; i++) { const a = P(1 - i / 12, i / 12), b = P(1 - (i + 1) / 12, (i + 1) / 12); spar(a, b, 0.02, '#8a7652', 4) }
+  // Rigging: forestay to the bow, backstays to the stern, a halyard down the mast.
+  spar([mastX, mastTop, fz], [fx + 1.8, 0.2, fz], 0.01, '#3a332e', 4)
+  spar([mastX, mastTop, fz], [fx - 1.7, 0.2, fz + 0.45], 0.01, '#3a332e', 4)
+  spar([mastX, mastTop, fz], [fx - 1.7, 0.2, fz - 0.45], 0.01, '#3a332e', 4)
+  spar([fx - 1.5, 0.55, fz + 0.12], [fx - 1.75, 0.15, fz + 0.3], 0.01, '#3a332e', 4)   // sheet to the stern
+  // Mooring line to the quay steps, and a pennant at the peak.
+  spar([fx + 2.0, 0.1, fz + 0.5], [3.3, 0.35, -1.5], 0.015, '#d6cdbd', 4)
+  k.add(new THREE.ConeGeometry(0.12, 0.6, 3), '#c8402f', [yB[0] - 0.25, yB[1] + 0.05, yB[2]], [0, 0, Math.PI / 2])
   // Far bank: a low strip of land, palms, a skyline of blocks with a minaret, against the dusk.
   k.block(40, 0.4, 3, '#4a5a3a', [0, -0.3, -22])
   for (let i = 0; i < 4; i++) k.prop('q_palm_tree', { at: [-7 + i * 4.6 + k.rnd(), 0.1, -21.5 - k.rnd()], size: 4 + k.rnd() * 1.5, axis: 'y', yaw: k.rnd() * 6, tint: '#8a8a9a' })

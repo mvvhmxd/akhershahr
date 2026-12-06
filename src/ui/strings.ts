@@ -122,6 +122,7 @@ export const UI = {
   quit: { ar: 'الشاشة الرئيسية', en: 'Main screen' },
   language: { ar: 'English', en: 'عربي' },
   sound: { ar: 'الصوت', en: 'Sound' },
+  creditsTitle: { ar: 'الشكر والحقوق', en: 'Credits' },
   tuned: { ar: 'شهر متعدّل (Tweak)', en: 'Tuned run (Tweak)' },
   score: { ar: 'نقط الشهر', en: 'Month score' },
   scoreStat: { ar: '{stat} {v} × {w}', en: '{stat} {v} × {w}' },
