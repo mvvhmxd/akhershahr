@@ -109,7 +109,7 @@
     ] },
   { "id": "D14", "kind": "decision", "icon": "phone", "who": "youssef", "window": [5, 25],
     "title": { "ar": "يوسف عايز يشتغل", "en": "Youssef wants a job" },
-    "text": { "ar": "محل الموبايلات اللي في الشارع عايز حد يقف بالليل. يوسف متحمس جدًا، وده في حد ذاته مقلق.", "en": "The phone shop down the street needs someone at night. Youssef is very excited, which is worrying in itself." },
+    "text": { "ar": "محل الموبايلات اللي في الشارع عايز حد يقف بالليل. يوسف متحمس أوي، وده لوحده يقلق.", "en": "The phone shop down the street needs someone at night. Youssef is very excited, which is worrying in itself." },
     "options": [
       { "id": "yes", "label": { "ar": "ماشي، كل يوم بالليل", "en": "Fine, every evening" }, "show": ["education"], "effects": { "income": 600, "education": -8, "morale": 2 } },
       { "id": "fridays", "label": { "ar": "الجمعة بس", "en": "Fridays only" }, "effects": { "income": 250, "education": -3 } },
@@ -365,7 +365,7 @@
     "text": { "ar": "عيد ميلاد مريم الخميس. عايزة تورتة عليها 'إلسا'. إلسا غالية.", "en": "Mariam's birthday is Thursday. She wants a cake with Elsa on it. Elsa is expensive." },
     "options": [
       { "id": "shop", "label": { "ar": "تورتة من المحل", "en": "A cake from the shop" }, "cost": "cakeShop", "show": ["morale"], "effects": { "morale": 6 } },
-      { "id": "home", "label": { "ar": "حنان تعملها في البيت", "en": "Hanan bakes one" }, "cost": "cakeHome", "show": ["morale"], "effects": { "morale": 4, "tags": ["hananBusy"] }, "note": { "ar": "إلسا طلعت شبه خالتو سعاد. مريم مبسوطة جدًا.", "en": "Elsa came out looking like Aunt Soad. Mariam is thrilled." } },
+      { "id": "home", "label": { "ar": "حنان تعملها في البيت", "en": "Hanan bakes one" }, "cost": "cakeHome", "show": ["morale"], "effects": { "morale": 4, "tags": ["hananBusy"] }, "note": { "ar": "إلسا طلعت شبه خالتو سعاد. مريم مبسوطة أوي.", "en": "Elsa came out looking like Aunt Soad. Mariam is thrilled." } },
       { "id": "later", "label": { "ar": "نأجلها لأول الشهر", "en": "Postpone it to payday" }, "show": ["morale"], "effects": { "morale": -8 } }
     ] },
   { "id": "D45", "kind": "decision", "icon": "ball", "who": "mahmoud",

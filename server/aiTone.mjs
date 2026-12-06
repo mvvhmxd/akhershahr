@@ -19,6 +19,18 @@ export const TONE = {
     'بائس', 'يائس', 'مسكين', 'مسكينة', 'يا حرام', 'ياحرام', 'غلبان', 'تعيس', 'تعيسة', 'فقير', 'فقراء', 'معدم',
     'مأساة', 'مأساوي', 'دموع', 'منكوب', 'قلب مكسور', 'ضحية',
   ],
+  /**
+   * Modern Standard Arabic words the Egyptian dialect does not use (or uses with another meaning). The family speaks pure
+   * Cairene Egyptian, so a line with any of these is rejected and the scripted Egyptian line is shown instead. Matched as
+   * whole words after normalisation, also with a و/ف/ل/ب prefix.
+   */
+  msaAr: [
+    'هذا', 'هذه', 'هؤلاء', 'ذلك', 'تلك', 'الذي', 'التي', 'الذين', 'اللذان', 'سوف', 'لماذا', 'ماذا', 'كيف', 'متى',
+    'الآن', 'لكن', 'لكنّ', 'لكنه', 'لكنها', 'لكننا', 'ليس', 'ليست', 'لسنا', 'نحن', 'يجب', 'ينبغي', 'يوجد', 'توجد',
+    'أيضا', 'أيضاً', 'فقط', 'جدا', 'جداً', 'عندما', 'هكذا', 'لقد', 'لدينا', 'لدي', 'لديه', 'لديها',
+    'سنحاول', 'سنعمل', 'سنكمل', 'سندفع', 'سنجد', 'سيكون', 'ستكون', 'سنكون', 'لأننا', 'لكي', 'حيث', 'بينما', 'مازلنا', 'لازلنا',
+    'نستطيع', 'يستطيع', 'نريد', 'يريد', 'بنسبة', 'المساء', 'جلس', 'جلست', 'جلسوا',
+  ],
   /** Banned English words; a few inflections (s, ing, ed, ly, ness) are matched too. */
   bannedEn: [
     'poor', 'miserable', 'pathetic', 'tragic', 'tragedy', 'suffer', 'wretched', 'hopeless', 'helpless', 'desperate',
@@ -35,6 +47,9 @@ const normAr = s => s
   .replace(/\s+/g, ' ')
 
 const BANNED_AR = TONE.bannedAr.map(normAr)
+const MSA_AR = new Set(TONE.msaAr.map(normAr))
+/** True when an Arabic line uses a Modern Standard Arabic word (whole word, optionally behind one of و ف ل ب). */
+const hasMsa = t => normAr(t).split(/[^\u0621-\u064a]+/).some(w => w && (MSA_AR.has(w) || (w.length > 3 && 'وفلب'.includes(w[0]) && MSA_AR.has(w.slice(1)))))
 const BANNED_EN = new RegExp(`\\b(?:${TONE.bannedEn.join('|')})(?:s|es|ing|ed|ly|ness)?\\b`, 'i')
 
 /**
@@ -64,6 +79,7 @@ export function checkLine(text, { kind, lang } = {}) {
   if (lang === 'ar' && (!hasArabic || hasLatin)) return fail('script')
   if (lang === 'en' && (hasArabic || !hasLatin)) return fail('script')
   if (lang === 'ar' && BANNED_AR.some(w => normAr(t).includes(w))) return fail('banned_word')
+  if (lang === 'ar' && hasMsa(t)) return fail('msa')
   if (lang === 'en' && BANNED_EN.test(t)) return fail('banned_word')
   return { ok: true }
 }
