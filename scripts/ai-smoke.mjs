@@ -56,6 +56,7 @@ const ctx = day => ({ day, speaker: 'hanan', choiceTitle: 'Medicine', choiceLabe
 check(checkLine(GOOD_AR, { kind: 'reaction', lang: 'ar' }).ok, 'checkLine accepts a good Arabic line')
 for (const msa of ['نحن بخير والحمد لله، لكن الشهر طويل.', 'يجب أن نوفر الأسبوع القادم.', 'صحتنا كويسة بنسبة ٨٧٪.']) check(checkLine(msa, { kind: 'evening', lang: 'ar' }).reason === 'msa', 'checkLine rejects Modern Standard Arabic (msa)')
 check(checkLine('باين إن الأسبوع ده هيعدّي، وإحنا هناك بنستنى.', { kind: 'evening', lang: 'ar' }).ok, 'checkLine keeps Egyptian باين and هناك')
+check(checkLine('جبنا عيش بلدي وفول، ورتبنا الفلوس بحيث تكفي لحد الخميس.', { kind: 'evening', lang: 'ar' }).ok, 'checkLine keeps Egyptian عيش بلدي and بحيث')
 check(checkLine('We kept the medicine and will stretch the week.', { kind: 'evening', lang: 'en' }).ok, 'checkLine accepts a good English line')
 const rej = (t, o, why) => { const r = checkLine(t, o); check(!r.ok && r.reason === why, `checkLine rejects ${why}`) }
 rej('This is so tragic for them.', { kind: 'moment', lang: 'en' }, 'banned_word')
