@@ -316,11 +316,17 @@ export class HostScreen {
     }
   }
 
+  /** Re-frames after the screen turns between portrait and landscape. */
+  relayout(): void {
+    this.renderAll()
+  }
+
   // ─── rendering ──────────────────────────────────────────────────────────
   private renderAll(): void {
     const full = this.state?.phase === 'finished' && !this.reveal?.done
     this.root.classList.toggle('full', full)
-    const side: PanelSide = full ? 'none' : this.lang === 'ar' ? 'right' : 'left'
+    // Portrait (a phone or a tall screen): the panel is a card along the bottom, so the building is framed above it.
+    const side: PanelSide = full || portrait() ? 'none' : this.lang === 'ar' ? 'right' : 'left'
     this.building?.setPanel(side)
     this.renderPanel()
     this.renderTags()
@@ -481,15 +487,29 @@ export async function startHost(progress: (p: number) => void): Promise<HostScre
   }
   const host = new HostScreen(root, building)
   let last = performance.now()
+  let wasTall = portrait()
   const tick = (now: number) => {
     const dt = Math.min(0.1, (now - last) / 1000)
     last = now
     host.frame(dt)
+    if (building) {
+      const tall = portrait()
+      if (tall !== wasTall) { wasTall = tall; host.relayout() }
+      // In portrait, frame the building in the strip above the panel card (whole screen once the panel hides for the reveal).
+      const panel = root.querySelector<HTMLElement>('.host-panel')
+      const top = panel && !root.classList.contains('full') ? panel.getBoundingClientRect().top : innerHeight
+      building.setFreeRect(tall ? { x: 0, y: 0, w: innerWidth, h: Math.max(160, top - 8) } : null)
+    }
     requestAnimationFrame(tick)
   }
   requestAnimationFrame(tick)
   ;(window as unknown as { __host: HostScreen }).__host = host
   return host
+}
+
+/** True when the screen is taller than wide (a phone held upright): the host panel moves to the bottom. */
+function portrait(): boolean {
+  return innerHeight > innerWidth
 }
 
 /** A score with the same sign convention as the game's money: a true minus sign before the digits. */

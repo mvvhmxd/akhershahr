@@ -77,7 +77,7 @@ export const UI = {
   },
   newMonth: { ar: 'ابدأ شهر جديد', en: 'Start a new month' },
   continue: { ar: 'كمّل الشهر', en: 'Continue the month' },
-  playSeed: { ar: 'العب شهر رقم {seed}', en: 'Play month #{seed}' },
+  playSeed: { ar: 'العب الشهر اللي اتبعتلك', en: 'Play the shared month' },
   monthNo: { ar: 'شهر رقم {seed}', en: 'Month #{seed}' },
   dayOf: { ar: 'يوم {d} من {n}', en: 'Day {d} of {n}' },
   morning: { ar: 'صباح الخير', en: 'Good morning' },

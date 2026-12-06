@@ -383,6 +383,27 @@ html[lang='en'] .host-winner b { font-weight: 900; }
 .host.full .host-winner::before { inset: -1.4vh calc(50% - min(18vw, 22em)); }
 .host-labels i.rk { display: inline-grid; place-items: center; min-width: 1.5em; height: 1.6em; margin-inline-end: 0.35em; border-radius: 999px; background: var(--ink); color: var(--paper); font-style: normal; font-weight: 900; font-size: 1.05em; line-height: 1; }
 
+/* Host screen held upright (a phone or tall screen): panel is a card along the bottom, building framed above it. */
+@media (orientation: portrait) {
+  .host { font-size: clamp(12px, 3.4vw, 20px); }
+  .host-top { top: calc(var(--safe-t) + 1.2vh); inset-inline-end: 3vw; }
+  .host-brand { font-size: 1.4em; }
+  .host-panel { top: auto; bottom: calc(var(--safe-b) + 1.6vh); inset-inline: 3vw; width: auto; max-height: 56vh; padding: 1.6vh 4vw; gap: 1vh; overflow-y: auto; }
+  .host-center { margin: 0; gap: 1.2vh; }
+  .host-panel h1 { font-size: 2.4em; }
+  .host-panel h2 { font-size: 1.5em; }
+  .host-qr svg { width: min(22vh, 40vw); }
+  .host-code { font-size: 3.2em; }
+  .host-url bdi { overflow-wrap: anywhere; }
+  .host-actions { gap: 2vw; }
+  .host-row { grid-template-columns: 1.8em minmax(0, 1fr) auto 4.5em; gap: 2vw; padding: 0.5vh 2vw; }
+  .host-row .bars { display: none; }
+  .host-banner, .host-winner, .host.full .host-banner, .host.full .host-winner { width: 100vw; }
+  .host-winner { top: calc(var(--safe-t) + 7vh); }
+  .host-winner b { font-size: 3.2em; }
+  .host-winner::before, .host.full .host-winner::before { inset: -1.2vh 4vw; }
+}
+
 /* ── Family talks back (story 004) ── */
 .family-line, .family-letter { position: relative; margin: 10px 0; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.07); border-inline-start: 3px solid var(--accent, #e8b04a); }
 .family-line .fl-who { display: block; font-size: 0.78rem; opacity: 0.75; margin-block-end: 2px; }
@@ -460,6 +481,25 @@ html[lang='en'] .host-winner b { font-weight: 900; }
   .in-run .ticker { margin-top: 8px; }
   .in-run .ticker-text { font-size: 13.5px; padding: 6px 10px; }
   .in-run .btn.wide { min-height: 46px; }
+}
+/* The day's main button stays pinned at the bottom of the sheet, so it can always be reached without scrolling the sheet. */
+@media (orientation: portrait) {
+  .in-run .sheet > .btn.primary.wide:last-child, .in-run .sheet > .card > .btn.primary.wide:last-child { position: sticky; bottom: 0; z-index: 2; margin-top: 12px;
+    box-shadow: 0 4px 0 var(--ink), 0 -14px 14px -4px var(--paper); }
+  .in-run .sheet:not(.scr-card) { max-height: 50dvh; }
+  .room-reading { margin: 8px 0 0; text-align: center; font-weight: 700; color: var(--ink-soft); }
+  /* Title on a phone: everything, Start button included, fits without scrolling the sheet. */
+  .sheet.scr-title { max-height: 88dvh; padding-top: 10px; }
+  .scr-title .title-art svg { width: 40px; height: 40px; }
+  .scr-title .logo { font-size: clamp(44px, 12vw, 60px); line-height: 1.05; }
+  .scr-title .intro { font-size: 15px; line-height: 1.6; margin: 6px 0; }
+  .scr-title .how { font-size: 13.5px; margin: 4px 0; }
+  .scr-title .tagline { margin: 6px 0; }
+  .scr-title .actions { margin-top: 10px; gap: 8px; }
+}
+@media (orientation: portrait) and (max-height: 720px) {
+  .scr-title .title-art { display: none; }
+  .scr-title .intro { font-size: 14px; line-height: 1.55; }
 }
 @media (orientation: portrait) and (max-height: 700px) {
   .hud .money-num { font-size: 26px; }

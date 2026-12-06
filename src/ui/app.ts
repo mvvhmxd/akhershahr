@@ -539,13 +539,18 @@ export class App {
     const r = this.room
     if (!r || this.reading) return
     this.reading = true
-    this.el.sheet.insertAdjacentHTML('beforeend', `<p class="room-reading" role="status">${esc(t('readingRoom', this.lang))}</p>`)
+    // The status goes just above the button (not below it, off the bottom of the sheet), and the button shows it is busy.
+    const btn = this.el.sheet.querySelector<HTMLButtonElement>('[data-act="sleep"]')
+    btn?.insertAdjacentHTML('beforebegin', `<p class="room-reading" role="status">${esc(t('readingRoom', this.lang))}</p>`)
+    if (btn) btn.disabled = true
     const week = weekOf(content, s.day + 1)
     let style = 'balanced'
+    const started = Date.now()
     try {
-      // Retries until the room answers; only a room that is gone or finished falls back to "balanced".
-      const got = await r.client.weekFeatures(week, () => this.save.run === s && this.room === r)
-      if (got.aborted) return
+      // Retries until the room answers. A room that is gone or finished, or one that has not answered in ~12 s
+      // (a flaky network), falls back to "balanced" so no phone is ever stuck on the evening.
+      const got = await r.client.weekFeatures(week, () => this.save.run === s && this.room === r && Date.now() - started < 12_000)
+      if (got.aborted && (this.save.run !== s || this.room !== r)) return
       if (got.features) {
         const c = classifyFeatures(got.features)
         if (c.confidence >= content.config.adapt.minConfidence) style = c.style
@@ -553,6 +558,7 @@ export class App {
     } finally {
       this.reading = false
       this.el.sheet.querySelector('.room-reading')?.remove()
+      if (btn) btn.disabled = false
     }
     if (this.save.run !== s || this.room !== r) return
     setWeekStyle(s, week, style)
@@ -931,7 +937,7 @@ export class App {
     const seedOffer = this.urlSeed !== null && (!inProgress || s!.seed !== this.urlSeed)
     const buttons: string[] = []
     if (inProgress) buttons.push(`<button class="btn primary" data-act="continue" data-primary>${esc(t('continue', L))} <small>${esc(t('dayOf', L, { d: s!.day, n: content.config.month.days }))}</small></button>`)
-    if (seedOffer) buttons.push(`<button class="btn ${inProgress ? '' : 'primary'}" data-act="seed" data-seed="${this.urlSeed}" ${inProgress ? '' : 'data-primary'}>${esc(t('playSeed', L, { seed: String(this.urlSeed) }))}</button>`)
+    if (seedOffer) buttons.push(`<button class="btn ${inProgress ? '' : 'primary'}" data-act="seed" data-seed="${this.urlSeed}" ${inProgress ? '' : 'data-primary'}>${esc(t('playSeed', L))} <small dir="ltr">#${this.urlSeed}</small></button>`)
     buttons.push(`<button class="btn ${inProgress || seedOffer ? 'ghost' : 'primary'}" data-act="new" ${inProgress || seedOffer ? '' : 'data-primary'}>${esc(t('singlePlayer', L))} <small>${esc(t('newMonth', L))}</small></button>`)
     buttons.push(`<button class="btn ${inProgress || seedOffer ? 'ghost' : ''}" data-act="multi">${esc(t('multiplayer', L))}</button>`)
     const best = this.save.best !== null ? `<p class="best">${L === 'ar' ? 'أحسن شهر ليك' : 'Your best month'}: <b>${money(this.save.best, L, true)}</b></p>` : ''
