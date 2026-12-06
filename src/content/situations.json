@@ -2,58 +2,1888 @@
   "source": "Story 005 situation scenes. 'icons' maps a card's icon to a scene id; a card whose icon is not listed stays in the apartment. Each scene lists its models (path under assets/models/ without .glb; 'size' re-fits a model to that height ('y') or longest side ('long'), omitted = authored size in metres), the camera (look at 'target' along the line from 'from'; 'fit' = metres [wide, high] kept in view above the card, 'fitTall' replaces the width on portrait gaps), the light, and an 'actor' slot: the card's family member stands there, or 'member' when the card is about the whole family. Yaw is radians, 0 = facing the camera side (+Z). Adding a scene or an icon here needs no code change.",
   "icons": {
     "microbus": "microbus",
+    "fuel": "microbus",
     "food": "market",
+    "ration": "bread_line",
     "pill": "clinic",
     "fever": "clinic",
-    "heart": "clinic"
+    "heart": "clinic",
+    "school": "school",
+    "book": "school",
+    "notebook": "school",
+    "meter": "bills",
+    "bolt": "bills",
+    "gas": "gas_cart",
+    "water": "bills",
+    "wifi": "bills",
+    "briefcase": "office",
+    "coin": "stairwell",
+    "phone": "kiosk",
+    "people": "ahwa",
+    "shirt": "clothes",
+    "shoe": "clothes",
+    "house": "stairwell",
+    "clock": "kiosk",
+    "wedding": "wedding",
+    "cake": "wedding",
+    "washer": "repair_shop",
+    "tv": "repair_shop",
+    "ball": "street_football",
+    "boat": "nile_felucca"
   },
   "scenes": {
-    "microbus": {
-      "background": "#cfd3cc",
-      "exposure": 1.0,
-      "light": {
-        "sky": "#f6f1e6", "ground": "#85796c", "hemi": 1.05,
-        "sun": "#fff0d8", "sunIntensity": 2.1, "sunFrom": [-6, 10, 5], "sunTarget": [0, 0, -1],
-        "lamps": []
-      },
-      "camera": { "target": [-0.2, 1.15, -1.4], "from": [1.6, 2.5, 6.0], "fit": [7.2, 3.1], "fitTall": 6.2, "maxDistance": 14, "minDistance": 4 },
-      "models": [
-        { "model": "scenes/microbus_stop", "at": [0, 0, 0], "yaw": 0 },
-        { "model": "street/microbus", "at": [1.6, 0, 0.35], "yaw": 0, "size": 5.2, "axis": "long" },
-        { "model": "street/tuktuk", "at": [-6.4, 0, 1.3], "yaw": 1.5708, "size": 2.6, "axis": "long" }
-      ],
-      "actor": { "member": "mahmoud", "at": [-2.3, 0, -1.45], "yaw": 0.5 }
-    },
     "market": {
-      "background": "#d8cdb8",
-      "exposure": 1.0,
+      "background": "#d9cbb2",
+      "exposure": 1,
       "light": {
-        "sky": "#fff1d6", "ground": "#8c7b68", "hemi": 0.95,
-        "sun": "#ffd7a0", "sunIntensity": 2.0, "sunFrom": [5, 8, 6], "sunTarget": [0, 0, -1.5],
-        "lamps": [{ "color": "#e9f4ff", "intensity": 2.5, "distance": 6, "at": [0, 2.4, -2.6] }]
-      },
-      "camera": { "target": [0.1, 1.0, -1.4], "from": [1.3, 2.4, 5.5], "fit": [6.4, 2.9], "fitTall": 5.4, "maxDistance": 12, "minDistance": 3.5 },
-      "models": [
-        { "model": "scenes/market_stall", "at": [0, 0, 0], "yaw": 0 }
-      ],
-      "actor": { "member": "hanan", "at": [-1.25, 0, -0.35], "yaw": 2.5 }
-    },
-    "clinic": {
-      "background": "#3a332d",
-      "exposure": 1.0,
-      "light": {
-        "sky": "#eef6ff", "ground": "#85796c", "hemi": 0.75,
-        "sun": "#f4f7ff", "sunIntensity": 1.3, "sunFrom": [1.5, 6, 4], "sunTarget": [0, 0, -1.5],
+        "sky": "#fff1d6",
+        "ground": "#8c7b68",
+        "hemi": 0.95,
+        "sun": "#ffd7a0",
+        "sunIntensity": 2,
+        "sunFrom": [
+          5,
+          8,
+          6
+        ],
+        "sunTarget": [
+          0,
+          0,
+          -1.5
+        ],
         "lamps": [
-          { "color": "#e9f4ff", "intensity": 4, "distance": 7, "at": [-1.4, 3.2, -1.2] },
-          { "color": "#e9f4ff", "intensity": 4, "distance": 7, "at": [1.6, 3.2, -1.2] }
+          {
+            "color": "#e9f4ff",
+            "intensity": 2.5,
+            "distance": 6,
+            "at": [
+              0,
+              2.5,
+              -2.9
+            ]
+          }
         ]
       },
-      "camera": { "target": [0.2, 1.25, -1.5], "from": [1.1, 2.3, 5.0], "fit": [5.6, 2.9], "fitTall": 4.8, "maxDistance": 7.5, "minDistance": 3.2 },
+      "camera": {
+        "target": [
+          0.2,
+          1.25,
+          -1.4
+        ],
+        "from": [
+          0.9,
+          2.5,
+          5.6
+        ],
+        "fit": [
+          6.2,
+          3
+        ],
+        "fitTall": 4.5,
+        "maxDistance": 13,
+        "minDistance": 3.5
+      },
       "models": [
-        { "model": "scenes/pharmacy_counter", "at": [0, 0, 0], "yaw": 0 }
+        {
+          "model": "scenes/market_stall",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        }
       ],
-      "actor": { "member": "teta", "at": [-0.7, 0, -0.55], "yaw": 2.6 }
+      "actor": {
+        "member": "hanan",
+        "at": [
+          -1.25,
+          0.12,
+          -0.25
+        ],
+        "yaw": 0.35
+      },
+      "signs": [
+        {
+          "text": "بقالة الأمل",
+          "at": [
+            0,
+            3.76,
+            -3.17
+          ],
+          "yaw": 0,
+          "size": [
+            3.3,
+            0.68
+          ],
+          "bg": "#2f5f8f",
+          "fg": "#ffffff",
+          "border": "#f6f2ea"
+        },
+        {
+          "text": "صرف التموين",
+          "at": [
+            3,
+            2.05,
+            -3.42
+          ],
+          "yaw": 0,
+          "size": [
+            1.3,
+            0.5
+          ],
+          "bg": "#f6f2ea",
+          "fg": "#c8402f",
+          "font": "body",
+          "border": "#c8402f"
+        },
+        {
+          "text": "١٥ ج",
+          "at": [
+            -0.78,
+            1.2,
+            -0.76
+          ],
+          "yaw": 0,
+          "size": [
+            0.36,
+            0.22
+          ],
+          "bg": "#13a35a",
+          "fg": "#ffffff",
+          "font": "body"
+        },
+        {
+          "text": "٢٠ ج",
+          "at": [
+            0.2,
+            1.2,
+            -0.76
+          ],
+          "yaw": 0,
+          "size": [
+            0.36,
+            0.22
+          ],
+          "bg": "#13a35a",
+          "fg": "#ffffff",
+          "font": "body"
+        },
+        {
+          "text": "١٠ ج",
+          "at": [
+            1.18,
+            1.2,
+            -0.76
+          ],
+          "yaw": 0,
+          "size": [
+            0.36,
+            0.22
+          ],
+          "bg": "#13a35a",
+          "fg": "#ffffff",
+          "font": "body"
+        },
+        {
+          "text": "١٢ ج",
+          "at": [
+            2.16,
+            1.2,
+            -0.76
+          ],
+          "yaw": 0,
+          "size": [
+            0.36,
+            0.22
+          ],
+          "bg": "#13a35a",
+          "fg": "#ffffff",
+          "font": "body"
+        }
+      ]
+    },
+    "clinic": {
+      "background": "#cfc6b4",
+      "exposure": 1,
+      "light": {
+        "sky": "#eef6ff",
+        "ground": "#85796c",
+        "hemi": 0.75,
+        "sun": "#f4f7ff",
+        "sunIntensity": 1.3,
+        "sunFrom": [
+          1.5,
+          6,
+          4
+        ],
+        "sunTarget": [
+          0,
+          0,
+          -1.5
+        ],
+        "lamps": [
+          {
+            "color": "#e9f4ff",
+            "intensity": 4,
+            "distance": 7,
+            "at": [
+              -1.4,
+              3.3,
+              -1
+            ]
+          },
+          {
+            "color": "#e9f4ff",
+            "intensity": 4,
+            "distance": 7,
+            "at": [
+              1.6,
+              3.3,
+              -1
+            ]
+          }
+        ]
+      },
+      "camera": {
+        "target": [
+          0.1,
+          1.35,
+          -1.5
+        ],
+        "from": [
+          0.7,
+          2.1,
+          5
+        ],
+        "fit": [
+          5.8,
+          2.9
+        ],
+        "fitTall": 4.1,
+        "maxDistance": 9,
+        "minDistance": 3.2
+      },
+      "models": [
+        {
+          "model": "scenes/pharmacy_counter",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        }
+      ],
+      "actor": {
+        "member": "teta",
+        "at": [
+          -1,
+          0,
+          -0.55
+        ],
+        "yaw": 0.3
+      },
+      "signs": [
+        {
+          "text": "صيدلية الشفاء",
+          "at": [
+            0.3,
+            3.3,
+            -2.86
+          ],
+          "yaw": 0,
+          "size": [
+            3.6,
+            0.7
+          ],
+          "bg": "#2f5f8f",
+          "fg": "#ffffff",
+          "border": "#f6f2ea"
+        },
+        {
+          "text": "قياس الضغط\nمجاناً",
+          "at": [
+            -3.68,
+            1.95,
+            -1.9
+          ],
+          "yaw": 1.5708,
+          "size": [
+            0.9,
+            0.62
+          ],
+          "bg": "#f6f2ea",
+          "fg": "#2f5f8f",
+          "font": "body",
+          "border": "#2f5f8f"
+        },
+        {
+          "text": "٨٥ ج",
+          "at": [
+            2.45,
+            1.33,
+            -1.535
+          ],
+          "yaw": 0,
+          "size": [
+            0.3,
+            0.11
+          ],
+          "bg": "#13a35a",
+          "fg": "#ffffff",
+          "font": "body",
+          "pitch": -0.35
+        },
+        {
+          "text": "الدوا في ميعاده\nصحة",
+          "at": [
+            3.68,
+            1.9,
+            -0.6
+          ],
+          "yaw": -1.5708,
+          "size": [
+            1,
+            0.7
+          ],
+          "bg": "#f6f2ea",
+          "fg": "#c8402f",
+          "font": "body",
+          "border": "#c8402f"
+        }
+      ]
+    },
+    "school": {
+      "background": "#cfc6b4",
+      "exposure": 1,
+      "light": {
+        "sky": "#fff6e6",
+        "ground": "#85796c",
+        "hemi": 0.95,
+        "sun": "#ffe2b8",
+        "sunIntensity": 1.8,
+        "sunFrom": [
+          7,
+          6,
+          1
+        ],
+        "sunTarget": [
+          0,
+          0,
+          -1.5
+        ],
+        "lamps": [
+          {
+            "color": "#fff3e0",
+            "intensity": 2.5,
+            "distance": 7,
+            "at": [
+              0.3,
+              3,
+              -0.8
+            ]
+          }
+        ]
+      },
+      "camera": {
+        "target": [
+          0.2,
+          1.3,
+          -1.8
+        ],
+        "from": [
+          0.6,
+          2.3,
+          5.2
+        ],
+        "fit": [
+          6.4,
+          3
+        ],
+        "fitTall": 4,
+        "maxDistance": 10,
+        "minDistance": 3.2
+      },
+      "models": [
+        {
+          "model": "scenes/school_room",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        }
+      ],
+      "actor": {
+        "member": "mariam",
+        "at": [
+          -1.35,
+          0,
+          -2.45
+        ],
+        "yaw": 0.25
+      },
+      "signs": [
+        {
+          "text": "الدرس الأول\nالقراءة",
+          "at": [
+            0.5,
+            1.86,
+            -3.29
+          ],
+          "yaw": 0,
+          "size": [
+            2.4,
+            0.95
+          ],
+          "bg": "#2f4a3a",
+          "fg": "#f6f2ea",
+          "font": "body"
+        }
+      ]
+    },
+    "bills": {
+      "background": "#cfc6b4",
+      "exposure": 1,
+      "light": {
+        "sky": "#fff1d6",
+        "ground": "#85796c",
+        "hemi": 0.95,
+        "sun": "#fff0d8",
+        "sunIntensity": 1.5,
+        "sunFrom": [
+          3,
+          7,
+          6
+        ],
+        "sunTarget": [
+          0,
+          0,
+          -1.5
+        ],
+        "lamps": [
+          {
+            "color": "#ffe0b0",
+            "intensity": 3,
+            "distance": 7,
+            "at": [
+              0,
+              3,
+              -1
+            ]
+          }
+        ]
+      },
+      "camera": {
+        "target": [
+          0,
+          1.25,
+          -1.6
+        ],
+        "from": [
+          0.4,
+          2.2,
+          4.6
+        ],
+        "fit": [
+          6.4,
+          3
+        ],
+        "fitTall": 4.3,
+        "maxDistance": 9,
+        "minDistance": 3
+      },
+      "models": [
+        {
+          "model": "scenes/bills_corner",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        },
+        {
+          "model": "home/gas_cylinder",
+          "at": [
+            0.55,
+            0,
+            -2.1
+          ],
+          "yaw": 0,
+          "size": 0.62,
+          "axis": "y"
+        }
+      ],
+      "actor": {
+        "member": "hanan",
+        "at": [
+          -0.6,
+          0,
+          -1.35
+        ],
+        "yaw": 0.2
+      },
+      "signs": [
+        {
+          "text": "فاتورة الكهربا\n٤٢٠ ج",
+          "at": [
+            -1.38,
+            2.3,
+            -2.66
+          ],
+          "yaw": 0,
+          "size": [
+            0.62,
+            0.5
+          ],
+          "bg": "#f6f2ea",
+          "fg": "#2b2622",
+          "font": "body",
+          "border": "#c8402f"
+        },
+        {
+          "text": "المية\n٨٥ ج",
+          "at": [
+            -0.8,
+            2.25,
+            -2.66
+          ],
+          "yaw": 0,
+          "size": [
+            0.5,
+            0.42
+          ],
+          "bg": "#f6f2ea",
+          "fg": "#2f5f8f",
+          "font": "body",
+          "border": "#2f5f8f"
+        },
+        {
+          "text": "النت\n٢٥٠ ج",
+          "at": [
+            -0.25,
+            2.3,
+            -2.66
+          ],
+          "yaw": 0,
+          "size": [
+            0.5,
+            0.42
+          ],
+          "bg": "#f6f2ea",
+          "fg": "#2b2622",
+          "font": "body",
+          "border": "#d98a1f"
+        },
+        {
+          "text": "كارت ١٠٠",
+          "at": [
+            -2.65,
+            1.98,
+            -2.52
+          ],
+          "yaw": 0,
+          "size": [
+            0.3,
+            0.12
+          ],
+          "bg": "#d98a1f",
+          "fg": "#2b2622",
+          "font": "body"
+        }
+      ]
+    },
+    "office": {
+      "background": "#cfc6b4",
+      "exposure": 1,
+      "light": {
+        "sky": "#fff6e6",
+        "ground": "#85796c",
+        "hemi": 0.95,
+        "sun": "#fff0d8",
+        "sunIntensity": 1.5,
+        "sunFrom": [
+          -4,
+          7,
+          5
+        ],
+        "sunTarget": [
+          0,
+          0,
+          -1.5
+        ],
+        "lamps": [
+          {
+            "color": "#e9f4ff",
+            "intensity": 3,
+            "distance": 7,
+            "at": [
+              0,
+              3.2,
+              -1
+            ]
+          }
+        ]
+      },
+      "camera": {
+        "target": [
+          0,
+          1.2,
+          -1.6
+        ],
+        "from": [
+          0.6,
+          2.3,
+          5
+        ],
+        "fit": [
+          6,
+          3
+        ],
+        "fitTall": 4.2,
+        "maxDistance": 9,
+        "minDistance": 3
+      },
+      "models": [
+        {
+          "model": "scenes/office_desk",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        }
+      ],
+      "actor": {
+        "member": "mahmoud",
+        "at": [
+          -0.9,
+          0,
+          -0.85
+        ],
+        "yaw": 0.3
+      },
+      "signs": [
+        {
+          "text": "شؤون العاملين",
+          "at": [
+            0.6,
+            2.95,
+            -2.78
+          ],
+          "yaw": 0,
+          "size": [
+            1.9,
+            0.42
+          ],
+          "bg": "#3a332e",
+          "fg": "#f6f2ea",
+          "font": "body"
+        },
+        {
+          "text": "المرتب",
+          "at": [
+            0.35,
+            0.79,
+            -1.4
+          ],
+          "yaw": 0.25,
+          "size": [
+            0.2,
+            0.08
+          ],
+          "bg": "#13a35a",
+          "fg": "#ffffff",
+          "font": "body",
+          "pitch": -1.5708
+        }
+      ]
+    },
+    "ahwa": {
+      "background": "#d9cbb2",
+      "exposure": 1,
+      "light": {
+        "sky": "#fff1d6",
+        "ground": "#8c7b68",
+        "hemi": 0.95,
+        "sun": "#ffd7a0",
+        "sunIntensity": 1.9,
+        "sunFrom": [
+          5,
+          8,
+          6
+        ],
+        "sunTarget": [
+          0,
+          0,
+          -1.5
+        ],
+        "lamps": [
+          {
+            "color": "#e9f4ff",
+            "intensity": 2.5,
+            "distance": 6,
+            "at": [
+              0,
+              2.6,
+              -2.9
+            ]
+          },
+          {
+            "color": "#ffd7a0",
+            "intensity": 3,
+            "distance": 5,
+            "at": [
+              -0.5,
+              2.2,
+              -3
+            ]
+          }
+        ]
+      },
+      "camera": {
+        "target": [
+          0.2,
+          1.2,
+          -1.6
+        ],
+        "from": [
+          0.8,
+          2.4,
+          5.4
+        ],
+        "fit": [
+          6.2,
+          3
+        ],
+        "fitTall": 4.5,
+        "maxDistance": 12,
+        "minDistance": 3.5
+      },
+      "models": [
+        {
+          "model": "scenes/ahwa",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        }
+      ],
+      "actor": {
+        "member": "mahmoud",
+        "at": [
+          0.1,
+          0.12,
+          -0.75
+        ],
+        "yaw": 0.2
+      },
+      "signs": [
+        {
+          "text": "قهوة الحاج",
+          "at": [
+            0,
+            3.76,
+            -3.17
+          ],
+          "yaw": 0,
+          "size": [
+            3.3,
+            0.68
+          ],
+          "bg": "#5f8578",
+          "fg": "#ffffff",
+          "border": "#f6f2ea"
+        },
+        {
+          "text": "شاي ٥ ج",
+          "at": [
+            -3.2,
+            1.9,
+            -3.4
+          ],
+          "yaw": 0,
+          "size": [
+            0.9,
+            0.4
+          ],
+          "bg": "#f6f2ea",
+          "fg": "#2b2622",
+          "font": "body",
+          "border": "#5f8578"
+        }
+      ]
+    },
+    "microbus": {
+      "background": "#cfd3cc",
+      "exposure": 1,
+      "light": {
+        "sky": "#f6f1e6",
+        "ground": "#85796c",
+        "hemi": 1.05,
+        "sun": "#fff0d8",
+        "sunIntensity": 2.1,
+        "sunFrom": [
+          -6,
+          10,
+          5
+        ],
+        "sunTarget": [
+          0,
+          0,
+          -1
+        ],
+        "lamps": []
+      },
+      "camera": {
+        "target": [
+          -0.3,
+          1.2,
+          -0.8
+        ],
+        "from": [
+          0.9,
+          2.6,
+          7
+        ],
+        "fit": [
+          7.6,
+          3.2
+        ],
+        "fitTall": 7,
+        "maxDistance": 16,
+        "minDistance": 4
+      },
+      "models": [
+        {
+          "model": "scenes/microbus_stop",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        },
+        {
+          "model": "street/microbus",
+          "at": [
+            0.5,
+            0,
+            0.1
+          ],
+          "yaw": -0.45,
+          "size": 4.8,
+          "axis": "long"
+        }
+      ],
+      "actor": {
+        "member": "mahmoud",
+        "at": [
+          -2.7,
+          0.16,
+          -2.1
+        ],
+        "yaw": 0.4
+      },
+      "signs": [
+        {
+          "text": "الأجرة ٨ ج",
+          "at": [
+            -3.3,
+            2.31,
+            -2.59
+          ],
+          "yaw": 0,
+          "size": [
+            0.82,
+            0.26
+          ],
+          "bg": "#13a35a",
+          "fg": "#ffffff",
+          "font": "body"
+        },
+        {
+          "text": "موقف شبرا\nرمسيس",
+          "at": [
+            -3.3,
+            1.98,
+            -2.59
+          ],
+          "yaw": 0,
+          "size": [
+            0.82,
+            0.38
+          ],
+          "bg": "#2b2622",
+          "fg": "#f6f2ea",
+          "font": "body"
+        },
+        {
+          "text": "كشك",
+          "at": [
+            -6.6,
+            2.25,
+            -3
+          ],
+          "yaw": 0,
+          "size": [
+            1,
+            0.32
+          ],
+          "bg": "#c8402f",
+          "fg": "#ffffff",
+          "font": "body"
+        }
+      ]
+    },
+    "clothes": {
+      "background": "#cfc6b4",
+      "exposure": 1,
+      "light": {
+        "sky": "#fff6e6",
+        "ground": "#85796c",
+        "hemi": 0.95,
+        "sun": "#fff0d8",
+        "sunIntensity": 1.5,
+        "sunFrom": [
+          3,
+          7,
+          6
+        ],
+        "sunTarget": [
+          0,
+          0,
+          -1.5
+        ],
+        "lamps": [
+          {
+            "color": "#fff3e0",
+            "intensity": 3.5,
+            "distance": 7,
+            "at": [
+              -1.2,
+              3.3,
+              -1
+            ]
+          },
+          {
+            "color": "#fff3e0",
+            "intensity": 3.5,
+            "distance": 7,
+            "at": [
+              1.6,
+              3.3,
+              -1
+            ]
+          }
+        ]
+      },
+      "camera": {
+        "target": [
+          0,
+          1.25,
+          -1.5
+        ],
+        "from": [
+          0.6,
+          2.3,
+          5
+        ],
+        "fit": [
+          5.8,
+          2.9
+        ],
+        "fitTall": 3.9,
+        "maxDistance": 9,
+        "minDistance": 3
+      },
+      "models": [
+        {
+          "model": "scenes/clothes_shop",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        }
+      ],
+      "actor": {
+        "member": "mariam",
+        "at": [
+          -0.6,
+          0,
+          -0.7
+        ],
+        "yaw": 0.25
+      },
+      "signs": [
+        {
+          "text": "محلات الأناقة",
+          "at": [
+            0,
+            3.15,
+            -2.78
+          ],
+          "yaw": 0,
+          "size": [
+            3,
+            0.6
+          ],
+          "bg": "#2b2622",
+          "fg": "#e8c46a",
+          "border": "#b08a3a"
+        },
+        {
+          "text": "تخفيضات",
+          "at": [
+            -1.4,
+            2.35,
+            -2.78
+          ],
+          "yaw": 0,
+          "size": [
+            1.1,
+            0.36
+          ],
+          "bg": "#c8402f",
+          "fg": "#ffffff",
+          "font": "body"
+        },
+        {
+          "text": "٢٥٠ ج",
+          "at": [
+            2.2,
+            1.25,
+            -0.87
+          ],
+          "yaw": 0,
+          "size": [
+            0.26,
+            0.12
+          ],
+          "bg": "#13a35a",
+          "fg": "#ffffff",
+          "font": "body"
+        }
+      ]
+    },
+    "stairwell": {
+      "background": "#2e2924",
+      "exposure": 1,
+      "light": {
+        "sky": "#fff1d6",
+        "ground": "#6b5d48",
+        "hemi": 0.7,
+        "sun": "#fff3c8",
+        "sunIntensity": 0.9,
+        "sunFrom": [
+          2,
+          6,
+          5
+        ],
+        "sunTarget": [
+          0,
+          0,
+          -1.5
+        ],
+        "lamps": [
+          {
+            "color": "#ffd9a0",
+            "intensity": 4,
+            "distance": 7,
+            "at": [
+              0.2,
+              3.2,
+              -1.2
+            ]
+          }
+        ]
+      },
+      "camera": {
+        "target": [
+          -0.3,
+          1.3,
+          -1.6
+        ],
+        "from": [
+          0.4,
+          2.2,
+          4.6
+        ],
+        "fit": [
+          6,
+          3
+        ],
+        "fitTall": 4.2,
+        "maxDistance": 9,
+        "minDistance": 3
+      },
+      "models": [
+        {
+          "model": "scenes/stairwell",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        }
+      ],
+      "actor": {
+        "member": "mahmoud",
+        "at": [
+          0.2,
+          0,
+          -1.3
+        ],
+        "yaw": -0.2
+      },
+      "signs": [
+        {
+          "text": "شقة ١\nصاحب البيت",
+          "at": [
+            -1.4,
+            2,
+            -2.6
+          ],
+          "yaw": 0,
+          "size": [
+            0.6,
+            0.36
+          ],
+          "bg": "#c9a24a",
+          "fg": "#2b2622",
+          "font": "body"
+        },
+        {
+          "text": "الإيجار آخر الشهر",
+          "at": [
+            0.6,
+            2.4,
+            -2.68
+          ],
+          "yaw": 0,
+          "size": [
+            1.1,
+            0.36
+          ],
+          "bg": "#f6f2ea",
+          "fg": "#c8402f",
+          "font": "body",
+          "border": "#c8402f"
+        }
+      ]
+    },
+    "kiosk": {
+      "background": "#d9cbb2",
+      "exposure": 1,
+      "light": {
+        "sky": "#fff1d6",
+        "ground": "#8c7b68",
+        "hemi": 0.95,
+        "sun": "#ffd7a0",
+        "sunIntensity": 1.9,
+        "sunFrom": [
+          5,
+          8,
+          6
+        ],
+        "sunTarget": [
+          0,
+          0,
+          -1.5
+        ],
+        "lamps": [
+          {
+            "color": "#e9f4ff",
+            "intensity": 2,
+            "distance": 5,
+            "at": [
+              -0.2,
+              2.3,
+              -0.8
+            ]
+          }
+        ]
+      },
+      "camera": {
+        "target": [
+          -0.1,
+          1.2,
+          -1.2
+        ],
+        "from": [
+          0.8,
+          2.4,
+          5.6
+        ],
+        "fit": [
+          6.4,
+          3
+        ],
+        "fitTall": 4.6,
+        "maxDistance": 13,
+        "minDistance": 3.5
+      },
+      "models": [
+        {
+          "model": "scenes/kiosk",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        }
+      ],
+      "actor": {
+        "member": "youssef",
+        "at": [
+          -1.6,
+          0.12,
+          -0.2
+        ],
+        "yaw": 0.3
+      },
+      "signs": [
+        {
+          "text": "كشك أبو علي",
+          "at": [
+            -0.2,
+            2.38,
+            -0.72
+          ],
+          "yaw": 0,
+          "size": [
+            2.2,
+            0.42
+          ],
+          "bg": "#3d7a4a",
+          "fg": "#ffffff",
+          "pitch": -0.2
+        },
+        {
+          "text": "كروت شحن\nفكة ٢٠ ج",
+          "at": [
+            -2.15,
+            1.82,
+            -1.06
+          ],
+          "yaw": 0,
+          "size": [
+            0.86,
+            0.32
+          ],
+          "bg": "#13a35a",
+          "fg": "#ffffff",
+          "font": "body"
+        }
+      ]
+    },
+    "wedding": {
+      "background": "#1f1a24",
+      "exposure": 1,
+      "light": {
+        "sky": "#ffd9e6",
+        "ground": "#4a3a3a",
+        "hemi": 0.8,
+        "sun": "#ffe2c0",
+        "sunIntensity": 1,
+        "sunFrom": [
+          2,
+          8,
+          6
+        ],
+        "sunTarget": [
+          0,
+          0,
+          -1.5
+        ],
+        "lamps": [
+          {
+            "color": "#ff9ac0",
+            "intensity": 3,
+            "distance": 8,
+            "at": [
+              -2,
+              3,
+              -1.5
+            ]
+          },
+          {
+            "color": "#9ad0ff",
+            "intensity": 3,
+            "distance": 8,
+            "at": [
+              2.5,
+              3,
+              -1.5
+            ]
+          }
+        ]
+      },
+      "camera": {
+        "target": [
+          0.4,
+          1.1,
+          -1.8
+        ],
+        "from": [
+          0.8,
+          2.9,
+          5.6
+        ],
+        "fit": [
+          6.6,
+          3.2
+        ],
+        "fitTall": 4.8,
+        "maxDistance": 13,
+        "minDistance": 3.5
+      },
+      "models": [
+        {
+          "model": "scenes/wedding_tent",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        }
+      ],
+      "actor": {
+        "member": "hanan",
+        "at": [
+          2.5,
+          0,
+          -1.3
+        ],
+        "yaw": -0.3
+      },
+      "signs": [
+        {
+          "text": "ألف مبروك",
+          "at": [
+            0,
+            2.7,
+            -3.5
+          ],
+          "yaw": 0,
+          "size": [
+            2.6,
+            0.55
+          ],
+          "bg": "#c9a24a",
+          "fg": "#ffffff",
+          "border": "#f6f2ea"
+        }
+      ]
+    },
+    "bread_line": {
+      "background": "#d9cbb2",
+      "exposure": 1,
+      "light": {
+        "sky": "#fff1d6",
+        "ground": "#8c7b68",
+        "hemi": 0.95,
+        "sun": "#ffd7a0",
+        "sunIntensity": 1.9,
+        "sunFrom": [
+          5,
+          8,
+          6
+        ],
+        "sunTarget": [
+          0,
+          0,
+          -1.5
+        ],
+        "lamps": [
+          {
+            "color": "#ffb070",
+            "intensity": 2.5,
+            "distance": 5,
+            "at": [
+              0.6,
+              1.4,
+              -3
+            ]
+          }
+        ]
+      },
+      "camera": {
+        "target": [
+          0.2,
+          1.2,
+          -1.8
+        ],
+        "from": [
+          0.8,
+          2.4,
+          5.6
+        ],
+        "fit": [
+          6.4,
+          3
+        ],
+        "fitTall": 4.6,
+        "maxDistance": 13,
+        "minDistance": 3.5
+      },
+      "models": [
+        {
+          "model": "scenes/bread_line",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        }
+      ],
+      "actor": {
+        "member": "hanan",
+        "at": [
+          -0.3,
+          0.12,
+          -1.25
+        ],
+        "yaw": 0.25
+      },
+      "signs": [
+        {
+          "text": "مخبز العيش المدعم",
+          "at": [
+            0.4,
+            3.05,
+            -3.42
+          ],
+          "yaw": 0,
+          "size": [
+            3,
+            0.55
+          ],
+          "bg": "#2f5f8f",
+          "fg": "#ffffff",
+          "border": "#f6f2ea"
+        },
+        {
+          "text": "الرغيف\nبـ ٢٠ قرش",
+          "at": [
+            2.2,
+            2,
+            -3.42
+          ],
+          "yaw": 0,
+          "size": [
+            0.75,
+            0.45
+          ],
+          "bg": "#13a35a",
+          "fg": "#ffffff",
+          "font": "body"
+        },
+        {
+          "text": "بالبطاقة",
+          "at": [
+            2,
+            1.56,
+            -3.39
+          ],
+          "yaw": 0,
+          "size": [
+            0.4,
+            0.13
+          ],
+          "bg": "#f6f2ea",
+          "fg": "#2b2622",
+          "font": "body"
+        }
+      ]
+    },
+    "gas_cart": {
+      "background": "#d9cbb2",
+      "exposure": 1,
+      "light": {
+        "sky": "#fff1d6",
+        "ground": "#8c7b68",
+        "hemi": 0.95,
+        "sun": "#ffd7a0",
+        "sunIntensity": 1.9,
+        "sunFrom": [
+          -5,
+          8,
+          6
+        ],
+        "sunTarget": [
+          0,
+          0,
+          -1.5
+        ],
+        "lamps": []
+      },
+      "camera": {
+        "target": [
+          0,
+          1,
+          -0.6
+        ],
+        "from": [
+          0.8,
+          2.4,
+          5.6
+        ],
+        "fit": [
+          6.4,
+          3
+        ],
+        "fitTall": 4.6,
+        "maxDistance": 13,
+        "minDistance": 3.5
+      },
+      "models": [
+        {
+          "model": "scenes/gas_cart",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        },
+        {
+          "model": "home/gas_cylinder",
+          "at": [
+            -1.2,
+            0.12,
+            -0.6
+          ],
+          "yaw": 0.4,
+          "size": 0.6,
+          "axis": "y"
+        }
+      ],
+      "actor": {
+        "member": "hanan",
+        "at": [
+          -2,
+          0.12,
+          -0.8
+        ],
+        "yaw": 0.4
+      },
+      "signs": [
+        {
+          "text": "الأنبوبة\n١٥٠ ج",
+          "at": [
+            1,
+            1.7,
+            2.08
+          ],
+          "yaw": 0,
+          "size": [
+            0.7,
+            0.42
+          ],
+          "bg": "#13a35a",
+          "fg": "#ffffff",
+          "font": "body"
+        }
+      ]
+    },
+    "repair_shop": {
+      "background": "#d9cbb2",
+      "exposure": 1,
+      "light": {
+        "sky": "#fff1d6",
+        "ground": "#8c7b68",
+        "hemi": 0.95,
+        "sun": "#ffd7a0",
+        "sunIntensity": 1.9,
+        "sunFrom": [
+          5,
+          8,
+          6
+        ],
+        "sunTarget": [
+          0,
+          0,
+          -1.5
+        ],
+        "lamps": [
+          {
+            "color": "#fff3c8",
+            "intensity": 3,
+            "distance": 5,
+            "at": [
+              1.5,
+              2.1,
+              -1.7
+            ]
+          }
+        ]
+      },
+      "camera": {
+        "target": [
+          0,
+          1.2,
+          -1.8
+        ],
+        "from": [
+          0.8,
+          2.4,
+          5.6
+        ],
+        "fit": [
+          6.4,
+          3
+        ],
+        "fitTall": 4.6,
+        "maxDistance": 13,
+        "minDistance": 3.5
+      },
+      "models": [
+        {
+          "model": "scenes/repair_shop",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        },
+        {
+          "model": "home/tv",
+          "at": [
+            0,
+            0.12,
+            -1.5
+          ],
+          "yaw": 0.2,
+          "size": 0.7,
+          "axis": "long"
+        }
+      ],
+      "actor": {
+        "member": "hanan",
+        "at": [
+          -0.9,
+          0.12,
+          -0.9
+        ],
+        "yaw": 0.3
+      },
+      "signs": [
+        {
+          "text": "صيانة أجهزة كهربائية",
+          "at": [
+            0,
+            3.75,
+            -3.18
+          ],
+          "yaw": 0,
+          "size": [
+            3.4,
+            0.6
+          ],
+          "bg": "#c8402f",
+          "fg": "#ffffff",
+          "border": "#f6f2ea"
+        },
+        {
+          "text": "الكشف ٥٠ ج",
+          "at": [
+            2.3,
+            2.3,
+            -3.53
+          ],
+          "yaw": 0,
+          "size": [
+            0.8,
+            0.3
+          ],
+          "bg": "#13a35a",
+          "fg": "#ffffff",
+          "font": "body"
+        }
+      ]
+    },
+    "street_football": {
+      "background": "#f0dcc0",
+      "exposure": 1,
+      "light": {
+        "sky": "#fff1d6",
+        "ground": "#8c7b68",
+        "hemi": 1,
+        "sun": "#ffd7a0",
+        "sunIntensity": 2,
+        "sunFrom": [
+          3,
+          10,
+          4
+        ],
+        "sunTarget": [
+          0,
+          0,
+          -2
+        ],
+        "lamps": []
+      },
+      "camera": {
+        "target": [
+          0,
+          1.1,
+          -2.2
+        ],
+        "from": [
+          0.3,
+          2.4,
+          5.6
+        ],
+        "fit": [
+          6,
+          3.2
+        ],
+        "fitTall": 4.8,
+        "maxDistance": 13,
+        "minDistance": 3.5
+      },
+      "models": [
+        {
+          "model": "scenes/street_football",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        }
+      ],
+      "actor": {
+        "member": "mahmoud",
+        "at": [
+          -0.6,
+          0,
+          -1.6
+        ],
+        "yaw": 0.2
+      },
+      "signs": [
+        {
+          "text": "الأهلي ♥ الزمالك",
+          "at": [
+            -3.43,
+            2.2,
+            -2.6
+          ],
+          "yaw": 1.5708,
+          "size": [
+            1.8,
+            0.5
+          ],
+          "bg": "#f6f2ea",
+          "fg": "#c8402f",
+          "font": "body"
+        }
+      ]
+    },
+    "nile_felucca": {
+      "background": "#e8a07a",
+      "exposure": 1,
+      "light": {
+        "sky": "#ffc8a0",
+        "ground": "#3d5f78",
+        "hemi": 0.9,
+        "sun": "#ff9a5a",
+        "sunIntensity": 1.6,
+        "sunFrom": [
+          -8,
+          4,
+          -10
+        ],
+        "sunTarget": [
+          0,
+          0,
+          0
+        ],
+        "lamps": [
+          {
+            "color": "#ffd9a0",
+            "intensity": 3,
+            "distance": 6,
+            "at": [
+              -3.75,
+              3.6,
+              -0.6
+            ]
+          }
+        ]
+      },
+      "camera": {
+        "target": [
+          0.4,
+          1.3,
+          -2.6
+        ],
+        "from": [
+          0.8,
+          3,
+          5.6
+        ],
+        "fit": [
+          6.6,
+          3.4
+        ],
+        "fitTall": 4.8,
+        "maxDistance": 14,
+        "minDistance": 3.5
+      },
+      "models": [
+        {
+          "model": "scenes/nile_felucca",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "yaw": 0
+        }
+      ],
+      "actor": {
+        "member": "mahmoud",
+        "at": [
+          -0.8,
+          0.42,
+          0
+        ],
+        "yaw": 0.3
+      },
+      "signs": [
+        {
+          "text": "مركب للإيجار\nالساعة ١٠٠ ج",
+          "at": [
+            2.6,
+            1.3,
+            -1.06
+          ],
+          "yaw": 0,
+          "size": [
+            1,
+            0.42
+          ],
+          "bg": "#13a35a",
+          "fg": "#ffffff",
+          "font": "body"
+        }
+      ]
     }
   }
 }

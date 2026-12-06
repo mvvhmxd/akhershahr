@@ -15,11 +15,18 @@ import { FAMILY_MODELS, modelUrl } from './assetTable'
  *
  * A change of view is a cross-fade with no blank frame: on the switch frame the outgoing view is rendered, copied
  * into a 2D overlay canvas that sits between the 3D canvas and the cards, then the new view is rendered under it and
- * the overlay fades out over `situations.fadeMs` (config.json). Scenes are loaded, compiled and drawn once in the
- * background after the apartment has loaded, so a switch never waits on a download or a shader compile; a scene
- * that is not ready yet counts as "no scene" (the apartment stays) and switches in once it is ready.
+ * the overlay fades out over `situations.fadeMs` (config.json). Scenes load lazily: after the apartment has loaded,
+ * the family actors are loaded, then scenes are fetched, built and compiled one at a time — the scene a card is
+ * asking for first, the rest in idle time (skipped entirely on Save-Data or a 2g/3g connection, where a scene is
+ * fetched only when a card needs it). A scene that is not ready yet counts as "no scene" (the apartment stays) and
+ * switches in once it is ready, so a switch never waits on a download or a shader compile mid-fade.
+ *
+ * Signs (`signs` in the JSON) are drawn at runtime on a CanvasTexture with the page's own fonts (Lalezar, Cairo),
+ * so Arabic is shaped by the browser; no text is baked into geometry.
  */
 type Vec3 = [number, number, number]
+/** A flat sign drawn at runtime: `text` lines (\n splits), centred on `at`, `size` = [width, height] in metres. */
+type SignDef = { text: string; at: Vec3; yaw: number; size: [number, number]; bg: string; fg: string; font?: 'display' | 'body'; border?: string; pitch?: number }
 type SceneDef = {
   background: string
   exposure: number
@@ -28,6 +35,7 @@ type SceneDef = {
   camera: { target: Vec3; from: Vec3; fit: [number, number]; fitTall: number; maxDistance: number; minDistance: number }
   models: { model: string; at: Vec3; yaw: number; size?: number; axis?: 'y' | 'long' }[]
   actor: { member: FamilyName; at: Vec3; yaw: number } | null
+  signs?: SignDef[]
 }
 /** The validated `situations.json`. */
 export type SituationTable = { icons: Record<string, string>; scenes: Record<string, SceneDef> }
@@ -93,6 +101,19 @@ export function parseSituations(raw: unknown, timingRaw: unknown): { table: Situ
       if (mm.size !== undefined) num(mm.size, `${at}.models[${i}].size`, 0.01, 100)
       if (mm.axis !== undefined && mm.axis !== 'y' && mm.axis !== 'long') problems.push(`${at}.models[${i}].axis: 'y' or 'long'`)
     })
+    if (s.signs !== undefined && !Array.isArray(s.signs)) problems.push(`${at}.signs: expected a list`)
+    else (s.signs as unknown[] | undefined)?.forEach((g: unknown, i) => {
+      const sg = obj(g) ? g : {}
+      if (typeof sg.text !== 'string' || !sg.text) problems.push(`${at}.signs[${i}].text: expected text`)
+      vec(sg.at, 3, `${at}.signs[${i}].at`)
+      num(sg.yaw, `${at}.signs[${i}].yaw`)
+      vec(sg.size, 2, `${at}.signs[${i}].size`)
+      color(sg.bg, `${at}.signs[${i}].bg`)
+      color(sg.fg, `${at}.signs[${i}].fg`)
+      if (sg.border !== undefined) color(sg.border, `${at}.signs[${i}].border`)
+      if (sg.pitch !== undefined) num(sg.pitch, `${at}.signs[${i}].pitch`)
+      if (sg.font !== undefined && sg.font !== 'display' && sg.font !== 'body') problems.push(`${at}.signs[${i}].font: 'display' or 'body'`)
+    })
     if (s.actor !== null) {
       const a = obj(s.actor) ? s.actor : {}
       if (typeof a.member !== 'string' || !(a.member in FAMILY_MODELS)) problems.push(`${at}.actor.member: unknown family member ${String(a.member)}`)
@@ -137,6 +158,12 @@ export class Situations {
   private free: Rect = { x: 0, y: 0, w: 1, h: 1 }
   private fades = 0
   private changes: ViewChange[] = []
+  /** Lazy loading: scenes not built yet, whether idle-time loading is allowed, and the loader's state. */
+  private queue: string[] = []
+  private failed = new Set<string>()
+  private background = true
+  private started = false
+  private pumping: Promise<void> | null = null
 
   constructor(private renderer: Renderer, readonly home: Apartment) {
     const parsed = parseSituations(rawTable, contentConfig.situations)
@@ -177,6 +204,8 @@ export class Situations {
     const last = this.changes[this.changes.length - 1]
     if ((last?.to ?? 'apartment') !== to) this.changes.push({ to, requestedAt: performance.now(), shownAt: null })
     this.markShown()
+    // A card wants a scene that is not loaded: fetch it now, ahead of any idle-time loading.
+    if (this.want && this.started && !this.built.has(this.want)) void this.pump()
   }
 
   /** Read-only state for checks: the view on screen, whether a fade runs, ready scenes, fade count and view changes. */
@@ -184,10 +213,13 @@ export class Situations {
     return { view: this.active ?? 'apartment', fading: this.fadeLeft > 0, ready: [...this.built.keys()], fades: this.fades, changes: this.changes }
   }
 
-  /** Loads, builds and compiles every scene in the table, after `preloadDelayMs`. Failed scenes are skipped. */
+  /**
+   * Loads the family actors after `preloadDelayMs`, then starts the lazy scene loader: the scene a card wants first,
+   * every other scene in idle time unless the connection asks to save data. Resolves with the scenes that failed
+   * once the loader goes idle. Failed scenes are skipped.
+   */
   async preload(): Promise<string[]> {
-    const failures: string[] = []
-    if (!this.table) return failures
+    if (!this.table) return []
     await new Promise(resolve => window.setTimeout(resolve, this.timing.preloadDelayMs))
     for (const name of Object.keys(FAMILY_MODELS) as FamilyName[]) {
       try {
@@ -202,15 +234,34 @@ export class Situations {
         console.warn(`Situation actor ${name} unavailable`, err)
       }
     }
-    for (const [id, def] of Object.entries(this.table.scenes)) {
-      try {
-        await this.build(id, def)
-      } catch (err) {
-        console.warn(`Situation scene ${id} failed to load`, err)
-        failures.push(id)
+    this.queue = Object.keys(this.table.scenes)
+    this.background = !saveData()
+    this.started = true
+    await this.pump()
+    return [...this.failed]
+  }
+
+  /** Builds scenes one at a time until nothing is wanted; re-entrant calls join the running loop. */
+  private pump(): Promise<void> {
+    this.pumping ??= (async () => {
+      const table = this.table
+      while (table) {
+        const wanted = this.want && !this.built.has(this.want) && !this.failed.has(this.want) ? this.want : null
+        const next = wanted ?? (this.background ? this.queue.find(id => !this.built.has(id) && !this.failed.has(id)) : undefined)
+        if (!next) break
+        // Idle-time scenes wait for a quiet moment so they never steal frames from the card on screen.
+        if (!wanted) await idle()
+        if (this.built.has(next)) continue
+        try {
+          await this.build(next, table.scenes[next])
+        } catch (err) {
+          console.warn(`Situation scene ${next} failed to load`, err)
+          this.failed.add(next)
+        }
       }
-    }
-    return failures
+      this.pumping = null
+    })()
+    return this.pumping
   }
 
   update(dt: number): void {
@@ -292,6 +343,10 @@ export class Situations {
       pivot.position.set(...m.at)
       pivot.rotation.y = m.yaw
       scene.add(pivot)
+    }
+    if (def.signs?.length) {
+      await fontsReady()
+      for (const sg of def.signs) scene.add(makeSign(sg))
     }
     const slot = new THREE.Group()
     if (def.actor) {
@@ -377,4 +432,75 @@ export class Situations {
     const last = this.changes[this.changes.length - 1]
     if (last && last.shownAt === null && this.fadeLeft <= 0 && (this.active ?? 'apartment') === last.to) last.shownAt = performance.now()
   }
+}
+
+/** True when the browser asks to save data or reports a slow connection: scenes then load only on demand. */
+function saveData(): boolean {
+  const c = (navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+  return !!c && (c.saveData === true || /(^|-)(2g|3g)$/.test(c.effectiveType ?? ''))
+}
+
+/** Resolves at the next idle moment (or after a short pause where requestIdleCallback is missing). */
+function idle(): Promise<void> {
+  return new Promise(resolve => {
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o: { timeout: number }) => number }).requestIdleCallback
+    if (ric) ric(() => resolve(), { timeout: 1500 })
+    else window.setTimeout(resolve, 300)
+  })
+}
+
+let fontsLoading: Promise<unknown> | null = null
+/** Waits (at most 3 s) for the sign fonts, so Arabic is never drawn in a fallback face. */
+function fontsReady(): Promise<unknown> {
+  fontsLoading ??= Promise.race([
+    Promise.all([document.fonts.load('64px Lalezar', 'ابت'), document.fonts.load('700 64px Cairo', 'ابت')]).catch(() => null),
+    new Promise(r => window.setTimeout(r, 3000)),
+  ])
+  return fontsLoading
+}
+
+/**
+ * Draws a sign on a CanvasTexture: rounded board in `bg`, optional border, text lines in `fg`, shaped right to left by
+ * the browser. The plane is lit softly (a little self-glow) so it reads in shade without blowing out in the sun.
+ */
+export function makeSign(sg: SignDef): THREE.Mesh {
+  const [w, h] = sg.size
+  const ppm = Math.min(256, 1024 / Math.max(w, h))
+  const cw = Math.max(16, Math.round(w * ppm))
+  const ch = Math.max(16, Math.round(h * ppm))
+  const canvas = document.createElement('canvas')
+  canvas.width = cw
+  canvas.height = ch
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    const r = Math.min(cw, ch) * 0.12
+    ctx.fillStyle = sg.border ?? sg.bg
+    ctx.beginPath(); ctx.roundRect(0, 0, cw, ch, r); ctx.fill()
+    if (sg.border) {
+      const b = Math.min(cw, ch) * 0.07
+      ctx.fillStyle = sg.bg
+      ctx.beginPath(); ctx.roundRect(b, b, cw - 2 * b, ch - 2 * b, Math.max(1, r - b)); ctx.fill()
+    }
+    const lines = sg.text.split('\n')
+    const family = sg.font === 'body' ? '800 {px}px Cairo, system-ui, sans-serif' : '{px}px Lalezar, Cairo, system-ui, sans-serif'
+    let px = (ch * 0.72) / lines.length
+    ctx.direction = 'rtl'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.font = family.replace('{px}', String(px))
+    const widest = Math.max(...lines.map(l => ctx.measureText(l).width))
+    if (widest > cw * 0.86) { px *= (cw * 0.86) / widest; ctx.font = family.replace('{px}', String(px)) }
+    ctx.fillStyle = sg.fg
+    const step = ch / lines.length
+    lines.forEach((l, i) => ctx.fillText(l, cw / 2, step * (i + 0.5) + px * 0.06))
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 4
+  const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, metalness: 0, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.3, transparent: true, alphaTest: 0.5 })
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat)
+  mesh.position.set(...sg.at)
+  mesh.rotation.set(sg.pitch ?? 0, sg.yaw, 0, 'YXZ')
+  mesh.receiveShadow = true
+  return mesh
 }
