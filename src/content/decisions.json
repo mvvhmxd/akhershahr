@@ -258,7 +258,7 @@
       { "id": "call", "label": { "ar": "تليفون", "en": "A phone call" }, "show": ["morale"], "effects": { "morale": -4 }, "note": { "ar": "عمتك قالت 'تليفون؟'. كلمة واحدة بس.", "en": "Your aunt said 'a phone call?' Just that." } },
       { "id": "alone", "label": { "ar": "محمود يروح لوحده بعد الشغل", "en": "Mahmoud goes alone after work" }, "cost": "villageAlone", "show": ["health"], "effects": { "health": -3 } }
     ] },
-  { "id": "D32", "kind": "decision", "icon": "coin", "who": "mahmoud", "when": { "workday": true },
+  { "id": "D32", "kind": "decision", "icon": "briefcase", "who": "mahmoud", "when": { "workday": true },
     "title": { "ar": "هدية مولود الزميل", "en": "Coworker's baby collection" },
     "text": { "ar": "زميل محمود جاب بيبي. الظرف بيلف على المكاتب وعليه الأسامي والمبالغ. الشفافية دي قاسية.", "en": "A coworker had a baby. An envelope is going around with everyone's names and amounts on it. Brutal transparency." },
     "options": [

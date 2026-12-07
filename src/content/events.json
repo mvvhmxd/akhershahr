@@ -116,7 +116,7 @@
       { "id": "candles", "label": { "ar": "شمع", "en": "Candles" }, "cost": "candles", "show": ["education"], "effects": { "education": -3 } },
       { "id": "cousin", "label": { "ar": "يذاكر عند ابن عمه", "en": "Study at his cousin's" }, "show": ["morale"], "effects": { "morale": -2 } }
     ] },
-  { "id": "S13", "kind": "shock", "icon": "phone", "who": "mahmoud", "chance": 0.02,
+  { "id": "S13", "kind": "shock", "icon": "microbus", "who": "mahmoud", "chance": 0.02,
     "title": { "ar": "الموبايل اتسرق", "en": "Phone stolen" },
     "text": { "ar": "موبايل محمود اتسرق في الميكروباص. الحرامي ساب له الجراب، كنوع من الذوق.", "en": "Mahmoud's phone was stolen on the microbus. The thief left the case, as a courtesy." },
     "options": [
