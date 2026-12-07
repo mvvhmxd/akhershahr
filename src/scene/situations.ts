@@ -38,7 +38,8 @@ type SceneDef = {
   signs?: SignDef[]
 }
 /** The validated `situations.json`. */
-export type SituationTable = { icons: Record<string, string>; scenes: Record<string, SceneDef> }
+/** `cards` overrides the icon for one card id: a scene id, or 'apartment' to stay home. */
+export type SituationTable = { icons: Record<string, string>; cards?: Record<string, string>; scenes: Record<string, SceneDef> }
 type Timing = { fadeMs: number; preloadDelayMs: number }
 
 /**
@@ -66,6 +67,10 @@ export function parseSituations(raw: unknown, timingRaw: unknown): { table: Situ
   const scenes = obj(r.scenes) ? r.scenes : {}
   for (const [icon, id] of Object.entries(obj(r.icons) ? r.icons : {})) {
     if (typeof id !== 'string' || !obj(scenes[id])) problems.push(`situations.icons.${icon}: unknown scene ${String(id)}`)
+  }
+  if (r.cards !== undefined && !obj(r.cards)) problems.push('situations.cards: expected an object')
+  for (const [card, id] of Object.entries(obj(r.cards) ? r.cards : {})) {
+    if (typeof id !== 'string' || (id !== 'apartment' && !obj(scenes[id]))) problems.push(`situations.cards.${card}: unknown scene ${String(id)}`)
   }
   for (const [id, s] of Object.entries(scenes)) {
     const at = `situations.scenes.${id}`
@@ -197,8 +202,9 @@ export class Situations {
    * The card on show (its icon and who it is about), or null off the card screen. A mapped icon moves the view to
    * its scene; anything else returns to the apartment. The same scene twice in a row does not fade.
    */
-  setSituation(icon: string | null, who: Member | null): void {
-    this.want = (icon && this.table?.icons[icon]) || null
+  setSituation(icon: string | null, who: Member | null, cardId: string | null = null): void {
+    const byCard = cardId ? this.table?.cards?.[cardId] : undefined
+    this.want = byCard !== undefined ? (byCard === 'apartment' ? null : byCard) : (icon && this.table?.icons[icon]) || null
     this.who = who
     const to = this.want ?? 'apartment'
     const last = this.changes[this.changes.length - 1]

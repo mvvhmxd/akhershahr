@@ -25,7 +25,7 @@ export type SceneHooks = {
   react(who: Member, kind: Reaction): void
   setFreeRect(rect: { x: number; y: number; w: number; h: number }): void
   /** The card on show (icon, who it is about) or null: a mapped icon moves the view into its situation scene (story 005). */
-  setSituation(icon: string | null, who: Member | null): void
+  setSituation(icon: string | null, who: Member | null, cardId?: string | null): void
 }
 
 type Screen = 'join' | 'wait' | 'title' | 'multi' | 'morning' | 'card' | 'note' | 'evening' | 'end' | 'menu' | 'credits'
@@ -744,7 +744,7 @@ export class App {
     // Only the card screen moves the view; the note after a choice and every other screen are back home.
     // A borrow card keeps the scene of the card that needed the money, so the view does not bounce home and back.
     const scened = card?.kind === 'borrow' && s.pending ? cardById(content, s.pending.card) : card
-    sc.setSituation(screen === 'card' && scened ? scened.icon : null, scened?.who ?? null)
+    sc.setSituation(screen === 'card' && scened ? scened.icon : null, scened?.who ?? null, screen === 'card' && scened ? scened.id : null)
   }
 
   /** Tells the scene where the room is visible: the largest band of the viewport not under the sheet or HUD. */

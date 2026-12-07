@@ -1,5 +1,5 @@
 {
-  "source": "Story 005 situation scenes. 'icons' maps a card's icon to a scene id; a card whose icon is not listed stays in the apartment. Each scene lists its models (path under assets/models/ without .glb; 'size' re-fits a model to that height ('y') or longest side ('long'), omitted = authored size in metres), the camera (look at 'target' along the line from 'from'; 'fit' = metres [wide, high] kept in view above the card, 'fitTall' replaces the width on portrait gaps), the light, and an 'actor' slot: the card's family member stands there, or 'member' when the card is about the whole family. Yaw is radians, 0 = facing the camera side (+Z). Adding a scene or an icon here needs no code change.",
+  "source": "Story 005 situation scenes. 'icons' maps a card's icon to a scene id; a card whose icon is not listed stays in the apartment. Each scene lists its models (path under assets/models/ without .glb; 'size' re-fits a model to that height ('y') or longest side ('long'), omitted = authored size in metres), the camera (look at 'target' along the line from 'from'; 'fit' = metres [wide, high] kept in view above the card, 'fitTall' replaces the width on portrait gaps), the light, and an 'actor' slot: the card's family member stands there, or 'member' when the card is about the whole family. Yaw is radians, 0 = facing the camera side (+Z). Adding a scene or an icon here needs no code change. 'cards' overrides the icon for single cards (card id → scene id, or 'apartment' to stay home) where the icon's scene does not fit the story.",
   "icons": {
     "microbus": "microbus",
     "fuel": "microbus",
@@ -30,6 +30,29 @@
     "tv": "repair_shop",
     "ball": "street_football",
     "boat": "nile_felucca"
+  },
+  "cards": {
+    "D07": "apartment",
+    "D31": "microbus",
+    "D37": "apartment",
+    "Z_MORALE": "apartment",
+    "D45": "ahwa",
+    "D27": "apartment",
+    "D28": "stairwell",
+    "S15": "stairwell",
+    "D26": "kiosk",
+    "D35": "apartment",
+    "D36": "kiosk",
+    "D39": "repair_shop",
+    "D41": "apartment",
+    "D40": "apartment",
+    "S18": "apartment",
+    "S19": "apartment",
+    "S05": "market",
+    "D42": "apartment",
+    "S40H": "apartment",
+    "S40P": "apartment",
+    "D44": "apartment"
   },
   "scenes": {
     "market": {

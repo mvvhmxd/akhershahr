@@ -368,7 +368,7 @@
       { "id": "home", "label": { "ar": "حنان تعملها في البيت", "en": "Hanan bakes one" }, "cost": "cakeHome", "show": ["morale"], "effects": { "morale": 4, "tags": ["hananBusy"] }, "note": { "ar": "إلسا طلعت شبه خالتو سعاد. مريم مبسوطة أوي.", "en": "Elsa came out looking like Aunt Soad. Mariam is thrilled." } },
       { "id": "later", "label": { "ar": "نأجلها لأول الشهر", "en": "Postpone it to payday" }, "show": ["morale"], "effects": { "morale": -8 } }
     ] },
-  { "id": "D45", "kind": "decision", "icon": "ball", "who": "mahmoud",
+  { "id": "D45", "kind": "decision", "icon": "people", "who": "mahmoud",
     "title": { "ar": "قعدة القهوة", "en": "A night at the café" },
     "text": { "ar": "الصحاب على القهوة الليلة. محمود ماقعدش معاهم من ٣ أسابيع وبدأوا يسألوا عليه في الجروب بالاسم الثلاثي.", "en": "The guys are at the café tonight. Mahmoud hasn't joined in three weeks and they've started asking for him by his full name." },
     "options": [
