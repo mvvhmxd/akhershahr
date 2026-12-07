@@ -18,7 +18,7 @@ ceiling (the loudest file, toolbox.mp3, peaks at -1.3 dBFS). Changes were made t
 
 | File | Used for (scene id) | Freesound | Title | Author | Licence | Section used |
 |---|---|---|---|---|---|---|
-| `home.mp3` | home apartment, title and menu screens | [472807](https://freesound.org/s/472807/) | cairo_ambience2.wav | wjoojoo | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 1:55–2:37, also low-passed at 2.5 kHz |
+| `home.mp3` | home apartment, title and menu screens | [844399](https://freesound.org/s/844399/) | Residential Morning Ambience in Al-Tireh, Ramallah | sounds_from_palestine | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 0:20–1:02, also low-passed at 5 kHz, -32 LUFS (no call to prayer: recorded 10:20 AM) |
 | `market.mp3` | market | [683118](https://freesound.org/s/683118/) | Attaba squares' street vendors - Cairo | AhmadAiuby | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 0:27–1:09 |
 | `bazaar.mp3` | bread_line | [511005](https://freesound.org/s/511005/) | Khan El Khalili bazaar .wav | 3bagbrew | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 2:27–3:09 |
 | `traffic.mp3` | microbus | [869029](https://freesound.org/s/869029/) | Stuck_In_Traffic_Cairo_Egypt | SignatureSoundsOrg | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 0:06–0:46 |
@@ -47,6 +47,6 @@ ceiling (the loudest file, toolbox.mp3, peaks at -1.3 dBFS). Changes were made t
 
 ## Attribution line (for an in-game or store credits screen)
 
-Ambience from Freesound: "cairo_ambience2.wav" by wjoojoo, "Post Office.wav" by theplax, "Kaupan ovi, kello"
+Ambience from Freesound: "Post Office.wav" by theplax, "Kaupan ovi, kello"
 by YleArkisto, "Hammering in the Back of Automotive Shop" by j_soundeffects and "Fellouqua" by CyWeb (CC BY 4.0);
 "morrocan_kids_003.wav" by Gvido (CC BY 3.0); other sounds CC0. All edited (cut, mono, loudness-normalised).

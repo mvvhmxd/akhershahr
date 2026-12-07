@@ -1,7 +1,6 @@
 {
   "source": "In-game credits screen (menu > Credits). 'attributed' lists every CC BY recording, whose licence requires credit; keep it in step with assets/audio/CREDITS.md. Everything else third-party is CC0 and credited by the 'thanks' lines.",
   "attributed": [
-    { "title": "cairo_ambience2.wav", "author": "wjoojoo", "licence": "CC BY 4.0", "url": "https://freesound.org/s/472807/" },
     { "title": "Post Office.wav", "author": "theplax", "licence": "CC BY 4.0", "url": "https://freesound.org/s/624908/" },
     { "title": "Kaupan ovi, kello", "author": "YleArkisto", "licence": "CC BY 4.0", "url": "https://freesound.org/s/338056/" },
     { "title": "Hammering in the Back of Automotive Shop", "author": "j_soundeffects", "licence": "CC BY 4.0", "url": "https://freesound.org/s/863978/" },
