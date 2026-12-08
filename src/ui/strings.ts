@@ -30,6 +30,7 @@ export const UI = {
   peekHide: { ar: 'شوف المشهد', en: 'See the scene' },
   peekShow: { ar: 'رجّع الكارت', en: 'Back to the card' },
   multiplayer: { ar: 'لعب جماعي', en: 'Multiplayer' },
+  upToPlayers: { ar: 'لحد {n} لعيبة', en: 'up to {n} players' },
   multiHint: { ar: 'ادخل بكود الأوضة اللي على الشاشة الكبيرة، أو افتح أوضة من الجهاز ده.', en: 'Join with the code on the big screen, or open a room from this device.' },
   roomCodeLabel: { ar: 'كود الأوضة (٤ حروف)', en: 'Room code (4 letters)' },
   roomCodeBad: { ar: 'الكود ٤ حروف إنجليزي، زي KQRT.', en: 'The code is 4 letters, like KQRT.' },

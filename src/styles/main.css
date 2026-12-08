@@ -10,6 +10,8 @@
   --red: #c8402f;
   --amber: #d98a1f;
   --blue: #3b7dd8;
+  --sign: #1d4f91;
+  --taxi: #f2c14e;
   --display: 'Lalezar', 'Cairo', system-ui, sans-serif;
   --body: 'Cairo', system-ui, 'Segoe UI', Tahoma, sans-serif;
   --radius: 18px;
@@ -23,7 +25,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1c1a24; }
 body { font-family: var(--body); color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
 html[lang='en'] { --display: 'Cairo', system-ui, sans-serif; }
 button { font: inherit; color: inherit; cursor: pointer; }
-button:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+button:focus-visible, a:focus-visible { outline: 4px solid var(--taxi); outline-offset: 2px; }
 
 #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 /* Story 005: snapshot of the previous view, faded out over the new one when the view changes scene. */
@@ -91,6 +93,8 @@ html[lang='en'] .money-num { font-weight: 900; }
   background-image: radial-gradient(rgba(43, 38, 34, 0.035) 1px, transparent 1px); background-size: 6px 6px;
 }
 .sheet:empty { display: none; }
+/* Torn-from-a-notebook top edge. */
+.sheet::before { content: ''; display: block; margin: -6px 22px 10px; border-top: 3px dashed rgba(43, 38, 34, 0.28); }
 .sheet.enter { animation: rise 0.32s cubic-bezier(.2, .9, .3, 1.1); }
 @keyframes rise { from { transform: translateY(24px); opacity: 0 } }
 .sheet-title { margin: 0; font-family: var(--display); font-weight: 400; font-size: 28px; line-height: 1.2; }
@@ -103,7 +107,8 @@ html[lang='en'] .sheet-title, html[lang='en'] .card-title, html[lang='en'] .big-
   box-shadow: 0 4px 0 var(--ink); transition: transform 0.08s, box-shadow 0.08s;
 }
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
-.btn.primary { background: var(--money); color: #fff; }
+.btn.primary { background: var(--money); color: #fff; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.28), 0 4px 0 var(--ink); }
+.btn.primary:active { box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.28), 0 1px 0 var(--ink); }
 .btn.primary:hover { background: #10b062; }
 .btn.ghost { background: transparent; box-shadow: none; border-color: rgba(43, 38, 34, 0.35); }
 .btn small { font-weight: 600; opacity: 0.85; font-size: 13px; }
@@ -158,7 +163,11 @@ html[lang='en'] .wallet b { font-weight: 900; }
 .card-borrow .card-icon { background: #fbe9b7; }
 .card-tags { display: flex; gap: 6px; flex-wrap: wrap; }
 .kind, .who { font-size: 12.5px; font-weight: 800; padding: 1px 9px; border-radius: 999px; border: 2px solid var(--ink); }
-.who { background: #fff; }
+.who { background: var(--sign); color: #fff; }
+.cal-chip { display: inline-flex; flex-direction: column; width: 26px; height: 26px; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; background: #fffdf8; font-size: 12px; font-weight: 900; line-height: 1; color: var(--red); }
+.cal-chip i { height: 6px; flex: none; background: var(--red); border-bottom: 1.5px solid var(--ink); }
+.cal-chip b { flex: 1; display: grid; place-items: center; }
+.pill { display: inline-block; margin-inline-start: 4px; padding: 1px 9px; border-radius: 999px; background: var(--sign); color: #fff; font-size: 12.5px; font-weight: 800; opacity: 1 !important; }
 .card-ai-tag { font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 2px dashed var(--ink-soft); color: var(--ink-soft); background: var(--paper-2); }
 .card-shock .kind { background: var(--red); color: #fff; }
 .card-good .kind { background: var(--money); color: #fff; }
@@ -174,12 +183,13 @@ html[lang='en'] .wallet b { font-weight: 900; }
 .opt:hover:not([disabled]) { background: #fffaf0; }
 .opt:active:not([disabled]) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 .opt[disabled] { opacity: 0.45; cursor: not-allowed; }
-.opt-key { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--paper-2); font-size: 13px; font-weight: 800; margin-top: 1px; }
+.opt-key { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--taxi); border: 2px solid var(--ink); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15); font-size: 13px; font-weight: 900; margin-top: 1px; }
 .opt-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .opt-label { font-size: 16.5px; font-weight: 700; line-height: 1.5; }
 .opt-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .chip { display: inline-flex; align-items: center; font-size: 14px; font-weight: 800; padding: 2px 9px; border-radius: 9px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.chip.cost { background: #fbe0da; color: #9d2a1c; }
+.chip.cost { position: relative; background: var(--red); color: #fff; border-radius: 4px 9px 9px 4px; padding-inline-start: 19px; }
+.chip.cost::before { content: ''; position: absolute; inset-inline-start: 6px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: #fff; }
 .chip.gain { background: #d4f2df; color: var(--money-dark); }
 .chip.free, .chip.daily { background: var(--paper-2); color: var(--ink-soft); }
 .chip.warn { background: #fde7bf; color: #8a4b05; font-size: 12.5px; }
@@ -299,7 +309,7 @@ html[lang='en'] .score-head b { font-weight: 900; }
 .join-form { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .field-label { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
 .field { min-height: 54px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: 16px; background: #fff; font: inherit; font-size: 18px; font-weight: 700; color: var(--ink); }
-.field:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.field:focus-visible { outline: 4px solid var(--taxi); outline-offset: 2px; }
 .room-error { margin: 10px 0 0; color: var(--red); font-weight: 700; font-size: 14px; }
 .floor-badge { display: inline-block; margin: 8px 0 0; padding: 4px 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--mint); font-weight: 800; }
 .room-count { margin: 10px 0 0; font-size: 13px; color: var(--ink-soft); }

@@ -944,7 +944,7 @@ export class App {
     if (inProgress) buttons.push(`<button class="btn primary" data-act="continue" data-primary>${esc(t('continue', L))} <small>${esc(t('dayOf', L, { d: s!.day, n: content.config.month.days }))}</small></button>`)
     if (seedOffer) buttons.push(`<button class="btn ${inProgress ? '' : 'primary'}" data-act="seed" data-seed="${this.urlSeed}" ${inProgress ? '' : 'data-primary'}>${esc(t('playSeed', L))} <small dir="ltr">#${this.urlSeed}</small></button>`)
     buttons.push(`<button class="btn ${inProgress || seedOffer ? 'ghost' : 'primary'}" data-act="new" ${inProgress || seedOffer ? '' : 'data-primary'}>${esc(t('singlePlayer', L))} <small>${esc(t('newMonth', L))}</small></button>`)
-    buttons.push(`<button class="btn ${inProgress || seedOffer ? 'ghost' : ''}" data-act="multi">${esc(t('multiplayer', L))}</button>`)
+    buttons.push(`<button class="btn ${inProgress || seedOffer ? 'ghost' : ''}" data-act="multi">${esc(t('multiplayer', L))} <small class="pill">${esc(t('upToPlayers', L, { n: num(8, L) }))}</small></button>`)
     const best = this.save.best !== null ? `<p class="best">${L === 'ar' ? 'أحسن شهر ليك' : 'Your best month'}: <b>${money(this.save.best, L, true)}</b></p>` : ''
     return `
       <div class="title-top">
@@ -1054,7 +1054,7 @@ export class App {
         <div class="card-head">
           <div class="card-icon">${icon(v.icon, 42)}</div>
           <div class="card-head-text">
-            <div class="card-tags">${kind ? `<span class="kind">${esc(kind[L])}</span>` : ''}<span class="who">${esc(who[L])}</span>${v.aiGenerated ? `<span class="card-ai-tag">${esc(t('aiTag', L))}</span>` : ''}</div>
+            <div class="card-tags"><span class="cal-chip" title="${esc(t('dayOf', L, { d: s.day, n: content.config.month.days }))}"><i></i><b>${num(s.day, L)}</b></span>${kind ? `<span class="kind">${esc(kind[L])}</span>` : ''}<span class="who">${esc(who[L])}</span>${v.aiGenerated ? `<span class="card-ai-tag">${esc(t('aiTag', L))}</span>` : ''}</div>
             <h2 class="card-title">${this.tx(v.title, v.vars)}</h2>
           </div>
         </div>
