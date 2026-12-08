@@ -10,10 +10,24 @@ import { App } from './ui/app'
 import { t } from './ui/strings'
 
 const boot = document.getElementById('boot')!
-const bar = boot.querySelector<HTMLElement>('.boot-bar i')!
+const page = boot.querySelector<HTMLElement>('.boot-page')!
+const dayEl = boot.querySelector<HTMLElement>('.boot-day')!
+const ticks = [...boot.querySelectorAll<HTMLElement>('.boot-ticks i')]
 const retry = boot.querySelector<HTMLButtonElement>('button')!
 retry.addEventListener('click', () => location.reload())
-const progress = (p: number) => { bar.style.width = `${Math.round(10 + p * 90)}%` }
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩'
+/** The boot calendar tears pages from 1 to 30 as loading moves; 15 ticks fill under it. */
+const progress = (p: number) => {
+  const day = Math.max(1, Math.min(30, Math.round(p * 30)))
+  const text = String(day).replace(/\d/g, d => AR_DIGITS[+d])
+  if (dayEl.textContent !== text) {
+    dayEl.textContent = text
+    page.classList.remove('flip')
+    void page.offsetWidth
+    page.classList.add('flip')
+  }
+  ticks.forEach((tk, i) => tk.classList.toggle('on', i < Math.round(p * ticks.length)))
+}
 
 /** Fonts come from the stable asset table; the game still starts with system fonts if they fail. */
 async function loadFonts(): Promise<void> {
@@ -133,5 +147,5 @@ async function start(): Promise<void> {
 start().catch(err => {
   console.error(err)
   retry.hidden = false
-  boot.querySelector('p')!.textContent = `${String((err as Error)?.message ?? err).replace(/[<>&]/g, '')}`
+  boot.querySelector('.boot-msg')!.textContent = `${String((err as Error)?.message ?? err).replace(/[<>&]/g, '')}`
 })

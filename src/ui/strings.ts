@@ -130,7 +130,7 @@ export const UI = {
   scoreTotal: { ar: 'المجموع', en: 'Total' },
   scoreRent: { ar: 'الإيجار مندفعش: الشهر ده ترتيبه تحت أي شهر كمل للآخر.', en: 'Rent went unpaid: this month ranks below every month that made it to payday.' },
   scoreUnranked: { ar: 'شهر متعدّل: النقط مش داخلة الترتيب.', en: 'Tuned run: this score is not ranked.' },
-  loading: { ar: 'بنفتح باب الشقة…', en: 'Opening the flat…' },
+  loading: { ar: 'بنقلب في النتيجة…', en: 'Flipping the calendar…' },
   retry: { ar: 'حاول تاني', en: 'Retry' },
   loadFailed: { ar: 'التحميل وقف. النت غالبًا.', en: 'Loading stopped. Probably the internet.' },
   no3d: { ar: 'الشقة الـ3D مش شغالة على الجهاز ده، بس اللعبة شغالة عادي.', en: 'The 3D flat cannot run on this device, but the game works fine.' },

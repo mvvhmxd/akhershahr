@@ -118,7 +118,15 @@ html[lang='en'] .sheet-title, html[lang='en'] .card-title, html[lang='en'] .big-
 .title-art { display: flex; justify-content: center; gap: 8px; margin-top: -4px; }
 .logo { margin: 0; text-align: center; font-family: var(--display); font-weight: 400; font-size: clamp(54px, 15vw, 78px); line-height: 1.1; }
 html[lang='en'] .logo { font-weight: 900; font-size: clamp(40px, 11vw, 58px); }
-.logo::after { content: ''; display: block; width: 120px; height: 7px; margin: 2px auto 0; border-radius: 6px; background: var(--money); }
+.logo::after { content: ''; display: block; width: 150px; margin: 4px auto 0; border-top: 3px dashed var(--ink); opacity: 0.55; }
+/* Logo A: the wall calendar's last page. */
+.cal-badge { display: inline-flex; flex-direction: column; width: 64px; height: 64px; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 15px;
+  background: #fffdf8; overflow: hidden; box-shadow: 0 4px 0 var(--ink); }
+.cal-badge i { height: 17px; flex: none; background: var(--red); border-bottom: 3px solid var(--ink); }
+.cal-badge b { flex: 1; display: grid; place-items: center; font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1; color: var(--red); }
+.load-ticks { display: grid; grid-template-columns: repeat(15, 1fr); gap: 3px; width: min(240px, 70%); margin: 6px auto 0; }
+.load-ticks i { height: 7px; border-radius: 3px; background: var(--concrete); transition: background 0.2s; }
+.load-ticks i.on { background: var(--red); }
 .tagline { text-align: center; font-weight: 800; font-size: 17px; margin: 8px 0 10px; }
 .intro, .how { font-size: 15.5px; line-height: 1.7; margin: 0 0 8px; color: #3b342e; }
 .how { color: var(--ink-soft); font-size: 14px; }
@@ -303,7 +311,8 @@ body.host #ui { display: none; }
 .host { position: fixed; inset: 0; pointer-events: none; font-size: clamp(14px, 2vh, 24px); color: var(--ink); }
 .host button { pointer-events: auto; }
 .host-top { position: absolute; top: 2.2vh; inset-inline-end: 1.6vw; display: flex; align-items: center; gap: 0.8em; pointer-events: auto; }
-.host-brand { font-family: var(--display); font-size: 1.7em; color: var(--paper); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); }
+.host-brand { font-family: var(--display); font-size: 1.7em; color: var(--paper); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); display: inline-flex; align-items: center; gap: 0.35em; }
+.host-brand::after { content: '٣٠'; font-size: 0.62em; line-height: 1.3; padding: 0 0.35em; border-radius: 0.25em; background: var(--red); color: #fff; text-shadow: none; }
 .host-link { font-size: 0.8em; font-weight: 700; color: #ffd9a0; }
 .host-top .lang-btn { background: var(--paper); height: 2.1em; font-size: 0.85em; }
 .host-panel { position: absolute; top: 3vh; bottom: 3vh; inset-inline-start: 1.6vw; width: calc(40vw - 3.2vw); display: flex; flex-direction: column; gap: 0.9vh;
@@ -490,7 +499,9 @@ html[lang='en'] .host-winner b { font-weight: 900; }
   .room-reading { margin: 8px 0 0; text-align: center; font-weight: 700; color: var(--ink-soft); }
   /* Title on a phone: everything, Start button included, fits without scrolling the sheet. */
   .sheet.scr-title { max-height: 88dvh; padding-top: 10px; }
-  .scr-title .title-art svg { width: 40px; height: 40px; }
+  .scr-title .cal-badge { width: 48px; height: 48px; border-radius: 12px; }
+  .scr-title .cal-badge i { height: 13px; }
+  .scr-title .cal-badge b { font-size: 24px; }
   .scr-title .logo { font-size: clamp(44px, 12vw, 60px); line-height: 1.05; }
   .scr-title .intro { font-size: 15px; line-height: 1.6; margin: 6px 0; }
   .scr-title .how { font-size: 13.5px; margin: 4px 0; }

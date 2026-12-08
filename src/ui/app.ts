@@ -53,6 +53,7 @@ export class App {
   private tickTimer = 0
   private urlSeed: number | null
   private loadText = ''
+  private loadFrac = 0
   private loadFailed = false
   private toastTimer = 0
   private busy = false
@@ -285,6 +286,7 @@ export class App {
 
   setLoading(done: number, total: number, failed: boolean): void {
     this.loadFailed = failed
+    this.loadFrac = total > 0 ? done / total : 1
     this.loadText = done >= total ? '' : `${t('loading', this.lang)} ${num(Math.round((done / total) * 100), this.lang)}٪`
     if (this.lang === 'en' && this.loadText) this.loadText = `${t('loading', 'en')} ${Math.round((done / total) * 100)}%`
     const slot = this.el.sheet.querySelector('.load-slot')
@@ -927,7 +929,10 @@ export class App {
     if (this.loadFailed) {
       return `<p class="load-line warn">${esc(t('loadFailed', this.lang))} <button class="link-btn" data-act="retry-load">${esc(t('retry', this.lang))}</button></p>`
     }
-    return this.loadText ? `<p class="load-line">${esc(this.loadText)}</p>` : ''
+    if (!this.loadText) return ''
+    const on = Math.round(this.loadFrac * 15)
+    const ticks = Array.from({ length: 15 }, (_, i) => `<i${i < on ? ' class="on"' : ''}></i>`).join('')
+    return `<p class="load-line">${esc(this.loadText)}</p><div class="load-ticks" aria-hidden="true">${ticks}</div>`
   }
 
   private titleHtml(): string {
@@ -946,7 +951,7 @@ export class App {
         <button class="icon-btn lang-btn" data-act="lang">${esc(t('language', L))}</button>
         <button class="icon-btn" data-act="mute">${icon(this.save.muted ? 'mute' : 'sound', 26, t('sound', L))}</button>
       </div>
-      <div class="title-art">${icon('microbus', 64)}${icon('ration', 52)}${icon('meter', 52)}</div>
+      <div class="title-art" aria-hidden="true"><span class="cal-badge"><i></i><b>${L === 'ar' ? '٣٠' : '30'}</b></span></div>
       <h1 class="logo">${esc(t('title', L))}</h1>
       <p class="tagline">${esc(t('tagline', L))}</p>
       <p class="intro">${esc(t('intro', L, { salary: CONFIG.run.salary }))}</p>

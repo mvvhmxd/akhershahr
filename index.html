@@ -9,24 +9,38 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <style>
       html, body { margin: 0; height: 100%; background: #2b2622; }
-      .boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-        background: #ebe4d6; color: #2b2622; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; z-index: 50; transition: opacity .4s; }
-      .boot h1 { margin: 6px 0 0; font-size: 44px; }
-      .boot p { margin: 0; opacity: .7; }
-      .boot-bar { width: 200px; height: 8px; border-radius: 8px; background: #cfc6b6; overflow: hidden; margin-top: 14px; }
-      .boot-bar i { display: block; height: 100%; width: 10%; background: #13a35a; transition: width .3s; }
+      .boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 24px;
+        background: #f6f2ea; color: #2b2622; font-family: 'Cairo', system-ui, 'Segoe UI', Tahoma, sans-serif; z-index: 50; transition: opacity .4s; }
+      .boot-cal { position: relative; width: 168px; height: 196px; margin-bottom: 18px; }
+      .boot-cal::before { content: ''; position: absolute; inset: 12px 0 0; background: #ece5d8; border: 3px solid #2b2622; border-radius: 12px; }
+      .boot-page { position: absolute; inset: 0 0 12px; background: #fffdf8; border: 3px solid #2b2622; border-radius: 12px; box-shadow: 0 5px 0 #2b2622;
+        overflow: hidden; text-align: center; transform-origin: 50% 0; }
+      .boot-page.flip { animation: boot-flip .32s ease-out; }
+      @keyframes boot-flip { from { transform: rotateX(-70deg); opacity: .4 } }
+      .boot-band { height: 32px; background: #c8402f; border-bottom: 3px solid #2b2622; display: flex; justify-content: center; align-items: center; gap: 50px; }
+      .boot-band i { width: 10px; height: 10px; border-radius: 50%; background: #2b2622; }
+      .boot-page small { display: block; font-size: 12px; font-weight: 800; color: #5a524a; margin-top: 6px; }
+      .boot-day { display: block; font-family: 'Lalezar', system-ui, sans-serif; font-weight: 700; font-size: 84px; line-height: 1; color: #c8402f; margin-top: -2px; }
+      .boot h1 { margin: 0; font-family: 'Lalezar', system-ui, sans-serif; font-weight: 700; font-size: 42px; line-height: 1.15; }
+      .boot p { margin: 0; color: #5a524a; font-weight: 700; font-size: 14px; }
+      .boot-ticks { display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px; width: min(280px, 80vw); margin-top: 14px; }
+      .boot-ticks i { height: 9px; border-radius: 3px; background: #d6cdbd; transition: background .2s; }
+      .boot-ticks i.on { background: #c8402f; }
       .boot button { margin-top: 12px; font: inherit; padding: 10px 18px; border-radius: 12px; border: 2px solid #2b2622; background: #fff; }
       .boot.done { opacity: 0; pointer-events: none; }
+      @media (prefers-reduced-motion: reduce) { .boot-page.flip { animation: none; } }
     </style>
   </head>
   <body>
     <canvas id="game" aria-hidden="true"></canvas>
     <div id="ui"></div>
     <div id="boot" class="boot">
-      <img src="./favicon.svg" alt="" width="76" height="76" />
+      <div class="boot-cal" aria-hidden="true">
+        <div class="boot-page"><div class="boot-band"><i></i><i></i></div><small>نوفمبر</small><span class="boot-day">١</span><small>من ٣٠</small></div>
+      </div>
       <h1>آخر الشهر</h1>
-      <p>End of the Month</p>
-      <div class="boot-bar"><i></i></div>
+      <p class="boot-msg">بنقلب في النتيجة… · End of the Month</p>
+      <div class="boot-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <button type="button" hidden>حاول تاني · Retry</button>
     </div>
     <script type="module" src="/src/main.ts"></script>
