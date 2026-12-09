@@ -1,78 +1,150 @@
 # آخر الشهر · End of the Month
 
-A short 3D browser game about one Cairo household making one salary last 30 days. You run the
-money of Mahmoud's family in Shubra through November 2026: one salary on day 1, prices that move,
-and 1 to 3 everyday choices per day. Egyptian Arabic by default (RTL) with an English toggle.
-Static site, no backend. All game content lives in JSON under `src/content/`.
+![End of the Month](docs/screenshots/hero.jpg)
+
+One salary. Thirty days. One family in Shubra, Cairo. You run the household money of Mahmoud, Hanan, their two kids and Teta through November 2026. The pay arrives on day 1, prices move during the month, and every day brings one to three choices with no right answer: meat or lentils, the tutor or the electricity bill, the microbus or the long walk. The game watches how you play and leans the month toward your habits. The family answers you in Cairene Egyptian Arabic. At the end you get a score for the money and for the people. Up to 8 players can play the same month together on their phones, each family on its own floor of one building.
+
+**[Play now: a5er-elshahr.up.railway.app](https://a5er-elshahr.up.railway.app)** · Egyptian Arabic by default, English toggle in the top bar.
+
+Demo video: [link]
+
+Built for AI Hackathon 2026, Track 1 (AI-driven game development).
+
+## Screenshots
+
+| A decision card in the market scene | The family's letter at the end | The ending reads your style |
+| :---: | :---: | :---: |
+| ![AI-written card](docs/screenshots/ai-card.jpg) | ![Family letter](docs/screenshots/family-letter.jpg) | ![Ending](docs/screenshots/ending-style.jpg) |
+
+| The microbus stop | The Nile on a day off | The building at night |
+| :---: | :---: | :---: |
+| ![Microbus scene](docs/screenshots/scene-microbus.jpg) | ![Felucca scene](docs/screenshots/scene-felucca.jpg) | ![Building](docs/screenshots/scene-building.jpg) |
+
+| Live room on the big screen: one building, one floor per player |
+| :---: |
+| ![Host standings](docs/screenshots/host-standings.jpg) |
+
+## What is in the game
+
+- **77 cards**: 52 hand-written decisions, 22 events (shocks and good news) and 3 cards written by the AI pipeline. Prices come from 2026 Cairo sources, listed in [docs/DESIGN_REVIEW.md](docs/DESIGN_REVIEW.md).
+- **10 endings**, chosen by how the month went, each with real cost-of-living facts and sources.
+- **16 3D situation scenes** (market, clinic, school, microbus stop, ahwa, bread line, felucca and more) plus the family apartment and the building. A card moves the camera into the scene that fits it.
+- **A score that counts people, not just money**: net money plus health, morale and schooling, with a penalty each time a stat hits zero.
+- **Live rooms**: one screen hosts, up to 8 phones join with a room code. Everyone plays the same seed. The host screen shows the building filling up, then the standings.
+- Seeded months: add `?seed=1234` to the URL to replay the same month.
+
+## How the AI works
+
+There are three AI systems. Each one changes what the player sees, and the game still works when the model is offline.
+
+### 1. The month reads the player
+
+A play-style classifier watches your choices and tags you as one of four styles: saver, balanced, spender or borrower.
+
+- **Model**: multinomial logistic regression over 9 behaviour features (share of cheapest and priciest options, family spending share, borrows per choice, debt options taken, average family stat, average money, average debt, spend per choice). Inference is pure TypeScript in [src/sim/profile.ts](src/sim/profile.ts). The weights are in [src/content/styleModel.json](src/content/styleModel.json).
+- **Training**: [scripts/train-style.mjs](scripts/train-style.mjs) has four bot players (one per style) play 400 seeds each. That is 1,600 simulated months and 48,000 day-by-day samples. Evaluation uses 24,000 held-out samples from separate seeds (10001-10200).
+- **Accuracy on held-out months**: 90.4% overall, 96.2% from day 8 on.
+- **Adaptation**: from week 2, the shocks lean toward what the player has shown. Over 300 months per bot ([adapt-chart.md](production/qa/evidence/story-003-month-reads-player/adapt-chart.md)):
+  - borrowers see more debt-pressure cards: 3.7 → 5.1 per month (+38%)
+  - careful players see more family-need cards: 8.3 → 10.1 per month (+22%)
+- In a live room the room is read as a whole, so every player still gets the same month.
+
+![Adaptation on vs off](docs/screenshots/adapt-chart.png)
+
+### 2. The family talks back
+
+Reactions to hard choices, the evening line, the morning news ticker, small "human moments" and the end-of-month letter are written live by an LLM.
+
+- The server holds the key; the browser never sees it. The default provider is Groq (`openai/gpt-oss-120b`). Anthropic can be used instead by setting `ANTHROPIC_API_KEY`. Code: [server/ai.mjs](server/ai.mjs).
+- Every line goes through a scripted check before it is shown ([server/aiTone.mjs](server/aiTone.mjs)): length limits, no melodrama or pity, the family's dignity kept, and Cairene Egyptian rather than formal Arabic.
+- If the model is slow (3 s timeout), rate-limited or fails the check, the game shows a hand-written line from [src/content/fallbackLines.json](src/content/fallbackLines.json). AI lines carry an "AI-written" tag.
+
+### 3. AI-written cards
+
+[scripts/generate-cards.mjs](scripts/generate-cards.mjs) is a build-time pipeline. It never runs during play.
+
+1. An LLM drafts new decision cards in Egyptian Arabic and English, in the same JSON shape as `decisions.json`.
+2. A schema validator rejects anything malformed: unknown prices, options that both cost and earn, values out of range.
+3. The tone check runs on every line of text.
+4. The balance bots play 400 months per bot with the new cards in the pool, with adaptation on and off. The batch ships only if the balance targets still hold (careful player within ±300 EGP of zero, typical player in debt at least 65% of the time).
+5. Shipped cards go to `src/content/cards.generated.json` and show an "AI-written" tag in game.
+
+The last run drafted 9 cards, rejected 6 and shipped 3 ([report](production/qa/evidence/story-006-ai-card-pipeline/report.md)).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI[Card UI and HUD<br/>src/ui] --> SIM[Seeded month sim<br/>src/sim]
+    SIM --> STYLE[Style classifier<br/>src/sim/profile.ts]
+    UI --> SCENE[three.js scenes<br/>src/scene]
+    UI --> NET[Room client<br/>src/net]
+  end
+  subgraph Server["Node server (server/index.mjs)"]
+    ROOMS[Live rooms<br/>REST + SSE]
+    AI[AI proxy<br/>ai.mjs + aiTone.mjs]
+    STATIC[Serves dist/]
+  end
+  NET <--> ROOMS
+  UI --> AI
+  AI --> LLM[(Groq or Anthropic)]
+  CONTENT[(src/content/*.json)] --> SIM
+  GEN[scripts/generate-cards.mjs<br/>build time] --> CONTENT
+```
+
+The simulation is pure and seeded: the same seed and the same choices always give the same month. All content (prices, cards, endings, scenes) is JSON under `src/content/`, validated by the test suite. The server is plain Node with no dependencies. It serves the built game, runs the rooms in memory and pushes room updates over Server-Sent Events.
+
+## Tech stack
+
+TypeScript, three.js, Vite, Vitest, Playwright (screenshots and smoke tests), a Node 22 server with no framework, Docker. Deployed on Railway.
+
+## Run locally
+
+Requires Node 22.12+ and pnpm.
 
 ```bash
 pnpm install
-pnpm dev        # local dev server
-pnpm test       # content validation, simulation rules, determinism, balance targets
-pnpm tune       # salary tuning report: 2,000 runs each for the careful / typical / comfortable bots
-pnpm build      # typecheck + production build into dist/
-pnpm smoke      # after build: headless playthrough with screenshots in shots/
+pnpm dev            # dev server for the game
+pnpm test           # content validation, sim rules, determinism, balance targets
+pnpm build          # typecheck + production build into dist/
+pnpm server         # after build: serves dist/ and the room server on :8787
+pnpm smoke          # after build: headless playthrough with screenshots
 ```
 
-Add `?seed=1234` to the URL to replay the same month. Runs save to `localStorage`, so a refresh keeps the run.
+Live family lines need a key in the server's environment: `GROQ_API_KEY` or `ANTHROPIC_API_KEY`. Without one the game uses the hand-written lines. Card generation: `pnpm generate-cards -- --provider groq`.
 
-## Edit prices — `src/content/config.json`
+Docker: `docker build -t end-of-the-month . && docker run -p 8787:8787 end-of-the-month`.
 
-Every number the player pays lives in `prices`, each with a unit, a category and its source:
+## Project structure
 
-```json
-"chickenKg": { "value": 90, "unit": "per kg", "category": "food", "source": "Ahram Agri, 2 Nov 2026" }
-```
-
-- Change `value` and update `source`. Text uses prices through placeholders such as `{p:chickenKg}`, so labels update by themselves.
-- `category` (`food`, `transport`, `energy`, `gas`, `medicine`, `other`, `fixed`) controls which shocks move the price. A fuel hike multiplies `transport`; `fixed` never moves.
-- `salary.value` is the monthly pay. After changing prices or salary, run `pnpm tune`. Targets: the careful bot's median ends near zero (±300 EGP) and at least 65% of typical runs end in debt. `pnpm test` checks both.
-- `rules` holds the daily stat drift, cards per day, shock rate, bonus day and the stat reset values after a "zero" event.
-
-## Add a decision — `src/content/decisions.json`
-
-```json
-{
-  "id": "D53", "kind": "decision", "icon": "school", "who": "mariam",
-  "window": [5, 25], "weight": 1,
-  "title": { "ar": "...", "en": "..." },
-  "text":  { "ar": "...", "en": "..." },
-  "options": [
-    { "id": "pay",  "label": { "ar": "...", "en": "..." }, "cost": "schoolTrip", "show": ["morale"], "effects": { "morale": 4 } },
-    { "id": "skip", "label": { "ar": "...", "en": "..." }, "effects": { "morale": -3 },
-      "note": { "ar": "...", "en": "..." } }
-  ]
-}
-```
-
-- **When it appears:** `days` (exact days), `window` (random day in a range), `guaranteed` (always appears once in that range), `when` (a condition such as `{ "flag": "fuelHike" }` or `{ "stat": "health", "lt": 30 }`), `repeat` and `weight`. `chainOnly: true` cards appear only when another choice schedules them.
-- **Cost:** a number, a price key (`"cost": "clinicVisit"`) or `{ "price": "beefKg", "mult": 2 }`. The cost is always shown on the button.
-- **Effects:** `health`, `morale`, `education` (deltas), `income`, `debt` / `repay`, `plan` (changes a daily habit such as the commute), `set` / `clear` flags, `deduction` (pay docked next month), and `schedule` to bring a follow-up card back later: `{ "card": "D30", "in": [3, 6], "chance": 0.5 }`.
-- **Hidden effects:** `show` lists the stats whose direction the player can see. Everything else shows as "?".
-- `outcomes` gives an option random results: `[{ "chance": 0.6, "effects": {...}, "note": {...} }, ...]`.
-- `icon` names are in `src/ui/icons.ts` (microbus, food, pill, ration, meter, gas, school, phone and others). `who` is `mahmoud`, `hanan`, `youssef`, `mariam`, `teta` or `family`, and the 3D character reacts.
-
-## Add an event — `src/content/events.json`
-
-Events use the same card format with `"kind": "shock"` or `"good"`, plus:
-
-- `chance`: probability per eligible day. `guaranteed: [from, to]` makes it certain (the fuel hike, the old-rent increase and the ration-card cancellation work this way).
-- `onShow`: effects applied when the card appears, before the player chooses. Price shocks use `"mult": { "transport": 1.17 }`, and food follows two days later with `"delayedMult": { "in": 2, "mult": { "food": 1.05 } }`.
-- `ticker`: the next morning's one-line headline.
-- `critical: true` events can end the month early (for example rent you can't pay).
-
-## Other content
-
-`endings.json` holds the 9 endings. They're picked by `when` conditions in order, and each ending has real facts with sources for the last screen. `moments.json` holds news-ticker lines and the evening "human moments". `pnpm test` validates every card reference, price key, placeholder and translation, so a typo fails the tests instead of breaking the game.
-
-## Code map
-
-| Path | Role |
+| Path | What it holds |
 | --- | --- |
-| `src/sim/` | Pure, seeded month simulation (`engine.ts`), types, content validator, balance bots |
-| `src/ui/` | Card UI, HUD, strings, flat SVG icons, share-image card |
-| `src/scene/` | The live 3D Shubra apartment, family animation, asset table |
-| `src/game/config.ts`, `tuning.ts` | Cosmetic and next-month tuning values exposed in the Preview's Tweak panel |
-| `docs/DESIGN_REVIEW.md` | Approved design: prices with sources, decision list, events, salary logic |
+| `src/sim/` | Seeded month simulation, content validator, balance bots, style classifier, score |
+| `src/ui/` | Cards, HUD, host screen, strings, SVG icons, share image |
+| `src/scene/` | Apartment, building and situation scenes (three.js) |
+| `src/ai/` | Client side of the family's live lines |
+| `src/content/` | All game content as JSON: prices, cards, endings, scenes, style model, fallback lines |
+| `server/` | Room server, AI proxy and tone check. Protocol in [server/PROTOCOL.md](server/PROTOCOL.md) |
+| `scripts/` | Style training, card pipeline, scene model builder, smoke and screenshot checks |
+| `tests/` | Vitest suites |
+| `assets/` | Models, audio, fonts, share image |
+| `production/qa/evidence/` | Test reports, charts and screenshots behind the numbers above |
+| `docs/` | Design notes with price sources, README screenshots |
 
-3D characters and props are AI-generated GLB models stored in project storage (`assets.lock.json`). Fonts: Lalezar and Cairo (SIL Open Font License).
+## Editing content
+
+- **Prices and salary**: `src/content/config.json`. Each price has a value, a unit, a category and a source. After a change run `pnpm tune` (2,000 runs per bot) and `pnpm test`.
+- **Decisions and events**: `src/content/decisions.json` and `events.json`. Cards use price keys (`"cost": "clinicVisit"`) and text placeholders (`{p:chickenKg}`), so labels follow price changes.
+- **Endings**: `src/content/endings.json`, picked in order by their `when` conditions.
+- `pnpm test` checks every card reference, price key, placeholder and translation.
+
+## Credits
+
+- 3D models: Kenney, Quaternius, Kay Lousberg and Isa Lousberg (CC0, via Poly Pizza). Full list in [assets/models/CREDITS.md](assets/models/CREDITS.md). The family and home models are AI-generated for this project.
+- Ambient sound from [Freesound](https://freesound.org), edited for the game. CC BY recordings: "Post Office.wav" by theplax, "Kaupan ovi, kello" by YleArkisto, "Hammering in the Back of Automotive Shop" by j_soundeffects, "Fellouqua" by CyWeb (CC BY 4.0) and "morrocan_kids_003.wav" by Gvido (CC BY 3.0). Everything else is CC0. Full list in [assets/audio/CREDITS.md](assets/audio/CREDITS.md). The same credits are in the game menu.
+- Fonts: Lalezar and Cairo (SIL Open Font License).
+
+## License
+
+Code is MIT, see [LICENSE](LICENSE). Third-party assets keep their own licences listed above.
