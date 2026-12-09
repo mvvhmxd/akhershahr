@@ -24,7 +24,7 @@ export type SceneHooks = {
   focus(who: Member | null): void
   react(who: Member, kind: Reaction): void
   setFreeRect(rect: { x: number; y: number; w: number; h: number }): void
-  /** The card on show (icon, who it is about) or null: a mapped icon moves the view into its situation scene (story 005). */
+  /** The card on show (icon, who it is about) or null: a mapped icon moves the view into its situation scene. */
   setSituation(icon: string | null, who: Member | null, cardId?: string | null): void
 }
 
@@ -61,7 +61,7 @@ export class App {
   private reading = false
   private room: { code: string; client: RoomClient; joined: boolean; joining: boolean; link: boolean; error: string; draft: string; players: number } | null = null
   /**
-   * Family-voice lines (story 004), UI state only: never saved, never read by the sim. Rendered at once with the scripted
+   * Family-voice lines, UI state only: never saved, never read by the sim. Rendered at once with the scripted
    * text; a live AI line swaps in (with a tag) if it arrives within the timeout. The game never waits on it.
    */
   private lines = new Map<string, Line>()
@@ -116,7 +116,7 @@ export class App {
     } else this.route('join')
   }
 
-  // ─── live room (story 002): phone side ─────────────────────────────────────
+  // ─── live room: phone side ─────────────────────────────────────
   private onSubmit(e: Event): void {
     const codeForm = (e.target as HTMLElement).closest<HTMLFormElement>('[data-form="code"]')
     if (codeForm) {
@@ -790,7 +790,7 @@ export class App {
     this.toastTimer = window.setTimeout(() => { el.hidden = true }, 2600)
   }
 
-  // ─── family voice (story 004) ──────────────────────────────────────────────
+  // ─── family voice ──────────────────────────────────────────────
   /** Text as plain string (placeholders filled), for fallbacks and AI context. */
   private plain(text: Text, vars: Record<string, number>): string {
     const s = this.run
@@ -1109,7 +1109,7 @@ export class App {
       <button class="btn primary wide" data-act="sleep" data-primary>${esc(last ? t('toPayday', L) : t('sleep', L))}</button>`
   }
 
-  /** Ending-screen score block: the total, then one row per part so the sum is visible (story 001). */
+  /** Ending-screen score block: the total, then one row per part so the sum is visible. */
   private scoreHtml(s: RunState): string {
     const L = this.lang
     const sc = scoreRun(content, s)

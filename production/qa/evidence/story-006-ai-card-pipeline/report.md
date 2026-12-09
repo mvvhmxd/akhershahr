@@ -1,10 +1,10 @@
-# Story 006: AI card pipeline report
+# AI card pipeline report
 
 - Provider / model: groq / openai/gpt-oss-120b
 - Run: 2026-12-05T18:38:12.072Z
 - Requested 9, received 9, rejected 6, valid 3, shipped 3
 - Verdict: Shipped 3 of 3 valid card(s): balance targets hold with them.
-- Output file: C:\Users\Mahmoud\Desktop\akhershahr\src\content\cards.generated.json
+- Output file: src/content/cards.generated.json
 
 ## Balance (worst of adaptation on and off, 400 runs per bot, seeds 1..400)
 Targets: careful median within +-300 of zero; typical in debt at least 65%.

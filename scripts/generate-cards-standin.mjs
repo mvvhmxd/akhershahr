@@ -1,4 +1,4 @@
-// Local stand-in upstream for scripts/generate-cards.mjs (story 006). Serves Anthropic /v1/messages and Ollama /api/chat
+// Local stand-in upstream for scripts/generate-cards.mjs. Serves Anthropic /v1/messages and Ollama /api/chat
 // with a few good cards and several deliberately bad ones; then runs the pipeline against itself and exits with its code.
 // Usage: node scripts/generate-cards-standin.mjs [mixed|breaking] [anthropic|ollama] [--out path] [--report-dir path]
 // No real API is contacted and no real key is used.

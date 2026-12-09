@@ -1,4 +1,4 @@
-// Trains the player-style classifier offline and writes src/content/styleModel.json (story 003).
+// Trains the player-style classifier offline and writes src/content/styleModel.json.
 // Every bot plays the same seeds; after each day its profile (src/sim/profile.ts) is recorded and labelled with the
 // bot's style. A multinomial logistic regression (plain JS, full-batch gradient descent, no randomness) is fitted on
 // the training seeds and scored on held-out seeds, overall and by day. Adaptation is switched off while generating

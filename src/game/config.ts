@@ -17,7 +17,7 @@ export const DEFAULT_CONFIG = {
     moneyTick: 0.9,
     /** 1 = family lines may be written live by the AI (with a scripted fallback); 0 = scripted only. */
     aiLines: 1,
-    /** 1 = cards about the commute, food or health move the view into their situation scene (story 005); 0 = apartment only. */
+    /** 1 = cards about the commute, food or health move the view into their situation scene; 0 = apartment only. */
     scenes: contentConfig.situations.enabled ? 1 : 0,
   },
   run: {

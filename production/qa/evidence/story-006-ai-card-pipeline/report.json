@@ -445,5 +445,5 @@
   ],
   "batchErrors": [],
   "verdict": "Shipped 3 of 3 valid card(s): balance targets hold with them.",
-  "out": "C:\\Users\\Mahmoud\\Desktop\\akhershahr\\src\\content\\cards.generated.json"
+  "out": "src/content/cards.generated.json"
 }

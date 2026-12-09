@@ -9,7 +9,7 @@ import { FAMILY, fit, frameInRect, MODEL_YAW, tameMaterial, type Apartment, type
 import { FAMILY_MODELS, modelUrl } from './assetTable'
 
 /**
- * Situation scenes (story 005, brief Features item "Situation scenes"). A card whose icon maps to a scene in
+ * Situation scenes. A card whose icon maps to a scene in
  * `src/content/situations.json` moves the 3D view behind the card into that scene (microbus stop, market stall,
  * pharmacy counter); any other screen shows the apartment. One WebGL renderer draws whichever view is active.
  *

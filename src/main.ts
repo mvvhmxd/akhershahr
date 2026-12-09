@@ -88,7 +88,7 @@ async function start(): Promise<void> {
     renderer = new Renderer(canvas, suggestQuality())
     const home = new Apartment(renderer)
     home.onHonk = () => audio.play('honk')
-    // The situation scenes (story 005) wrap the apartment; the UI and the loop talk to them.
+    // The situation scenes wrap the apartment; the UI and the loop talk to them.
     scene = new Situations(renderer, home)
     app.attachScene(scene)
     const s = scene

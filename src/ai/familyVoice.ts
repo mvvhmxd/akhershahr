@@ -7,7 +7,7 @@ import { STATS } from '../sim/types'
 import { fill, money, t } from '../ui/strings'
 
 /**
- * The family's live voice (story 004). Every line is flavour: it goes through the server proxy
+ * The family's live voice. Every line is flavour: it goes through the server proxy
  * (`POST /api/ai/line`, the AI key never reaches the browser), is shown as text only, and is never
  * stored in RunState or read by the sim. Any failure resolves to the scripted fallback.
  */

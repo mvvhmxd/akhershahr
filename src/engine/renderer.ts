@@ -62,7 +62,7 @@ export class Renderer {
   private ensureComposer(scene: THREE.Scene, camera: THREE.PerspectiveCamera): EffectComposer | undefined {
     if (!this.preset.bloom) return undefined
     this.camera = camera
-    // Switching scenes (story 005 situation scenes) only repoints the render pass; the composer and bloom targets stay.
+    // Switching scenes only repoints the render pass; the composer and bloom targets stay.
     if (this.composer && this.renderPass) {
       this.renderPass.scene = scene
       this.renderPass.camera = camera

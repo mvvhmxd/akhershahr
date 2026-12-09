@@ -3,6 +3,4 @@ dist
 shots
 .git
 production
-.claude
-studio-tests
 *.log

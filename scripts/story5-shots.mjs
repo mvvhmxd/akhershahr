@@ -1,7 +1,7 @@
-// Story 005 evidence + checks: "Situation scenes". Needs a built dist (pnpm run build).
+// Evidence and checks: "Situation scenes". Needs a built dist (pnpm run build).
 //   node scripts/story5-shots.mjs
 // Serves dist with the room server (no AI key: family lines use their scripted fallback), plays seeded months in a
-// phone-sized Chromium with the real game loop running, and saves 01..06 PNGs to the story's evidence folder.
+// phone-sized Chromium with the real game loop running, and saves 01..06 PNGs to its evidence folder.
 // Checks: each mapped card switches the view to its scene and back after the choice, an unmapped card never starts a
 // fade, every view change is fully on screen within 1000 ms (card shown -> fade finished, read from the scene's own
 // change log on window.__game, the existing read-only debug object), no sampled frame during a fade is blank, the
@@ -175,7 +175,7 @@ try {
   // so it would distort the timings above. Six view changes are sampled frame by frame.
   const frames = await solo(12, true)
   for (const k of ['microbus', 'market', 'clinic', 'home', 'none']) check(done.has(k), `shot taken: ${k}`)
-  check(reactionOverScene, 'a family line bubble (story 004) showed over a situation scene')
+  check(reactionOverScene, 'a family line bubble showed over a situation scene')
   const worst = frames.reduce((m, f) => (f.sd < m.sd ? f : m), { sd: Infinity, mean: 0 })
   const darkest = frames.reduce((m, f) => Math.min(m, f.mean), Infinity)
   check(frames.length >= 6 && frames.every(f => f.sd > 3 && f.mean > 15),
@@ -259,5 +259,5 @@ try {
   await rp.context().close()
 } finally { await browser.close(); await close() }
 check(errors.length === 0, `no console errors, page errors or failed requests ${errors.slice(0, 5).join(' | ')}`)
-console.log(`${failures ? 'FAIL' : 'PASS'}: story 005 checks (${failures} failed)`)
+console.log(`${failures ? 'FAIL' : 'PASS'}: situation-scene checks (${failures} failed)`)
 process.exit(failures ? 1 : 0)

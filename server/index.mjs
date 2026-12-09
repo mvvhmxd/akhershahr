@@ -100,7 +100,7 @@ export async function startServer({ port = Number(process.env.PORT) || 8787, con
     throw new RoomError(404, 'not_found')
   }
 
-  /** /api/ai/status and /api/ai/line (story 004). Own rate limit and body cap; oversized input is a 400. */
+  /** /api/ai/status and /api/ai/line. Own rate limit and body cap; oversized input is a 400. */
   async function aiApi(req, res, url, ip) {
     if (url.pathname === '/api/ai/status') {
       if (req.method !== 'GET') throw new RoomError(405, 'method_not_allowed')

@@ -1,4 +1,4 @@
-// Story 002 evidence: host standings and final list with a rent-unpaid player, an unranked (tuned) player,
+// Evidence: host standings and final list with a rent-unpaid player, an unranked (tuned) player,
 // an offline phone and a player stopped mid-month. Players are driven through the HTTP API (no phone pages),
 // so each state is set exactly. Output: production/qa/evidence/story-002-live-rooms/15..17 PNGs + edge-shots.txt
 import { writeFileSync } from 'node:fs'

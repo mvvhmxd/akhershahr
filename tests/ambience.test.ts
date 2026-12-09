@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import table from '../src/content/ambience.json'
 import { Ambience, ambienceFiles, ambienceKey, parseAmbienceConfig, type AmbienceConfig } from '../src/engine/ambience'
 
-// The scene ids the situation scenes use now or are planned to (story 005 and the scene expansion).
+// The scene ids the situation scenes use now or are planned to.
 const SCENE_IDS = ['microbus', 'market', 'clinic', 'school', 'bills', 'office', 'ahwa', 'clothes', 'stairwell', 'kiosk',
   'wedding', 'bread_line', 'gas_cart', 'repair_shop', 'street_football', 'nile_felucca']
 const BED_SECONDS = 40

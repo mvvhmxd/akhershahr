@@ -1,5 +1,5 @@
 /**
- * Tunables for the host screen (story 002, part B): the building cutaway, the camera, the
+ * Tunables for the host screen (part B): the building cutaway, the camera, the
  * move-in and reveal timings. One object so they can be tuned in one place.
  * Times are seconds, distances are world units (one floor is `floorHeight` tall).
  */

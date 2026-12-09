@@ -1,4 +1,4 @@
-// Wellbeing-score calibration (story 001). Not part of the test suite.
+// Wellbeing-score calibration. Not part of the test suite.
 // Plays the three bots plus a throwaway "money-only" policy (always the cheapest option,
 // borrows from the grocer first) over N seeds and prints a Markdown report: score medians per
 // policy and, per seed, how often a balanced bot outranks the money-only run.

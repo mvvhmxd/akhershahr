@@ -1,4 +1,4 @@
-// Host screen evidence for story 002 part B. Run after `pnpm run build`: `node scripts/rooms-host-shots.mjs`.
+// Host screen evidence. Run after `pnpm run build`: `node scripts/rooms-host-shots.mjs`.
 // Starts the room server on a free port, opens the host at 1280x720 (?host=1), opens a room, reloads the host
 // (control must survive), joins 5 headless phones one by one, starts, plays the phones via window.game with
 // different choices, finishes from the host and screenshots each stage into

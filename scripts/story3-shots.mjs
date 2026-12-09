@@ -1,5 +1,5 @@
-// Story 003 evidence: the ending line ("the month read you / the room as ..."), solo in Arabic and English, with adaptation
-// off (no line), and on a phone in a 2-phone room. Needs a built dist (pnpm build). Output: the story's evidence folder.
+// Evidence: the ending line ("the month read you / the room as ..."), solo in Arabic and English, with adaptation
+// off (no line), and on a phone in a 2-phone room. Needs a built dist (pnpm build). Output: its evidence folder.
 import { chromium } from 'playwright'
 import { startServer } from '../server/index.mjs'
 import { CONFIG } from '../server/rooms.mjs'

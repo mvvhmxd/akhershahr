@@ -1,4 +1,4 @@
-// Integration check for the live-room server (story 002). Run by hand: `node scripts/rooms-smoke.mjs`.
+// Integration check for the live-room server. Run by hand: `node scripts/rooms-smoke.mjs`.
 // Starts the server on a free port, plays a scripted room over HTTP + SSE, asserts, exits non-zero on failure.
 // Output is also saved to production/qa/evidence/story-002-live-rooms/rooms-smoke.txt.
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -103,7 +103,7 @@ try {
   eq((await post(`${R}/progress`, { playerId: 'ghost', ...prog(4, 5) })).status, 404, 'unknown player is rejected')
   eq((await post(`${R}/progress`, { padding: 'x'.repeat(5000) })).status, 413, 'body over 4 KB is rejected (413)')
 
-  // ── story 003: the room's style reading is frozen on first call and identical for every player ──
+  // ── the room's style reading is frozen on first call and identical for every player ──
   const w = (await post('/api/rooms')).body
   const W = `/api/rooms/${w.code}`
   const wa = (await post(`${W}/join`, { name: 'Wa' })).body

@@ -1,4 +1,4 @@
-// Situation-scene models (story 005, scenes v2) as small self-hosted GLBs.
+// Situation-scene models as small self-hosted GLBs.
 //   node scripts/build-scene-models.mjs [scene ...]
 // Writes assets/models/scenes/<scene>.glb. Each scene is three.js primitives (architecture, local props) plus CC0
 // props from scripts/scene-src/ (Kenney, Quaternius, Kay/Isa Lousberg via poly.pizza; see assets/models/CREDITS.md),

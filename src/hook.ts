@@ -1,4 +1,4 @@
-// What a check can read and drive: Claude Code Game Studios' game-state hook.
+// What an automated check can read and drive: the game-state hook on window.game.
 // The game is played by tapping cards, so press() maps keys to taps:
 //
 //   window.game         scene, state, press(code), hold(code, on), step(n, draw)

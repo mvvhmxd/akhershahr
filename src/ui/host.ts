@@ -1,4 +1,4 @@
-// Host screen for live rooms (story 002, part B). Opened with ?host=1 on a laptop or projector.
+// Host screen for live rooms (part B). Opened with ?host=1 on a laptop or projector.
 // Opens a room, shows the building with a QR code, moves families in as phones join, shows
 // standings between days and the final reveal. Protocol: server/PROTOCOL.md.
 import qrcode from 'qrcode-generator'

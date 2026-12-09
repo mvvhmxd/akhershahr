@@ -3,7 +3,7 @@
     "enabled": true,
     "fadeMs": 350,
     "preloadDelayMs": 200,
-    "source": "Story 005: a card whose icon maps to a scene in situations.json moves the view there (microbus, market, clinic) and back home after the choice. fadeMs is the cross-fade between views (the whole change must stay under 1 s on a mid-range phone); preloadDelayMs waits after the apartment loads before the scenes are loaded and compiled in the background. enabled is the default of the Tweak control ui.scenes."
+    "source": "A card whose icon maps to a scene in situations.json moves the view there (microbus, market, clinic) and back home after the choice. fadeMs is the cross-fade between views (the whole change must stay under 1 s on a mid-range phone); preloadDelayMs waits after the apartment loads before the scenes are loaded and compiled in the background. enabled is the default of the Tweak control ui.scenes."
   },
   "cardGen": {
     "idPattern": "^G[0-9]{2,}$",
@@ -18,7 +18,7 @@
     "allowedEffects": ["health","morale","education","income","gas","busy"],
     "balance": { "runs": 400, "carefulMedianAbs": 300, "typicalDebtMin": 0.65 },
     "defaults": { "ollamaModel": "glm-5.3-flash", "groqModel": "openai/gpt-oss-120b", "groqReasoningEffort": "low", "count": 6, "batchSize": 3, "maxTokens": 6000, "timeoutMs": 120000, "out": "src/content/cards.generated.json", "reportDir": "production/qa/evidence/story-006-ai-card-pipeline" },
-    "source": "Story 006. Balance targets mirror tests/balance.test.ts (careful median within 300 of zero, typical in debt at least 65%, adaptation off). Bounds are set a little above the largest values in decisions.json so a generated card cannot out-pay or out-hurt the hand-written ones."
+    "source": "Balance targets mirror tests/balance.test.ts (careful median within 300 of zero, typical in debt at least 65%, adaptation off). Bounds are set a little above the largest values in decisions.json so a generated card cannot out-pay or out-hurt the hand-written ones."
   },
   "ai": {
     "enabled": true,
@@ -31,7 +31,7 @@
       "school": "مدرس|درس|مدرسة|كتب|مصاريف|school|tutor|lesson|books|tuition",
       "food": "أكل|لحمة|فراخ|خضار|بقال|عيش|food|meat|chicken|grocer|veg|bread"
     },
-    "source": "Story 004: family lines are flavour only. 3 s timeout, no retry, then scripted fallback. 'hard' = the choice cost at least minSpend EGP or dropped a family stat by minStatDrop; at most perDay reaction lines per day."
+    "source": "Family lines are flavour only. 3 s timeout, no retry, then scripted fallback. 'hard' = the choice cost at least minSpend EGP or dropped a family stat by minStatDrop; at most perDay reaction lines per day."
   },
   "month": {
     "year": 2026,

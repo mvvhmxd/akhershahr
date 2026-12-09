@@ -2,7 +2,7 @@ import { net } from './engine'
 import { STATS, type Content, type RunState, type StatKey } from './types'
 
 /**
- * End-of-month wellbeing score (design/game-brief.md, "Goal & fail state"; story 001).
+ * End-of-month wellbeing score (money plus family wellbeing).
  * Read-only: it looks at a finished `RunState` and the weights in `config.score`.
  * The month sim never imports this module, so the score cannot feed back into balance.
  */

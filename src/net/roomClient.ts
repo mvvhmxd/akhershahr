@@ -1,4 +1,4 @@
-// Phone-side client for the live-room server (story 002). Protocol: server/PROTOCOL.md.
+// Phone-side client for the live-room server. Protocol: server/PROTOCOL.md.
 // fetch + EventSource only. The server relays state; the deterministic sim runs on the phone from the room seed.
 
 /** One player as the server broadcasts it. */

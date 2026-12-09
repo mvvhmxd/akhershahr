@@ -1,4 +1,4 @@
-# Live rooms protocol (story 002)
+# Live rooms protocol
 
 One Node process (`node server/index.mjs`, `pnpm run server`) serves the built game (`dist/`) and this API from one origin, so there is no CORS. Env: `PORT` (default 8787), `ROOM_TTL` (seconds idle before a room is deleted, default 7200). Tunables (max players, name length, rate limit, windows) are in the `CONFIG` object at the top of `server/rooms.mjs`. State is in memory: a restart loses every room.
 
@@ -22,7 +22,7 @@ All bodies are JSON (`content-type: application/json`, max 4 KB). Errors are `{ 
 
 | `POST /api/rooms/:code/week` | `{playerId, week}` (week 2..5) | 200 `{week, features}` | 400 `bad_week`, 404 `player_not_found`, 409 `not_running` |
 
-**Room style reading (story 003).** The month adapts its random shocks from week 2 to the *room*, never to one player. Before the `nextDay` that begins week w, every phone calls `/week`. The first call for a week freezes the mean of the latest `features` of all players who have reported (players whose vector is all zeros, i.e. no choices yet, are ignored; `features: null` if none remain); every later call returns the same frozen vector. The server never classifies: each phone runs the shipped model on that vector (`classifyFeatures`), so all phones pick the same style. A phone keeps retrying about once a second while the room is live; only a gone room (404) or a room that is not running (409) makes it use `balanced`, and it then reports that as `weekStyle` (also in each player of the room state), so a mismatch is visible.
+**Room style reading.** The month adapts its random shocks from week 2 to the *room*, never to one player. Before the `nextDay` that begins week w, every phone calls `/week`. The first call for a week freezes the mean of the latest `features` of all players who have reported (players whose vector is all zeros, i.e. no choices yet, are ignored; `features: null` if none remain); every later call returns the same frozen vector. The server never classifies: each phone runs the shipped model on that vector (`classifyFeatures`), so all phones pick the same style. A phone keeps retrying about once a second while the room is live; only a gone room (404) or a room that is not running (409) makes it use `balanced`, and it then reports that as `weekStyle` (also in each player of the room state), so a mismatch is visible.
 
 Codes are 4 uppercase letters from `ABCDEFGHJKMNPQRSTUVWXYZ` (no I, L, O). `:code` is case-insensitive. The host reads the QR URL as `<origin>/?room=<code>`.
 
@@ -66,7 +66,7 @@ Comment lines `: ka` every 15 s keep proxies open. `Last-Event-ID` is not used: 
 ### Opening the stream as a host (no player)
 Omit `playerId`: `new EventSource('/api/rooms/KQRT/events')`. A host does not need the token to watch, only to `start` and `finish`. Keep `hostToken` from `POST /api/rooms` in memory or `sessionStorage` and never put it in the QR or the URL.
 
-## AI proxy: family talks back (story 004)
+## AI proxy: family talks back
 
 The browser never holds an AI key. It calls the server, which calls the Anthropic Messages API. Code: `server/ai.mjs` (proxy, system prompt, limits), `server/aiTone.mjs` (scripted tone check and word lists).
 

@@ -1,4 +1,4 @@
-// Balance check with adaptation on and off (story 003): median net per bot and the share of typical runs in debt.
+// Balance check with adaptation on and off: median net per bot and the share of typical runs in debt.
 // Usage: node scripts/balance-adapt.mjs [N]
 import { createServer } from 'vite'
 

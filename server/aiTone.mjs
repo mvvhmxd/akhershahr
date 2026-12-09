@@ -1,4 +1,4 @@
-// Scripted tone check for AI family lines (story 004). Pure: no I/O, no clock. The model is told the tone rules in
+// Scripted tone check for AI family lines. Pure: no I/O, no clock. The model is told the tone rules in
 // the system prompt (server/ai.mjs); this is the second, mechanical line of defence. A failed check means the
 // server answers 502 {error:'tone'} and the client shows its scripted line instead.
 // All limits and word lists live in TONE below.

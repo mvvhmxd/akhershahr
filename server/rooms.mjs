@@ -1,4 +1,4 @@
-// In-memory live rooms for "End of the Month" (story 002). Pure logic, no HTTP: server/index.mjs wires it up.
+// In-memory live rooms for "End of the Month". Pure logic, no HTTP: server/index.mjs wires it up.
 // Protocol: server/PROTOCOL.md. Trust-based demo: the server validates shape and ranges, not the sim.
 import { randomBytes, randomInt, randomUUID } from 'node:crypto'
 

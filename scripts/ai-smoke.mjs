@@ -1,4 +1,4 @@
-// Integration check for the AI proxy (story 004). Run by hand: `node scripts/ai-smoke.mjs`.
+// Integration check for the AI proxy. Run by hand: `node scripts/ai-smoke.mjs`.
 // Starts a FAKE Anthropic upstream and the room server pointed at it, asserts the contract, exits non-zero on failure.
 import { createServer } from 'node:http'
 import { CONFIG } from '../server/rooms.mjs'

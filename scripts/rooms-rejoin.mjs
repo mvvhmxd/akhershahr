@@ -1,5 +1,5 @@
-// Story 002 evidence: a phone plays to day 5, drops (page closed), comes back on the same browser and continues
-// from its saved day on the same room. Output: 18-phone-rejoined.png + rejoin.txt in the story's evidence folder.
+// Evidence: a phone plays to day 5, drops (page closed), comes back on the same browser and continues
+// from its saved day on the same room. Output: 18-phone-rejoined.png + rejoin.txt in its evidence folder.
 import { writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { startServer } from '../server/index.mjs'

@@ -1,4 +1,4 @@
-// Kill-condition check for story 002: N headless phones finish one live room together.
+// Load check: N headless phones finish one live room together.
 // Run after `pnpm run build`: `node scripts/rooms-browsers.mjs [phones=5]`.
 // Starts the room server on a free port, opens N pages at ?room=CODE&manual=1, joins, starts the month from the
 // "host" (HTTP), plays every page through window.game and reports each page's final score and any page errors.

@@ -1,4 +1,4 @@
-// AI proxy for "Family talks back" (story 004). Node ESM, no dependencies. The upstream key lives only in env
+// AI proxy for "Family talks back". Node ESM, no dependencies. The upstream key lives only in env
 // (ANTHROPIC_API_KEY): it is never logged, never in a response, never in dist/. Contract: server/PROTOCOL.md.
 import { createHash } from 'node:crypto'
 import { RoomError } from './rooms.mjs'

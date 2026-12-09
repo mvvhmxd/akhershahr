@@ -75,7 +75,7 @@ export type Config = {
     multipliers: Record<string, Record<AdaptGroup, number>>
     source: string
   }
-  /** Build-time AI card pipeline limits (story 006). Read only by `validate.ts` and `scripts/generate-cards.mjs`, never by the sim. */
+  /** Build-time AI card pipeline limits. Read only by `validate.ts` and `scripts/generate-cards.mjs`, never by the sim. */
   cardGen?: CardGenConfig
   plans: Record<PlanKey, Record<string, PlanEffect>>
   defaults: Record<PlanKey, string>

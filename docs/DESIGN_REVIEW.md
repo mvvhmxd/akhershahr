@@ -1,6 +1,6 @@
-# آخر الشهر — End of the Month: Design Review (before code)
+# آخر الشهر — End of the Month: design notes
 
-This document covers the three things you asked to see before I build: the price table with sources, the full list of decisions and shock events, and the salary tuning logic. Everything below will live in editable JSON (`config.json`, `decisions.json`, `events.json`, `endings.json`), so any number or card can be changed later without touching code.
+The original design: the price table with sources, the full list of decisions and shock events, and the salary tuning logic. Everything below lives in editable JSON (`config.json`, `decisions.json`, `events.json`, `endings.json`), so any number or card can be changed later without touching code.
 
 The game month is **November 2026** (Sunday 1 Nov to Monday 30 Nov). Mahmoud works Sunday to Thursday, which gives 21 workdays. The salary arrives on day 1.
 
@@ -8,7 +8,7 @@ The game month is **November 2026** (Sunday 1 Nov to Monday 30 Nov). Mahmoud wor
 
 ## 1. Price table (Cairo, 2026)
 
-Each price in `config.json` gets a `source` field like the ones below. Where no reliable source exists, I mark the number as a **game estimate** and say what it is based on.
+Each price in `config.json` gets a `source` field like the ones below. Where no reliable source exists, the number is marked as a **game estimate** and say what it is based on.
 
 | Item | Game value (EGP) | Real 2026 figure | Source |
 |---|---|---|---|
@@ -234,13 +234,12 @@ The goal: a **careful player ends the month near zero** (median net between −3
 
 It reports each bot's median and spread of final net, and how often each ending fires.
 
-**Step 3: adjust.** I adjust only `salary` and, if needed, the shock frequency in `config.json` until the careful bot's median is within ±300 and the typical bot ends in debt at least 65% of the time. The script prints the final numbers, and I'll put them in the README so you can re-tune after editing prices.
+**Step 3: adjust.** Only `salary` and, if needed, the shock frequency in `config.json` change, until the careful bot's median is within ±300 and the typical bot ends in debt at least 65% of the time. The script prints the final numbers; re-run it (`pnpm tune`) after editing prices.
 
 ---
 
 ## 5. Technical notes
 
-- **Stack.** The project already runs TypeScript + Vite without React, which your spec allows ("or plain JS if simpler"). The game logic is a pure, unit-tested rules module that reads `config.json`, `decisions.json`, `events.json` and `endings.json`, with Arabic and English text side by side in each entry.
+- **Stack.** TypeScript + Vite, no UI framework. The game logic is a pure, unit-tested rules module that reads `config.json`, `decisions.json`, `events.json` and `endings.json`, with Arabic and English text side by side in each entry.
 - **Language and layout.** Egyptian Arabic is the default, with an English toggle. The layout is proper RTL with a bundled open-license Arabic font, and it's mobile-first: big tap targets that fit one-handed play.
-- **Look.** Faded concrete, cheap fluorescent white, and one strong accent color (money green) for the balance. I'll draw simple flat SVG icons myself: microbus, ration card, prepaid meter, butagaz, a pill strip, a notebook. Sound effects are subtle and synthesized, with a mute toggle.
-- **Deliverables.** A published public link, a source zip, and a one-page README on how to edit prices and add decisions and events.
+- **Look.** Faded concrete, cheap fluorescent white, and one strong accent color (money green) for the balance. Simple hand-drawn flat SVG icons: microbus, ration card, prepaid meter, butagaz, a pill strip, a notebook. Sound effects are subtle and synthesized, with a mute toggle.

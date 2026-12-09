@@ -1,7 +1,7 @@
-// Story 004 evidence + checks: "Family talks back". Run after nothing else: it builds dist itself.
+// Evidence and checks: "Family talks back". Run after nothing else: it builds dist itself.
 //   node scripts/story4-shots.mjs
 // Starts the room server with AI_BASE_URL -> a FAKE upstream (canned dignified lines) and ANTHROPIC_API_KEY=test-key,
-// drives the game in a phone-sized Chromium, and saves 01..06 PNGs to the story's evidence folder. Also asserts:
+// drives the game in a phone-sized Chromium, and saves 01..06 PNGs to its evidence folder. Also asserts:
 // same-origin /api/ai/* only, no key in requests or page text, a slow upstream never delays the game, and a month
 // played with ?ai=off and with AI on is identical (determinism).
 import { spawnSync } from 'node:child_process'

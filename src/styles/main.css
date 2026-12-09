@@ -28,7 +28,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible, a:focus-visible { outline: 4px solid var(--taxi); outline-offset: 2px; }
 
 #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-/* Story 005: snapshot of the previous view, faded out over the new one when the view changes scene. */
+/* snapshot of the previous view, faded out over the new one when the view changes scene. */
 .scene-fade { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .scene-fade[hidden] { display: none; }
 body.no-3d { background: linear-gradient(#8fbbe0, #ebe4d6 55%); }
@@ -423,7 +423,7 @@ html[lang='en'] .host-winner b { font-weight: 900; }
   .host-winner::before, .host.full .host-winner::before { inset: -1.2vh 4vw; }
 }
 
-/* ── Family talks back (story 004) ── */
+/* ── Family talks back ── */
 .family-line, .family-letter { position: relative; margin: 10px 0; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.07); border-inline-start: 3px solid var(--accent, #e8b04a); }
 .family-line .fl-who { display: block; font-size: 0.78rem; opacity: 0.75; margin-block-end: 2px; }
 .family-line .line-text { margin: 0; line-height: 1.5; }
