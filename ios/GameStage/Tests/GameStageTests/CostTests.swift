@@ -62,6 +62,25 @@ import Testing
                                 (options.maxTexture == nil ? "full" : "reduced") as NSString, (built - start) * 1000, (shown - built) * 1000,
                                 cost.drawCalls, cost.triangles, mb(cost.textureBytes) as NSString, perTick))
         }
+        // The two looks, frame by frame: how long a frame takes to move on and draw.
+        lines.append("Mac numbers. reduced / high: draw calls (incl. shadow pass) | triangles | texture MB | ms per frame (advance + offscreen draw, 390x844)")
+        var reduced = StageOptions.standard
+        reduced.high = false
+        for id in ids {
+            var parts: [(StageCost, Double)] = []
+            for options in [reduced, .standard] {
+                let (row, stage) = try await measure(id, options, offscreen)
+                let start = CACurrentMediaTime()
+                for _ in 0..<20 {
+                    stage.advance(1 / 30)
+                    _ = offscreen.image(stage, size: CGSize(width: 390, height: 844), insets: StageInsets(top: 150, bottom: 430))
+                }
+                parts.append((row.cost, (CACurrentMediaTime() - start) * 1000 / 20))
+            }
+            lines.append(String(format: "%@: %d / %d | %d / %d | %@ / %@ | %.1f / %.1f", id as NSString,
+                                parts[0].0.drawCalls, parts[1].0.drawCalls, parts[0].0.triangles, parts[1].0.triangles,
+                                mb(parts[0].0.textureBytes) as NSString, mb(parts[1].0.textureBytes) as NSString, parts[0].1, parts[1].1))
+        }
         print(lines.joined(separator: "\n"))
         try lines.joined(separator: "\n").write(to: shotDirectory.appendingPathComponent("costs.txt"), atomically: true, encoding: .utf8)
     }

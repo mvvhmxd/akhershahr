@@ -56,6 +56,8 @@ final class BuildingScene: StageScene {
         var posed: Float = -1
         let glass: SCNGeometry
         let shutters = SCNNode()
+        /// Soft glow around the player's own floor and the winner's.
+        let halo = SCNNode()
         var openings: [(pivot: SIMD3<Float>, dir: Float, leaf: MeshBuilder, width: Float)] = []
     }
 
@@ -103,6 +105,21 @@ final class BuildingScene: StageScene {
         scene.rootNode.addChildNode(SCNNode(geometry: shaded(solid)))
         scene.rootNode.addChildNode(SCNNode(geometry: shaded(glow, lit: false)))
         scene.rootNode.addChildNode(lifeNode)
+        let dot = flatMaterial(softDot() as Any)
+        dot.blendMode = .add
+        dot.writesToDepthBuffer = false
+        dot.readsFromDepthBuffer = false
+        dot.multiply.contents = cgColor("#19c46b")
+        for i in flats.indices {
+            let plane = SCNPlane(width: CGFloat(BuildingConfig.width * 1.35), height: CGFloat(BuildingConfig.floorHeight * 1.9))
+            plane.materials = [dot]
+            flats[i].halo.geometry = plane
+            flats[i].halo.simdPosition = SIMD3(0, BuildingConfig.floorY(i + 1), BuildingConfig.front + 0.3)
+            flats[i].halo.castsShadow = false
+            flats[i].halo.renderingOrder = 30
+            flats[i].halo.isHidden = true
+            scene.rootNode.addChildNode(flats[i].halo)
+        }
         for i in flats.indices { paint(i) }
         redrawLife()
     }
@@ -246,11 +263,16 @@ final class BuildingScene: StageScene {
             let phase = (BuildingConfig.flicker - f.flicker) * 30
             if !(sin(phase) > -0.2 || f.flicker < 0.15) { k *= 0.15 }
         }
-        let warm = linearHex("#ffc47a"), money = linearHex("#19c46b"), empty = linearHex("#6f86b0")
+        // Every household has its own bulbs.
+        let warmths = ["#ffc47a", "#ffe2b8", "#ff9a48", "#ffcf8c", "#f4e8d4", "#ffab5a"]
+        let warm = linearHex(warmths[(i * 5 + 1) % warmths.count]), money = linearHex("#19c46b"), empty = linearHex("#6f86b0")
         let lit = warm + (money - warm) * f.money
         let on = min(1, k * 3)
         let intensity = BuildingConfig.emptyGlow * (1 - on) + k * (1.25 + f.money * 0.6)
         DuskShader.setEmission(f.glass, (empty + (lit - empty) * on) * intensity)
+        let glow = StageQuality.device == .high ? f.money * min(1, k) * 0.55 : 0
+        f.halo.isHidden = glow < 0.01
+        f.halo.opacity = CGFloat(glow)
         if f.open != f.posed {
             let t = f.target >= 0.2 ? backOut(f.open) : smooth(f.open)
             var mesh = MeshBuilder()

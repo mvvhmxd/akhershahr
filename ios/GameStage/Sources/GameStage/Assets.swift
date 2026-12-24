@@ -14,6 +14,8 @@ struct StageOptions: Sendable {
     var shadowMapSize = 1024
 
     static let standard = StageOptions()
+    /// What the views build with: a constrained device does not spend memory on the small things at all.
+    static var forDevice: StageOptions { StageOptions(high: StageQuality.device == .high) }
     static let unoptimised = StageOptions(downsample: false, merge: false, share: false, shadowMapSize: 2048)
 
     /// Overrides the per-model texture sizes, for scenes that show models very small.

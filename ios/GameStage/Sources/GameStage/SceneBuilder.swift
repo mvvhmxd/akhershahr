@@ -154,10 +154,25 @@ actor SceneBuilder {
         }
         for key in order {
             let entry = merged[key]!
+            scenery.append(entry.mesh)
+            // Plain colours are split by what they are made of, so each gets its own texture.
+            if key.hasPrefix("-|SIMD3<Float>(0.0, 0.0, 0.0)") && options.high {
+                for (surface, part) in entry.mesh.bySurface() {
+                    let geometry = part.geometry()
+                    geometry.materials = [surfaceMaterial(surface, doubleSided: entry.material.isDoubleSided)]
+                    stage.add(geometry, shadow: true)
+                    geometry.setValue(NSNumber(value: surface.specular), forKey: "gsSpec")
+                }
+                continue
+            }
             let geometry = entry.mesh.geometry()
             geometry.materials = [entry.material]
             stage.add(geometry, shadow: true)
-            scenery.append(entry.mesh)
+        }
+        let dressing = Dresser.dressing(id)
+        if options.high {
+            stage.add(dressing, options: options)
+            scenery += dressing.parts.values
         }
         Signs.add(def.signs ?? [], to: stage, options: options)
         stage.framing.headline = def.signs?.map { $0.at[1] + $0.size[1] / 2 }.max()

@@ -58,7 +58,7 @@ enum Signs {
     }
 
     /// Adds the signs to `stage`: one atlas and one draw call when merging, else a texture and a node each.
-    static func add(_ signs: [SituationTable.Sign], to stage: StageScene, options: StageOptions) {
+    static func add(_ signs: [SituationTable.Sign], to stage: StageScene, options: StageOptions, detail: Bool = false) {
         guard !signs.isEmpty else { return }
         let maxSide: CGFloat = options.downsample ? 640 : 1024
         let sizes = signs.map { pixelSize($0, maxSide: maxSide) }
@@ -93,7 +93,8 @@ enum Signs {
             }
             let geometry = mesh.geometry()
             geometry.materials = [material(atlas, glow: 0.3)]
-            stage.add(geometry, shadow: false, cutout: true)
+            let node = stage.add(geometry, shadow: false, cutout: true)
+            if detail { node.name = "fx" }
         }
     }
 }

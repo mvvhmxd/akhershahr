@@ -56,6 +56,23 @@ import AppKit
         #expect(await wait { weakController == nil && weakSurface == nil && weakScene == nil })
     }
 
+    @Test func theReactionCanPlayOnSomeoneOtherThanTheCardsPerson() async {
+        let controller = StageController()
+        let window = window(controller.surface)
+        defer { controller.surface.stop(); window.close() }
+        controller.surface.reduceMotion = false
+        func reacting() -> Set<String> { Set((controller.surface.current?.characters ?? []).filter(\.isReacting).map(\.name)) }
+        controller.update(StageState(who: "hanan", reaction: .good, reactionID: 1, reactionWho: "youssef"))
+        #expect(await wait { controller.surface.current?.id == "apartment" })
+        #expect(reacting() == ["youssef"])
+        // Without it the reaction is the card person's, as before. The first one is let run out.
+        // An off-screen window may get no frames, so time is moved on by hand.
+        for _ in 0..<600 where !reacting().isEmpty { controller.surface.current?.advance(1 / 30) }
+        #expect(reacting().isEmpty)
+        controller.update(StageState(who: "hanan", reaction: .bad, reactionID: 2))
+        #expect(reacting() == ["hanan"])
+    }
+
     @Test func aSceneThatFailsToLoadLeavesTheApartment() async {
         let controller = StageController(builder: SceneBuilder(failing: ["ahwa"]))
         let window = window(controller.surface)

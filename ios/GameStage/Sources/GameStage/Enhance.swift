@@ -40,29 +40,31 @@ extension MoodBase {
         case .day:
             break
         case .evening:
-            sun = linearHex("#ff8a45")
-            intensity *= 0.42
-            rig.sky *= SIMD3(0.46, 0.46, 0.68)
-            rig.ground *= SIMD3(0.62, 0.5, 0.46)
+            sun = linearHex("#ffb678")
+            intensity *= 0.34
+            rig.sky *= SIMD3(0.52, 0.49, 0.57)
+            rig.ground *= SIMD3(0.66, 0.55, 0.47)
             for i in rig.points.indices { rig.points[i].color *= 1.7 }
             if rig.points.isEmpty {
                 rig.points = [.init(position: SIMD3(1.4, 2.8, 1.4), color: linearHex("#ffb566") * 4, distance: 9, decay: 1.6)]
             }
-            back *= SIMD3(0.5, 0.44, 0.6)
+            // A second lamp by the sofa makes a warm pool.
+            rig.points.append(.init(position: SIMD3(-2.3, 1.5, -0.6), color: linearHex("#ffa650") * 2.2, distance: 4.5, decay: 1.6))
+            back *= SIMD3(0.52, 0.46, 0.52)
         }
         if meterLow {
-            intensity *= 0.5
-            rig.sky *= SIMD3(0.55, 0.58, 0.72)
-            rig.ground *= SIMD3(0.55, 0.52, 0.55)
+            intensity *= 0.2
+            rig.sky *= SIMD3(0.3, 0.33, 0.45)
+            rig.ground *= SIMD3(0.32, 0.3, 0.33)
             // The bulbs are off; a candle on the low table is what is left.
-            rig.points = [.init(position: SIMD3(-0.45, 1.0, 0.55), color: linearHex("#ff9a3c") * 1.8, distance: 6, decay: 1.6)]
+            rig.points = [.init(position: SIMD3(-0.45, 1.0, 0.55), color: linearHex("#ff9a3c") * 2.4, distance: 5.5, decay: 1.6)]
             back *= 0.6
         }
-        let dim: Float = (time == .evening ? 0.6 : 1) * (meterLow ? 0.6 : 1)
+        let dim: Float = (time == .evening ? 0.6 : 1) * (meterLow ? 0.35 : 1)
         // An image-based ambient made in code: the light arriving from +x, -x, +y, -y, +z and -z.
         rig.cube = [linearHex("#ffd9ad") * 0.16 * dim, linearHex("#9db4ff") * 0.2 * dim,
                     linearHex("#eef2ff") * 0.06 * dim, linearHex("#d9a06a") * 0.22 * dim,
-                    linearHex("#ffe6cc") * 0.14 * max(dim, 0.55), .zero]
+                    linearHex("#ffe6cc") * 0.14 * max(dim, 0.4), .zero]
         rig.key = sun
         return (rig, sun, intensity, back)
     }
@@ -89,6 +91,8 @@ struct Halo {
     var evening: Float
     /// Speed of a slow flicker, for strings of party bulbs.
     var twinkle: Float = 0
+    /// Strength during a power cut, for candles.
+    var cut: Float = 0
 }
 
 /// Small moving details.
@@ -104,7 +108,7 @@ enum Detail: Sendable {
     static func forScene(_ id: String) -> [Detail] {
         switch id {
         case StageScene.apartmentID: [.dust(SIMD3(-0.7, 1.3, -1.2), SIMD3(0.8, 0.9, 1.1))]
-        case "ahwa": [.steam(SIMD3(-1.0, 0.86, -0.55)), .steam(SIMD3(1.15, 0.86, -0.55))]
+        case "ahwa": [.steam(SIMD3(-1.2, 1.0, -1.45)), .steam(SIMD3(1.6, 1.0, -1.3))]
         case "school": [.dust(SIMD3(1.6, 1.5, -1.6), SIMD3(0.9, 1.0, 1.0))]
         case "office": [.dust(SIMD3(-1.5, 1.6, -1.4), SIMD3(0.9, 0.9, 0.9))]
         case "stairwell": [.dust(SIMD3(0.2, 2.0, -1.0), SIMD3(0.8, 1.0, 0.8))]
@@ -123,6 +127,8 @@ final class SceneEffects {
     private let material: SCNMaterial
     private var clock: Float = 0
     var evening = false { didSet { redraw() } }
+    /// The electricity has run out: every lamp is dark.
+    var powerCut = false { didSet { if powerCut != oldValue { redraw() } } }
     /// Particles are dropped under Reduce Motion; the glows stay.
     var still = false { didSet { if still != oldValue { redraw() } } }
 
@@ -149,7 +155,7 @@ final class SceneEffects {
     private func redraw() {
         var mesh = MeshBuilder()
         for (i, halo) in halos.enumerated() {
-            var strength = evening ? halo.evening : halo.day
+            var strength = powerCut ? halo.cut : evening ? halo.evening : halo.day
             if halo.twinkle > 0 && !still { strength *= 0.7 + 0.3 * sin(clock * halo.twinkle + Float(i) * 2.4) }
             if strength > 0.005 {
                 mesh.quad(halo.position, SIMD3(halo.size.x / 2, 0, 0), SIMD3(0, halo.size.y / 2, 0), color: SIMD4(halo.color * strength, 1))

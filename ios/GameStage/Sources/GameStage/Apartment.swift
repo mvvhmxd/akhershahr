@@ -127,7 +127,7 @@ final class Apartment {
         stage.apartment = flat
         stage.base = mood.base
         flat.update(day: day, meterLow: meterLow)
-        flat.buildRoom(stage, mood: mood, merge: options.merge)
+        flat.buildRoom(stage, mood: mood, merge: options.merge, high: options.high)
 
         for (i, entry) in Family.members.enumerated() {
             do {
@@ -177,6 +177,7 @@ final class Apartment {
             stage.scene.rootNode.addChildNode(carrier)
             flat.vehicles.append(Vehicle(node: carrier, speed: speed))
         }
+        if options.high { stage.add(Dresser.dressing(StageScene.apartmentID), options: options) }
         // Shade where furniture meets the floor.
         for (centre, radius) in [(SIMD2<Float>(-2.72, -0.55), SIMD2<Float>(0.62, 1.25)), (SIMD2(-0.45, 0.3), SIMD2(0.55, 0.55)),
                                  (SIMD2(1.55, -2.25), SIMD2(0.85, 0.45)), (SIMD2(2.72, -2.1), SIMD2(0.55, 0.55)),
@@ -184,8 +185,11 @@ final class Apartment {
             stage.scene.rootNode.addChildNode(contactBlob(at: SIMD3(centre.x, 0.01, centre.y), radius: radius, strength: 0.45))
         }
         // The tube on the back wall blooms, and dust turns in the light from the window.
-        let tube = Halo(position: SIMD3(0.9, 2.57, -2.44), size: SIMD2(2.2, 0.55), color: linearHex("#e8f0ff"), day: 0.12, evening: 0.45)
-        let effects = SceneEffects(halos: [tube], details: Detail.forScene(StageScene.apartmentID))
+        let tube = Halo(position: SIMD3(0.9, 2.57, -2.44), size: SIMD2(1.8, 0.4), color: linearHex("#e8f0ff"), day: 0.1, evening: 0.26)
+        // A neighbour's lamp across the light well.
+        let neighbour = Halo(position: SIMD3(-0.7, 1.75, -2.75), size: SIMD2(1.2, 1.1), color: linearHex("#ffb45a"), day: 0, evening: 0.34)
+        let candle = Halo(position: SIMD3(-0.45, 0.55, 0.42), size: SIMD2(0.42, 0.5), color: linearHex("#ffb04a"), day: 0, evening: 0, twinkle: 7, cut: 0.9)
+        let effects = SceneEffects(halos: [tube, neighbour, candle], details: Detail.forScene(StageScene.apartmentID))
         stage.effects = effects
         stage.scene.rootNode.addChildNode(effects.node)
         var lit = MeshBuilder()
@@ -205,7 +209,7 @@ final class Apartment {
         return stage
     }
 
-    private func buildRoom(_ stage: StageScene, mood: Mood, merge: Bool) {
+    private func buildRoom(_ stage: StageScene, mood: Mood, merge: Bool, high: Bool) {
         let height: Float = 3.6, x0: Float = -3.2, x1: Float = 3.2, back: Float = -2.6, front: Float = 9
         let depthCentre = (back + front) / 2
 
@@ -226,7 +230,16 @@ final class Apartment {
             emit(paint, shadow: shadow) { $0.box(size, transform(position, yaw: yaw), color: colour(hex)) }
         }
 
-        let wall = matteMaterial(Textures.wall() ?? cgColor("#e6dfcf"))
+        let wall = matteMaterial(Textures.wall(worn: !high) ?? cgColor("#e6dfcf"))
+        // Unlit, so multiplying only adds the grain and stains.
+        let plaster = SCNMaterial()
+        plaster.lightingModel = .constant
+        plaster.diffuse.contents = DetailTextures.plaster?.color
+        plaster.diffuse.wrapS = .repeat
+        plaster.diffuse.wrapT = .repeat
+        plaster.diffuse.mipFilter = .linear
+        plaster.blendMode = .multiply
+        plaster.writesToDepthBuffer = false
         enum Side { case back, left, right }
         /// A wall rectangle; `a` runs along the wall and the texture is shared by all pieces.
         func wallPiece(_ a0: Float, _ a1: Float, _ y0: Float, _ y1: Float, _ side: Side) {
@@ -240,6 +253,13 @@ final class Apartment {
             case .right: centre = SIMD3(x1, my, ma); right = SIMD3(0, 0, half)
             }
             emit(wall) { $0.quad(centre, right, up, uv: (a0 / 3, 1 - y1 / height, a1 / 3, 1 - y0 / height)) }
+            if high {
+                // Worn plaster laid over the paint.
+                emit(plaster) { mesh in
+                    let inward = side == .back ? SIMD3<Float>(0, 0, 0.004) : SIMD3<Float>(side == .left ? 0.004 : -0.004, 0, 0)
+                    mesh.quad(centre + inward, right, up, uv: (a0 / 3.1, -y1 / 3.1, a1 / 3.1, -y0 / 3.1))
+                }
+            }
         }
         let wx0: Float = -1.65, wx1: Float = -0.25, wy0: Float = 1.0, wy1: Float = 2.3
         wallPiece(x0, wx0, 0, height, .back)
@@ -326,6 +346,7 @@ final class Apartment {
             if bucket.material.lightingModel == .constant {
                 let node = SCNNode(geometry: geometry)
                 node.castsShadow = false
+                if bucket.material.blendMode == .multiply { node.name = "fx" }
                 stage.scene.rootNode.addChildNode(node)
             } else {
                 stage.add(geometry, shadow: bucket.shadow)

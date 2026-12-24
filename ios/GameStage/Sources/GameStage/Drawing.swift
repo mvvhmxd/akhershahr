@@ -120,14 +120,14 @@ extension CTLine {
 // MARK: - Procedural textures of the flat
 
 enum Textures {
-    static func wall() -> CGImage? {
+    static func wall(worn: Bool = true) -> CGImage? {
         drawImage(512, 512) { g in
             // Lower 40%: faded mint oil paint; upper: whitewash.
             g.setFillColor(cgColor("#e6dfcf")); g.fill(CGRect(x: 0, y: 0, width: 512, height: 512))
             g.setFillColor(cgColor("#8fb3a5")); g.fill(CGRect(x: 0, y: 307.2, width: 512, height: 204.8))
             g.setFillColor(cgColor("#5f8578")); g.fill(CGRect(x: 0, y: 303.2, width: 512, height: 5))
             var rnd = Mulberry(3)
-            for _ in 0..<70 {
+            for _ in 0..<(worn ? 70 : 0) {
                 let red = 90 + rnd.next() * 40, green = 80 + rnd.next() * 30, blue = 60 + rnd.next() * 20
                 let alpha = 0.03 + rnd.next() * 0.05
                 g.setFillColor(CGColor(colorSpace: sRGBSpace, components: [red / 255, green / 255, blue / 255, alpha])!)

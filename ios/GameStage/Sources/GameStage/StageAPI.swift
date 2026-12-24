@@ -18,8 +18,11 @@ public struct StageState: Equatable, Sendable {
     /// Changes each time a reaction should play.
     public var reactionID: Int
     public var timeOfDay: StageTime
+    /// Whom the reaction plays on, when that is not `who`: the app moves to the next card while the family is still
+    /// reacting to the last one. "family" is everyone; nil means `who`.
+    public var reactionWho: String?
 
-    public init(icon: String? = nil, cardID: String? = nil, who: String? = nil, day: Int = 1, meterLow: Bool = false, health: Double = 70, morale: Double = 65, education: Double = 60, reaction: StageReaction? = nil, reactionID: Int = 0, timeOfDay: StageTime = .day) {
+    public init(icon: String? = nil, cardID: String? = nil, who: String? = nil, day: Int = 1, meterLow: Bool = false, health: Double = 70, morale: Double = 65, education: Double = 60, reaction: StageReaction? = nil, reactionID: Int = 0, timeOfDay: StageTime = .day, reactionWho: String? = nil) {
         self.icon = icon
         self.cardID = cardID
         self.who = who
@@ -31,6 +34,7 @@ public struct StageState: Equatable, Sendable {
         self.reaction = reaction
         self.reactionID = reactionID
         self.timeOfDay = timeOfDay
+        self.reactionWho = reactionWho
     }
 }
 

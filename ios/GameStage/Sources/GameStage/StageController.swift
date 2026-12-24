@@ -14,7 +14,7 @@ import SwiftUI
     private var working = false
     private var playedReaction = 0
 
-    init(builder: SceneBuilder = SceneBuilder()) {
+    init(builder: SceneBuilder = SceneBuilder(options: .forDevice)) {
         self.builder = builder
         surface.background = { [weak self] in self?.apartment }
         surface.onMemoryWarning = { [weak self] in self?.dropCache() }
@@ -42,7 +42,8 @@ import SwiftUI
         guard state.reactionID != playedReaction else { return }
         playedReaction = state.reactionID
         guard let reaction = state.reaction, !surface.reduceMotion else { return }
-        let names = state.who.flatMap { Family.member($0) == nil ? nil : [$0] } ?? Family.members.map(\.name)
+        // As on the web: the person it happened to, or the whole family.
+        let names = (state.reactionWho ?? state.who).flatMap { Family.member($0) == nil ? nil : [$0] } ?? Family.members.map(\.name)
         for (i, name) in names.enumerated() {
             guard let member = Family.member(name), let rig = stage.characters.first(where: { $0.name == name }) else { continue }
             rig.play(reaction == .good ? member.good : member.bad, delay: i == 0 ? 0 : 0.12 * Float(i) + .random(in: 0..<0.2))

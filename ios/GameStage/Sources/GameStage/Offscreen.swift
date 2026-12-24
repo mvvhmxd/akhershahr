@@ -43,7 +43,7 @@ struct StageCost: Equatable {
                     drawCalls += shadows && node.castsShadow ? 2 : 1
                     triangles += element.primitiveCount
                     let m = g.materials.isEmpty ? nil : g.materials[i % g.materials.count]
-                    for property in [m?.diffuse, m?.emission] {
+                    for property in [m?.diffuse, m?.emission, m?.normal] {
                         guard let contents = property?.contents, CFGetTypeID(contents as CFTypeRef) == CGImage.typeID else { continue }
                         let image = contents as! CGImage
                         // RGBA8 with mipmaps.

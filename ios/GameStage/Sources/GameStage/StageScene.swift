@@ -111,12 +111,14 @@ class StageScene {
         sun.light?.shadowSampleCount = rich ? 8 : 4
         scene.rootNode.enumerateHierarchy { node, _ in
             if node.name == "fx" { node.isHidden = !rich }
+            node.geometry?.materials.forEach { showDetail($0, rich) }
             guard let geometry = node.geometry, let old = geometry.shaderModifiers?[.fragment], old.contains("gsSky") else { return }
             let cut = old.contains("discard_fragment")
             geometry.shaderModifiers = [.fragment: (rich ? LightRig.rich : LightRig.shader) + (cut ? LightRig.cutoutLine : "")]
             rig.apply(to: geometry)
         }
-        effects?.evening = time == .evening || meterLow
+        effects?.evening = time == .evening
+        effects?.powerCut = meterLow
     }
 
     func arrive() { entrance = 1 }
