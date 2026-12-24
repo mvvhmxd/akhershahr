@@ -5,6 +5,8 @@ import SwiftUI
 struct EndOfMonthApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model: GameModel
+    /// Read here, on the app, this is the phase of all its scenes together.
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         Typography.register()
@@ -13,6 +15,10 @@ struct EndOfMonthApp: App {
 
     var body: some Scene {
         WindowGroup { RootView(model: model) }
+            .onChange(of: scenePhase) { _, phase in
+                model.scenePhaseChanged(phase)
+                HostCenter.shared.scenePhaseChanged(phase)
+            }
     }
 }
 

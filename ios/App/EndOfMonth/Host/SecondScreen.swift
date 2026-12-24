@@ -19,6 +19,10 @@ final class HostCenter {
         host = made
         return made
     }
+
+    func scenePhaseChanged(_ phase: ScenePhase) {
+        if phase == .background { host?.suspend() } else if phase == .active { host?.resume() }
+    }
 }
 
 /// What the television shows: the building beside the board, no controls.
@@ -47,11 +51,34 @@ struct SecondScreenView: View {
     }
 }
 
+/// From iOS 27 a connected display is only offered to an app that registers this accessory.
+struct SecondScreenAccessory: ViewModifier {
+    func body(content: _ViewModifier_Content<SecondScreenAccessory>) -> some View {
+        #if os(iOS)
+        if #available(iOS 27.0, *) {
+            content.sceneAccessory {
+                ExternalNonInteractiveAccessory {
+                    SecondScreenView()
+                        .onAppear { HostCenter.shared.secondScreens += 1 }
+                        .onDisappear { HostCenter.shared.secondScreens -= 1 }
+                }
+            }
+        } else {
+            content
+        }
+        #else
+        content
+        #endif
+    }
+}
+
 #if os(iOS)
-/// Gives a connected display its own content instead of mirroring the phone.
+/// Before iOS 27: gives a connected display its own content instead of mirroring the phone.
 final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        // The accessory above brings its own configuration.
+        if #available(iOS 27.0, *) { return session.configuration }
         let configuration = UISceneConfiguration(name: nil, sessionRole: session.role)
         if session.role == .windowExternalDisplayNonInteractive {
             configuration.delegateClass = SecondScreenDelegate.self

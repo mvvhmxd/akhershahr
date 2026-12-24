@@ -15,6 +15,9 @@ struct RoomUI: Equatable, Sendable {
     var standings: [String] = []
     var playerID: String?
     var seed: Int?
+
+    /// Someone connected has not finished their month, so the order can still change.
+    var stillPlaying: Bool { players.contains { !$0.ended && $0.connected } }
 }
 
 extension RoomError {

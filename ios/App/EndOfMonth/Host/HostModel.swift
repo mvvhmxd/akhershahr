@@ -42,6 +42,10 @@ final class HostModel {
     @ObservationIgnored private var bannerTask: Task<Void, Never>?
     @ObservationIgnored private var armTask: Task<Void, Never>?
     @ObservationIgnored private var revealTask: Task<Void, Never>?
+    /// The order the lights come on in, fixed when the reveal starts: standings can change under it.
+    @ObservationIgnored private var revealOrder: [String] = []
+    /// This device ended the month, so nobody's score can change any more. (The room state does not say who did.)
+    private var closedByHost = false
     /// `HOST_CONFIG` timings; shortened under test.
     @ObservationIgnored var armTime: Duration = .seconds(4)
     @ObservationIgnored var revealStep: Duration = .seconds(1.4)
@@ -67,10 +71,13 @@ final class HostModel {
         }
     }
 
-    var revealDone: Bool { revealed.map { $0 >= (state?.standings.count ?? 0) } ?? true }
+    var revealDone: Bool { revealed.map { $0 >= revealOrder.count } ?? true }
+
+    /// A room that finished by itself still takes scores from anyone who had not ended.
+    var stillPlaying: Bool { !closedByHost && (state?.players.contains { !$0.ended && $0.connected } ?? false) }
 
     var winner: (name: String, points: String)? {
-        guard let state, state.phase == .finished, revealDone, let id = state.standings.first,
+        guard let state, state.phase == .finished, revealDone, !stillPlaying, let id = state.standings.first,
               let player = state.players.first(where: { $0.id == id }) else { return nil }
         return (player.name, points(player.total) + " " + UIKey.hostPts(lang))
     }
@@ -78,14 +85,14 @@ final class HostModel {
     var floors: [HostFloor] {
         let players = state?.players ?? []
         // During the reveal the lights come on from last place to first.
-        let lit: Set<String>? = revealed.map { Set((state?.standings ?? []).suffix($0)) }
+        let lit: Set<String>? = revealDone ? nil : revealed.map { Set(revealOrder.suffix($0)) }
         return (1...8).map { floor in
             guard let player = players.first(where: { $0.floor == floor }) else { return HostFloor(floor: floor) }
             let shown = lit?.contains(player.id) ?? true
             return HostFloor(
-                floor: floor, isLit: shown && (player.connected || lit != nil), name: shown ? player.name : nil,
-                isWinner: state?.phase == .finished && revealDone && state?.standings.first == player.id,
-                isOffline: !player.connected && lit == nil)
+                floor: floor, isLit: shown && (player.connected || revealed != nil), name: shown ? player.name : nil,
+                isWinner: state?.phase == .finished && revealDone && !stillPlaying && state?.standings.first == player.id,
+                isOffline: !player.connected && revealed == nil)
         }
     }
 
@@ -104,7 +111,7 @@ final class HostModel {
             let rent = player.tier == "rent"
             var tags: [String] = []
             if rent { tags.append(UIKey.hostRent(lang)) }
-            if state.phase == .finished, !player.ended, !rent {
+            if state.phase == .finished, !player.ended, !rent, closedByHost || !player.connected {
                 tags.append(UIKey.hostStopped(lang, ["d": Format.num(player.day, lang)]))
             }
             if !player.connected { tags.append(UIKey.hostOffline(lang)) }
@@ -178,7 +185,10 @@ final class HostModel {
         }
         armed = false
         armTask?.cancel()
-        await command { try await client.finish() }
+        await command {
+            try await client.finish()
+            closedByHost = true
+        }
     }
 
     private func command(_ action: () async throws -> Void) async {
@@ -208,6 +218,8 @@ final class HostModel {
         lastPhase = nil
         moveIn = nil
         revealed = nil
+        revealOrder = []
+        closedByHost = false
         armed = false
     }
 
@@ -246,16 +258,17 @@ final class HostModel {
                 if !Task.isCancelled { moveIn = nil }
             }
         }
-        if state.phase == .finished, let lastPhase, lastPhase != .finished { reveal(state.standings.count) }
+        if state.phase == .finished, let lastPhase, lastPhase != .finished { reveal(state.standings) }
         lastPhase = state.phase
     }
 
-    private func reveal(_ count: Int) {
+    private func reveal(_ order: [String]) {
         moveIn = nil
+        revealOrder = order
         revealed = 0
         revealTask?.cancel()
         revealTask = Task { [revealStep] in
-            for lit in 1...max(1, count) {
+            for lit in 1...max(1, order.count) {
                 try? await Task.sleep(for: revealStep)
                 if Task.isCancelled { return }
                 revealed = lit

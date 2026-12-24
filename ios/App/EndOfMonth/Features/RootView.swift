@@ -4,7 +4,6 @@ import GameStage
 
 struct RootView: View {
     let model: GameModel
-    @Environment(\.scenePhase) private var scenePhase
     @State private var stageReady = false
 
     var body: some View {
@@ -65,7 +64,7 @@ struct RootView: View {
         .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
             if let url = activity.webpageURL, let link = GameLink(url: url) { model.open(link) }
         }
-        .onChange(of: scenePhase) { _, phase in model.scenePhaseChanged(phase) }
+        .modifier(SecondScreenAccessory())
     }
 }
 

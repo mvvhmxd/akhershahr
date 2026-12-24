@@ -152,6 +152,9 @@ enum UIKey: String, CaseIterable, Sendable {
     case play
     case retry
     case liveLines
+    case roomBoardOpen
+    case roomMovedOn
+    case playNow
     case liveLinesNote
 }
 
@@ -308,6 +311,9 @@ enum UIStrings {
         .play: ("العب", "Play"),
         .retry: ("جرب تاني", "Try again"),
         .liveLines: ("كلام العيلة المباشر", "Live family lines"),
+        .roomBoardOpen: ("لسه فيه عيلات ما خلصتش شهرها.", "Some families have not finished their month."),
+        .roomMovedOn: ("الأوضة كملت من غيرك. لسه تقدر تلعب شهرك.", "The room went ahead without you. You can still play your month."),
+        .playNow: ("العب الشهر", "Play the month"),
         .liveLinesNote: ("أحداث اللعبة بتتبعت للسيرفر عشان يكتب الكلام ده.", "Game events are sent to the server to write these lines."),
     ]
 }

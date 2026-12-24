@@ -97,6 +97,7 @@ struct JoinView: View {
 
 /// The lobby: the code large, who is on which floor, and the start button for whoever opened the room.
 struct WaitView: View {
+    let model: GameModel
     let data: WaitPage
     let lang: Lang
 
@@ -124,6 +125,10 @@ struct WaitView: View {
                     .frame(maxWidth: .infinity, minHeight: Metrics.target)
             }
             .buttonStyle(.bordered)
+            if data.canPlay {
+                PrimaryButton { model.playLate() } label: { Text(UIKey.playNow(lang)) }
+                    .accessibilityIdentifier("room-play-late")
+            }
             Text(data.count).font(.subheadline.weight(.bold))
             VStack(spacing: 0) {
                 ForEach(data.roster) { row in

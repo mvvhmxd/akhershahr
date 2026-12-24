@@ -74,7 +74,7 @@ struct PanelHost: View {
         case .ending(let data): EndingView(data: data, lang: lang)
         case .multi(let data): MultiplayerView(model: model, data: data, lang: lang, code: $code)
         case .join(let data): JoinView(model: model, data: data, lang: lang, name: $name)
-        case .wait(let data): WaitView(data: data, lang: lang)
+        case .wait(let data): WaitView(model: model, data: data, lang: lang)
         case .shared(let data): SharedMonthView(model: model, data: data, lang: lang, text: $shared)
         }
     }

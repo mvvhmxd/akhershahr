@@ -70,6 +70,10 @@ final class GameModel {
     @ObservationIgnored var rejoinTask: Task<Void, Never>?
     @ObservationIgnored var readingTask: Task<Void, Never>?
     @ObservationIgnored private var backgroundTask: Task<Void, Never>?
+    @ObservationIgnored private var backgroundAssertion: BackgroundAssertion?
+    @ObservationIgnored var backgroundTime: any BackgroundTimeProviding = SystemBackgroundTime()
+    /// The load in progress, so a second `start()` waits for it instead of loading again.
+    @ObservationIgnored private var startup: Task<Void, Never>?
     @ObservationIgnored var reportGrace: Duration = .seconds(3)
     @ObservationIgnored var roomRetry: Duration = .seconds(3)
     @ObservationIgnored var readingLimit: Duration = .seconds(12)
@@ -87,6 +91,8 @@ final class GameModel {
     @ObservationIgnored private var reactionCount = (day: 0, n: 0)
     @ObservationIgnored private var stageReaction: (who: Member, kind: StageReaction)?
     @ObservationIgnored private var reactionID = 0
+    /// Who the choice now on the note screen made react; the engine has already moved on to the next card.
+    @ObservationIgnored private var noteReaction: Member?
     @ObservationIgnored private var rolling: Task<Void, Never>?
 
     struct NoteInfo {
@@ -152,6 +158,14 @@ final class GameModel {
     /// Loads content off the main thread, checks the saved run against it and enables the title.
     func start() async {
         guard library == nil else { return }
+        if let startup { return await startup.value }
+        let task = Task { await load() }
+        startup = task
+        await task.value
+        startup = nil
+    }
+
+    private func load() async {
         let load = loadLibrary
         do {
             let loaded = try await Task.detached(priority: .userInitiated) { try load() }.value
@@ -291,11 +305,13 @@ final class GameModel {
         if result.spent != result.gained { rollTicks() }
         let who = card.who ?? .family
         let sum = drops.reduce(0, +)
+        let reactions = reactionID
         if result.gained > result.spent || sum >= 3 {
             react(who, .good)
         } else if result.spent >= 500 || sum <= -6 {
             react(who == .family ? .mahmoud : who, .bad)
         }
+        noteReaction = reactionID != reactions ? stageReaction?.who : nil
         if result.borrow { return showCard() }
         lastChoice = NoteInfo(title: card.title, choice: option?.label, note: result.note, spent: result.spent,
                               gained: result.gained, deltas: result.deltas, vars: view?.vars ?? [:])
@@ -387,33 +403,41 @@ final class GameModel {
         }
     }
 
+    /// The app's phase as a whole, not one window's.
     func scenePhaseChanged(_ phase: ScenePhase) {
         switch phase {
         case .active:
-            backgroundTask?.cancel()
+            endBackgroundWork()
             roomClient?.resume()
             Task { [sound] in await sound.setActive(true) }
         case .background:
-            // Ask for time to finish the last write before the app is suspended.
-            #if canImport(UIKit)
-            let id = UIApplication.shared.beginBackgroundTask()
-            #endif
+            endBackgroundWork()
             let room = inRoom ? roomClient : nil
-            backgroundTask = Task {
+            // Ask for time to finish the last write before the app is suspended.
+            let assertion = BackgroundAssertion(backgroundTime) { [weak self] in
+                self?.backgroundTask?.cancel()
+                room?.suspend()
+            }
+            backgroundAssertion = assertion
+            backgroundTask = Task { [reportGrace] in
                 await store.flush()
-                await sound.setActive(false)
-                if let room {
+                if !Task.isCancelled { await sound.setActive(false) }
+                if let room, !Task.isCancelled {
                     // A report may still be queued; it goes out within a couple of seconds.
                     try? await Task.sleep(for: reportGrace)
                     if !Task.isCancelled { room.suspend() }
                 }
-                #if canImport(UIKit)
-                UIApplication.shared.endBackgroundTask(id)
-                #endif
+                assertion.end()
             }
         default:
             break
         }
+    }
+
+    private func endBackgroundWork() {
+        backgroundTask?.cancel()
+        backgroundAssertion?.end()
+        backgroundAssertion = nil
     }
 
     // MARK: Routing
@@ -597,6 +621,11 @@ final class GameModel {
         var next = StageState(health: start.health, morale: start.morale, education: start.education,
                               reaction: stageReaction?.kind, reactionID: reactionID)
         var ambience: String?
+        switch screen {
+        case .morning: next.timeOfDay = .morning
+        case .evening, .ending: next.timeOfDay = .evening
+        default: next.timeOfDay = .day
+        }
         if [.morning, .card, .note, .evening, .ending].contains(screen), let run {
             next.day = run.day
             next.meterLow = run.meter < 30
@@ -614,7 +643,10 @@ final class GameModel {
                 next.who = scened.who?.rawValue
                 ambience = library.sceneIcons[scened.icon]
             } else {
-                next.who = (card?.who ?? stageReaction?.who)?.rawValue
+                // As on the web, the note rings the next card's person; but the stage also plays the reaction on
+                // `who`, so a choice that caused one keeps the scene on the person who reacted.
+                let reacting = screen == .note ? noteReaction : nil
+                next.who = (reacting ?? card?.who ?? stageReaction?.who)?.rawValue
             }
         }
         if stage != next { stage = next }

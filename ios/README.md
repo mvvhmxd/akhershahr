@@ -30,7 +30,8 @@ In Xcode: Product > Test. The room tests are skipped unless the local test serve
 
     node ios/App/Tools/test-server.mjs
 
-It serves the game's rooms on `127.0.0.1:8799` (with a switch on `:8798` to cut the connection) and answers live
+It serves the game's rooms on `127.0.0.1:8799` (with a switch on `:8798` to cut the connection,
+and a second game on `:8797` that stops waiting for away players after a second) and answers live
 lines itself, so no AI key is needed and the public site is never contacted.
 
 ## Links

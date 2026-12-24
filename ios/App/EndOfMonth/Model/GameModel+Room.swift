@@ -98,6 +98,18 @@ extension GameModel {
         }
     }
 
+    /// A room can finish by itself while this player was away; the server still takes their month.
+    func canPlayLate(_ room: RoomUI) -> Bool {
+        guard room.phase == .finished, room.joined, !room.gone, let seed = room.seed, save.roomRun?.seed != seed
+        else { return false }
+        return room.players.first { $0.id == room.playerID }?.ended == false
+    }
+
+    func playLate() {
+        guard screen == .wait, let room, canPlayLate(room), let seed = room.seed, accept() else { return }
+        start(seed: seed)
+    }
+
     // MARK: Leaving and coming back
 
     func leaveRoom() {

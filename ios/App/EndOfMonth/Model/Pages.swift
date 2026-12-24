@@ -86,6 +86,8 @@ struct WaitPage: Equatable, Sendable {
     var busy: Bool
     var error: String?
     var retry: Bool
+    /// The room finished without this player, who may still play.
+    var canPlay: Bool
 }
 
 struct SharedPage: Equatable, Sendable {

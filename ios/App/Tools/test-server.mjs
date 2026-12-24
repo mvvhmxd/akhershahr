@@ -1,5 +1,6 @@
 // The game server on this machine for the app's room and live-line tests. Nothing public is contacted.
 //   node ios/App/Tools/test-server.mjs        game on :8799 (through a proxy that can cut the line), control on :8798
+// A second game on :8797 stops waiting for away players after a second, for rooms that finish by themselves.
 // Control: GET /cut drops every connection and refuses new ones; GET /restore lets them through again.
 // Live lines are answered by a stand-in model, so no AI key or account is involved.
 import { createServer } from 'node:http'
@@ -26,6 +27,12 @@ const game = await startServer({
   port: 0,
   config: { ...CONFIG, rateLimit: { windowMs: 10_000, max: 5000 } },
   env: { ANTHROPIC_API_KEY: 'local-test', AI_BASE_URL: `http://127.0.0.1:${model.address().port}` },
+})
+
+await startServer({
+  port: PORT - 2,
+  config: { ...CONFIG, rateLimit: { windowMs: 10_000, max: 5000 }, connectedWindowMs: 1000, awayGraceMs: 1000, sweepMs: 200 },
+  env: {},
 })
 
 let cut = false

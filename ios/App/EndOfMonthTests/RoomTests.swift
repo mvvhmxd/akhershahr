@@ -47,10 +47,10 @@ final class RoomTests: XCTestCase {
         let defaults = "akher-test-\(UUID().uuidString)"
     }
 
-    private func launch(_ phone: Phone) async -> GameModel {
+    private func launch(_ phone: Phone, server other: URL? = nil) async -> GameModel {
         let model = GameModel(store: SaveStore(url: phone.saveURL), sound: SilentSound(),
                               loadLibrary: { try GameLibrary.load(bundle: Support.resources) }, tapGuard: .zero)
-        let url = server
+        let url = other ?? server
         let suite = phone.defaults
         model.makeRoomClient = { RoomClient(baseURL: url, defaults: UserDefaults(suiteName: suite)!) }
         model.roomRetry = .milliseconds(300)
@@ -262,6 +262,7 @@ extension RoomTests {
         XCTAssertTrue(host.armed, "the first tap only arms")
         XCTAssertEqual(host.stage, .running)
 
+        for player in host.state?.players ?? [] { try await Self.report(server, code, player.id, total: 100, ended: true) }
         _ = try await post("api/rooms/\(code)/finish", ["hostToken": token])
         try await wait("finished") { host.stage == .finished }
         try await wait("the reveal") { host.revealDone && host.winner != nil }
@@ -270,4 +271,126 @@ extension RoomTests {
         host.newRoom()
         XCTAssertEqual(host.stage, .idle)
     }
+}
+
+/// Rooms that finish by themselves, on the local server's second port where the grace is one second.
+extension RoomTests {
+    private static let quick = URL(string: "http://127.0.0.1:8797")!
+
+    /// A progress report sent as a phone would, returning the HTTP status.
+    @discardableResult
+    static func report(_ server: URL, _ code: String, _ player: String, total: Int, ended: Bool) async throws -> Int {
+        var request = URLRequest(url: server.appending(path: "api/rooms/\(code)/progress"))
+        request.httpMethod = "POST"
+        request.httpBody = try JSONSerialization.data(withJSONObject: [
+            "playerId": player, "day": ended ? 30 : 5, "total": total, "tier": "finished", "ranked": true, "net": total,
+            "stats": ["health": 60, "morale": 60, "education": 60], "ended": ended, "features": Array(repeating: 0, count: 9),
+        ])
+        let response = try await URLSession.shared.data(for: request).1
+        return (response as? HTTPURLResponse)?.statusCode ?? 0
+    }
+
+    private func quickPost(_ path: String, _ body: [String: String]) async throws -> [String: Any] {
+        var request = URLRequest(url: Self.quick.appending(path: path))
+        request.httpMethod = "POST"
+        request.httpBody = try JSONEncoder().encode(body)
+        let data = try await URLSession.shared.data(for: request).0
+        return try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+    }
+
+    private func quickState(_ code: String) async throws -> RoomState {
+        let data = try await URLSession.shared.data(from: Self.quick.appending(path: "api/rooms/\(code)")).0
+        return try JSONDecoder().decode(RoomState.self, from: data)
+    }
+
+    func testAPlayerLeftBehindStillPlaysAfterTheRoomFinishesByItself() async throws {
+        let made = try await quickPost("api/rooms", [:])
+        let code = try XCTUnwrap(made["code"] as? String)
+        let token = try XCTUnwrap(made["hostToken"] as? String)
+        let one = await launch(Phone(), server: Self.quick)
+        let two = await launch(Phone(), server: Self.quick)
+        try await join(one, code, name: "Nour")
+        try await join(two, code, name: "Sami")
+        try await until("both listed") { one.room?.players.count == 2 }
+        two.roomClient?.suspend() // gone to the background before the start
+        _ = try await quickPost("api/rooms/\(code)/start", ["hostToken": token])
+        try await until("the month") { one.page.name == "morning" }
+        try await playToEnding(one, choice: 0)
+        try await until("the room to finish by itself", seconds: 60) { try await quickState(code).phase == .finished }
+
+        two.roomClient?.resume()
+        try await until("the offer to play") {
+            if case .wait(let page) = two.page { return page.canPlay }
+            return false
+        }
+        try await until("the first phone to see them back") { one.room?.stillPlaying == true }
+        guard case .ending(let open) = one.page else { return XCTFail("not at the end") }
+        XCTAssertEqual(open.board?.title, UIKey.roomBoard(.ar), "not called final while someone can still play")
+        XCTAssertEqual(open.board?.note, UIKey.roomBoardOpen(.ar))
+
+        two.playLate()
+        XCTAssertEqual(two.page.name, "morning")
+        try await playToEnding(two, choice: 3)
+        if two.run?.endReason != .rent { XCTAssertNotNil(two.run?.styleByWeek[2], "week readings still answer") }
+        try await until("their score is taken", seconds: 60) { try await quickState(code).players.allSatisfy(\.ended) }
+        try await until("the final board") {
+            guard case .ending(let page) = one.page else { return false }
+            return page.board?.title == UIKey.roomBoardFinal(.ar)
+        }
+        let phase = try await quickState(code).phase
+        XCTAssertEqual(phase, .finished)
+    }
+
+    func testTheRevealCopesWithStandingsChangingAfterwards() async throws {
+        let made = try await quickPost("api/rooms", [:])
+        let code = try XCTUnwrap(made["code"] as? String)
+        let token = try XCTUnwrap(made["hostToken"] as? String)
+        let first = try await quickPost("api/rooms/\(code)/join", ["name": "Hoda"])
+        let second = try await quickPost("api/rooms/\(code)/join", ["name": "Adel"])
+        let hoda = try XCTUnwrap(first["playerId"] as? String)
+        let adel = try XCTUnwrap(second["playerId"] as? String)
+
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "akher-host-\(UUID().uuidString)"))
+        let host = HostModel(lang: .en, defaults: defaults, client: RoomClient(baseURL: Self.quick, defaults: defaults))
+        host.revealStep = .milliseconds(400)
+        try await host.attach(code)
+        _ = try await quickPost("api/rooms/\(code)/start", ["hostToken": token])
+        try await until("running") { host.stage == .running }
+        try await Self.report(Self.quick, code, hoda, total: 100, ended: true)
+        try await until("finished without Adel") { host.stage == .finished }
+        XCTAssertFalse(host.revealDone)
+
+        // Adel comes back in the middle of the reveal and overtakes.
+        let status = try await Self.report(Self.quick, code, adel, total: 900, ended: false)
+        XCTAssertEqual(status, 200)
+        try await until("seen") { host.stillPlaying }
+        try await until("the reveal") { host.revealDone }
+        XCTAssertNil(host.winner, "no winner while someone is still playing")
+        XCTAssertEqual(host.floors.filter(\.isWinner).count, 0)
+        XCTAssertEqual(host.floors.filter(\.isLit).count, 2, "every family stays lit")
+        XCTAssertFalse(host.rows.contains { $0.tags.contains(UIKey.hostStopped(.en, ["d": "5"])) })
+
+        try await Self.report(Self.quick, code, adel, total: 900, ended: true)
+        try await until("the new winner") { host.winner?.name == "Adel" }
+        XCTAssertEqual(host.rows.first?.name, "Adel")
+        XCTAssertEqual(host.floors.filter(\.isWinner).count, 1)
+        host.newRoom()
+    }
+
+    #if os(iOS)
+    /// Uses the Keychain for the host token, so it runs on iOS only.
+    func testTheHostsOwnFinishIsFinal() async throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "akher-host-\(UUID().uuidString)"))
+        let host = HostModel(lang: .en, defaults: defaults, client: RoomClient(baseURL: Self.quick, defaults: defaults))
+        await host.open()
+        let code = try XCTUnwrap(host.code)
+        _ = try await quickPost("api/rooms/\(code)/join", ["name": "Hoda"])
+        try await until("joined") { host.state?.players.count == 1 }
+        await host.start()
+        await host.finish()
+        await host.finish()
+        try await until("final") { host.stage == .finished && host.winner != nil }
+        XCTAssertFalse(host.stillPlaying)
+    }
+    #endif
 }

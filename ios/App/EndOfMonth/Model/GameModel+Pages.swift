@@ -309,8 +309,10 @@ extension GameModel {
     private func waitPage(_ room: RoomUI) -> WaitPage {
         let finished = room.phase == .finished
         let host = room.isHost && !finished
+        let late = canPlayLate(room)
         let message: String = if room.gone { UIKey.roomNotFound(lang) }
             else if !room.joined { UIKey.connecting(lang) }
+            else if late { UIKey.roomMovedOn(lang) }
             else if finished { UIKey.roomFinished(lang) }
             else if host { UIKey.youHost(lang) }
             else { UIKey.waitHost(lang) }
@@ -323,13 +325,14 @@ extension GameModel {
             floor: room.floor > 0 ? UIKey.yourFloor(lang, ["n": Format.num(room.floor, lang)]) : nil,
             roster: roster, count: UIKey.inRoom(lang, ["n": Format.num(room.players.count, lang)]),
             message: message, canStart: host && room.joined, busy: roomBusy,
-            error: roomError?(lang), retry: roomError != nil && !room.joined)
+            error: roomError?(lang), retry: roomError != nil && !room.joined, canPlay: late)
     }
 
     /// Live standings, in the server's order: only ranked players get a number.
     private func board(_ room: RoomUI) -> Board? {
         guard room.joined else { return nil }
-        let final = room.phase == .finished
+        let finished = room.phase == .finished
+        let final = finished && !room.stillPlaying
         var rank = 0
         let rows = room.standings.compactMap { id in room.players.first { $0.id == id } }.map { player in
             if player.ranked { rank += 1 }
@@ -344,7 +347,7 @@ extension GameModel {
                 first: final && rank == 1 && player.ranked && !rent)
         }
         return Board(title: (final ? UIKey.roomBoardFinal : UIKey.roomBoard)(lang), rows: rows,
-                     note: final ? nil : UIKey.roomBoardWait(lang))
+                     note: final ? nil : (finished ? UIKey.roomBoardOpen : UIKey.roomBoardWait)(lang))
     }
 
     /// The seeded shuffle of `pickFacts`, so a month number always shows the same facts.

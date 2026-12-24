@@ -7,7 +7,6 @@ struct HostView: View {
     /// The board is already on a second screen, so this device only shows the controls.
     var controlsOnly = false
     let close: () -> Void
-    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -44,9 +43,6 @@ struct HostView: View {
             }
         }
         .task { await host.restore() }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .background { host.suspend() } else if phase == .active { host.resume() }
-        }
         .keepsScreenAwake()
     }
 
@@ -110,7 +106,7 @@ struct HostBoard: View {
                     .foregroundStyle(Color.warn)
                     .accessibilityElement(children: .combine)
                 }
-                if host.revealDone { standings(UIKey.hostFinal(lang), lang) }
+                if host.revealDone { standings((host.stillPlaying ? UIKey.hostStandings : UIKey.hostFinal)(lang), lang) }
             }
             ErrorLine(text: host.error.map { $0(lang) })
         }

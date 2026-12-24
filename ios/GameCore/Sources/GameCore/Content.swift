@@ -49,10 +49,20 @@ func resource<T: Decodable>(_ name: String) throws -> T {
 
 /// The scripted family lines (`fallbackLines.json`).
 public struct FallbackLines: Codable, Sendable {
+    /// Lines to pick from, by language.
     public typealias Lines = [String: [String]]
+    /// The parts the end-of-month letter is put together from: one sentence per language.
+    public struct Letter: Codable, Sendable {
+        public var open: [String: [String: String]]
+        public var debt: [String: String]
+        public var saved: [String: String]
+        public var hit: [String: String]
+        public var style: [String: [String: String]]
+        public var close: [String: String]
+    }
     public var reaction: [String: Lines]
     public var evening: [String: Lines]
-    public var letter: [String: Lines]
+    public var letter: Letter
 
     public static func load() throws -> FallbackLines { try resource("fallbackLines") }
 }
