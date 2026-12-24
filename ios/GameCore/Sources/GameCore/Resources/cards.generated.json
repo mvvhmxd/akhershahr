@@ -1,0 +1,166 @@
+[
+  {
+    "id": "G01",
+    "kind": "decision",
+    "icon": "shirt",
+    "who": "hanan",
+    "weight": 1.1,
+    "title": {
+      "ar": "المريلة الجديدة للمدرسة",
+      "en": "New school uniform"
+    },
+    "text": {
+      "ar": "مريم محتاجة مريلة جديدة للثانوية. المتجر في الشارع بيعرض خصم أسبوعي {p:uniform}.",
+      "en": "Mariam needs a new school uniform. The shop on the main street has a weekly discount {p:uniform}."
+    },
+    "options": [
+      {
+        "id": "buyUniform",
+        "label": {
+          "ar": "اشتري المريلة",
+          "en": "Buy the uniform"
+        },
+        "cost": "uniform",
+        "effects": {
+          "income": 0,
+          "morale": -3,
+          "busy": 2
+        }
+      },
+      {
+        "id": "sellOld",
+        "label": {
+          "ar": "بيع ملابس قديمة",
+          "en": "Sell old clothes"
+        },
+        "effects": {
+          "income": 300,
+          "health": -2,
+          "busy": 1
+        }
+      },
+      {
+        "id": "reuse",
+        "label": {
+          "ar": "استخدم مريلة قديمة",
+          "en": "Reuse old uniform"
+        },
+        "effects": {
+          "morale": -2,
+          "health": -1
+        }
+      }
+    ],
+    "aiGenerated": true
+  },
+  {
+    "id": "G03",
+    "kind": "decision",
+    "icon": "food",
+    "who": "family",
+    "weight": 1,
+    "title": {
+      "ar": "سوق الخضار الأسبوعي",
+      "en": "Weekly vegetable market"
+    },
+    "text": {
+      "ar": "الأسعار ارتفعت في السوق. في فرصة لشراء خضار بالجملة {p:stockUp} أو طلب توصيل من السوبرماركت {p:cheapWeek}.",
+      "en": "Prices jumped at the market. You can bulk‑buy veg {p:stockUp} or order delivery from the supermarket {p:cheapWeek}."
+    },
+    "options": [
+      {
+        "id": "bulkBuy",
+        "label": {
+          "ar": "شراء جملة",
+          "en": "Bulk purchase"
+        },
+        "cost": "stockUp",
+        "effects": {
+          "income": 0,
+          "health": 2,
+          "morale": -2
+        }
+      },
+      {
+        "id": "delivery",
+        "label": {
+          "ar": "توصيل من السوبر ماركت",
+          "en": "Supermarket delivery"
+        },
+        "cost": "cheapWeek",
+        "effects": {
+          "income": 0,
+          "health": -1,
+          "morale": -1
+        }
+      },
+      {
+        "id": "sellExtra",
+        "label": {
+          "ar": "بيع الفائض في الحارة",
+          "en": "Sell excess to neighbors"
+        },
+        "effects": {
+          "income": 400,
+          "health": -3,
+          "busy": 1
+        }
+      }
+    ],
+    "aiGenerated": true
+  },
+  {
+    "id": "G06",
+    "kind": "decision",
+    "icon": "food",
+    "who": "hanan",
+    "weight": 0.9,
+    "title": {
+      "ar": "وجبة الفطور اليومية",
+      "en": "Daily breakfast meal"
+    },
+    "text": {
+      "ar": "الناس بتسأل عن الفطار: إما خُبز من السوق أو فطير مع شاي من المطبخ. كل اختيار له تكلفة.",
+      "en": "Family asks about breakfast: either market bread or homemade feteer with tea, each with a cost."
+    },
+    "options": [
+      {
+        "id": "bread",
+        "label": {
+          "ar": "خبز من السوق",
+          "en": "Bread from market"
+        },
+        "cost": "breadMarketDaily",
+        "effects": {
+          "morale": -2,
+          "health": -1
+        }
+      },
+      {
+        "id": "feteer",
+        "label": {
+          "ar": "فطير وشاي من البيت",
+          "en": "Feteer and tea at home"
+        },
+        "cost": "teaBiscuits",
+        "effects": {
+          "morale": 2,
+          "health": 1
+        }
+      },
+      {
+        "id": "sell",
+        "label": {
+          "ar": "بيع الفطير الجاهز",
+          "en": "Sell ready feteer"
+        },
+        "effects": {
+          "income": 250,
+          "health": -3,
+          "busy": 1
+        }
+      }
+    ],
+    "aiGenerated": true
+  }
+]

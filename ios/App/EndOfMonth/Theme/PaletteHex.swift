@@ -1,0 +1,19 @@
+// Generated: the hex values behind the asset catalog colours, for the contrast tests.
+
+enum PaletteHex {
+    /// (light, dark, high-contrast light, high-contrast dark)
+    static let table: [String: [UInt32]] = [
+        "Paper": [0xf6f2ea, 0x1c1a18, 0xfbf9f5, 0x0e0d0c],
+        "Card": [0xfffdf8, 0x2a2723, 0xffffff, 0x1f1c19],
+        "Paper2": [0xece5d8, 0x37332e, 0xe6dece, 0x2d2a25],
+        "Money": [0x0b6e3c, 0x4fd28c, 0x05502a, 0x7ff0b2],
+        "MoneyFill": [0x0d7a43, 0x0d7a43, 0x05502a, 0x05502a],
+        "Danger": [0xa3301f, 0xff8d7d, 0x7d1d10, 0xffb4a8],
+        "DangerFill": [0xb23627, 0xb23627, 0x7d1d10, 0x7d1d10],
+        "Warn": [0x8a4b05, 0xf0b45c, 0x673600, 0xffd093],
+        "Amber": [0xd98a1f, 0xe89c33, 0x8a4b05, 0xf0b45c],
+        "Link": [0x1d4f91, 0x8ab8f5, 0x10325f, 0xbcd8ff],
+        "Deduct": [0x4b3a7a, 0xbba9ee, 0x31235a, 0xd8ccff],
+        "InkSoft": [0x5a524a, 0xc3bbb0, 0x332e29, 0xe6e0d7],
+    ]
+}
