@@ -77,10 +77,11 @@ struct SecondScreenAccessory: ViewModifier {
 final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-        // The accessory above brings its own configuration.
-        if #available(iOS 27.0, *) { return session.configuration }
+        // Always a fresh configuration: `session.configuration` already names SwiftUI's own scene delegate, and handing
+        // that back makes it forward to itself without end.
         let configuration = UISceneConfiguration(name: nil, sessionRole: session.role)
-        if session.role == .windowExternalDisplayNonInteractive {
+        // From iOS 27 the accessory above fills the display.
+        if #unavailable(iOS 27.0), session.role == .windowExternalDisplayNonInteractive {
             configuration.delegateClass = SecondScreenDelegate.self
         }
         return configuration

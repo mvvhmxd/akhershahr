@@ -1,5 +1,6 @@
 import CoreText
 import GameCore
+import SwiftUI
 import XCTest
 @testable import EndOfMonth
 #if canImport(UIKit)
@@ -48,6 +49,29 @@ final class ContentTests: XCTestCase {
         for name in GameIconCatalog.vectors { XCTAssertNotNil(UIImage(named: "Icons/\(name)"), name) }
         #endif
     }
+
+    #if canImport(UIKit)
+    /// Looks up every colour the way the views do: a wrong name draws nothing at all.
+    func testEveryColourLoadsFromTheCatalog() throws {
+        let colours: [(String, Color)] = [
+            ("Paper", .paper), ("Card", .card), ("Paper2", .paper2), ("Money", .money), ("MoneyFill", .moneyFill),
+            ("Danger", .danger), ("DangerFill", .dangerFill), ("Warn", .warn), ("Amber", .amber),
+            ("Link", .accentBlue), ("Deduct", .deduct), ("InkSoft", .inkSoft),
+        ]
+        XCTAssertEqual(Set(colours.map(\.0)), Set(PaletteHex.table.keys))
+        for (name, colour) in colours {
+            let expected = try XCTUnwrap(PaletteHex.table[name])
+            for (style, hex) in [(UIUserInterfaceStyle.light, expected[0]), (.dark, expected[1])] {
+                var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+                UIColor(colour).resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+                    .getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+                let found = [red, green, blue].reduce(UInt32(0)) { $0 << 8 | UInt32(($1 * 255).rounded()) }
+                XCTAssertEqual(alpha, 1, name)
+                XCTAssertEqual(found, hex, "\(name) \(style.rawValue)")
+            }
+        }
+    }
+    #endif
 
     func testTitleFontRegisters() {
         Typography.register(bundle: Support.resources)

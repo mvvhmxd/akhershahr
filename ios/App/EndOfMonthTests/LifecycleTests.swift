@@ -84,28 +84,32 @@ final class LifecycleTests: XCTestCase {
         XCTAssertEqual(time.ended, [1])
     }
 
-    /// Plays until a choice that both made someone react and left a note, with another person's card next.
-    func testTheNoteKeepsTheSceneOnWhoeverReacted() async throws {
+    /// The reaction plays on the person whose card was just answered, on the note screen and straight on the next card.
+    func testTheReactionStaysWithWhoeverTheChoiceWasAbout() async throws {
         let content = try GameLibrary.load(bundle: Support.resources).content
-        for seed in 1...60 {
+        var seen: Set<String> = []
+        for seed in 1...60 where seen.count < 2 {
             let model = await Support.model()
             model.start(seed: seed)
             for _ in 0..<300 where model.page.name != "ending" {
-                guard case .card = model.page, let run = model.run, let current = run.current else {
+                guard case .card = model.page, let current = model.run?.current else {
                     Support.step(model, choice: seed)
                     continue
                 }
                 let card = try cardById(content, current)
                 let before = model.stage.reactionID
                 Support.step(model, choice: seed)
-                guard model.page.name == "note", model.stage.reactionID != before, let next = model.run?.current,
-                      let chosen = card.who, chosen != .family, let other = try cardById(content, next).who, other != chosen
-                else { continue }
-                XCTAssertEqual(model.stage.who, chosen.rawValue)
-                return
+                // A shock or good-news card reacts for itself, so only an ordinary next card shows the earlier reaction.
+                guard model.stage.reactionID == before + 1, let next = model.run?.current,
+                      let chosen = card.who, chosen != .family, card.kind != .borrow else { continue }
+                let following = try cardById(content, next)
+                guard following.who != chosen, ![.shock, .zero, .good, .borrow].contains(following.kind) else { continue }
+                XCTAssertEqual(model.stage.reactionWho, chosen.rawValue)
+                if model.page.name == "card" { XCTAssertEqual(model.stage.who, following.who?.rawValue) }
+                seen.insert(model.page.name)
             }
         }
-        XCTFail("no such choice in sixty months")
+        XCTAssertEqual(seen, ["note", "card"])
     }
 
     func testTheSceneFollowsTheTimeOfDay() async {

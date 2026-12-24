@@ -91,8 +91,6 @@ final class GameModel {
     @ObservationIgnored private var reactionCount = (day: 0, n: 0)
     @ObservationIgnored private var stageReaction: (who: Member, kind: StageReaction)?
     @ObservationIgnored private var reactionID = 0
-    /// Who the choice now on the note screen made react; the engine has already moved on to the next card.
-    @ObservationIgnored private var noteReaction: Member?
     @ObservationIgnored private var rolling: Task<Void, Never>?
 
     struct NoteInfo {
@@ -305,13 +303,11 @@ final class GameModel {
         if result.spent != result.gained { rollTicks() }
         let who = card.who ?? .family
         let sum = drops.reduce(0, +)
-        let reactions = reactionID
         if result.gained > result.spent || sum >= 3 {
             react(who, .good)
         } else if result.spent >= 500 || sum <= -6 {
             react(who == .family ? .mahmoud : who, .bad)
         }
-        noteReaction = reactionID != reactions ? stageReaction?.who : nil
         if result.borrow { return showCard() }
         lastChoice = NoteInfo(title: card.title, choice: option?.label, note: result.note, spent: result.spent,
                               gained: result.gained, deltas: result.deltas, vars: view?.vars ?? [:])
@@ -620,6 +616,8 @@ final class GameModel {
         let start = library.content.config.start
         var next = StageState(health: start.health, morale: start.morale, education: start.education,
                               reaction: stageReaction?.kind, reactionID: reactionID)
+        // The reaction belongs to the card just answered, even when the next card is already on show.
+        next.reactionWho = stageReaction?.who.rawValue
         var ambience: String?
         switch screen {
         case .morning: next.timeOfDay = .morning
@@ -643,10 +641,7 @@ final class GameModel {
                 next.who = scened.who?.rawValue
                 ambience = library.sceneIcons[scened.icon]
             } else {
-                // As on the web, the note rings the next card's person; but the stage also plays the reaction on
-                // `who`, so a choice that caused one keeps the scene on the person who reacted.
-                let reacting = screen == .note ? noteReaction : nil
-                next.who = (reacting ?? card?.who ?? stageReaction?.who)?.rawValue
+                next.who = (card?.who ?? stageReaction?.who)?.rawValue
             }
         }
         if stage != next { stage = next }
