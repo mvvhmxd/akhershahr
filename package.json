@@ -2,7 +2,7 @@
   "name": "akhershahr",
   "private": true,
   "version": "0.1.0",
-  "description": "End of the Month: a 3D browser game about one Cairo family making one salary last 30 days.",
+  "description": "End of the Month (آخر الشهر): a budget game about one Cairo family making one salary last 30 days.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -14,14 +14,13 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "dev": "node scripts/manus-game-assets/restore.mjs && vite",
-    "build": "node scripts/manus-game-assets/restore.mjs && node scripts/manus-game-sharing/build.mjs",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/check-size.mjs",
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "smoke": "node scripts/smoke.mjs",
     "server": "node server/index.mjs",
-    "manus:build-source": "tsc --noEmit && vite build && node scripts/check-size.mjs",
     "tune": "TUNE_RUNS=2000 vitest run tests/balance.test.ts",
     "generate-cards": "node --env-file-if-exists=.env scripts/generate-cards.mjs"
   },

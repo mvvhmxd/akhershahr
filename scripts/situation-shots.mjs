@@ -1,7 +1,7 @@
-// Evidence and checks: "Situation scenes". Needs a built dist (pnpm run build).
-//   node scripts/story5-shots.mjs
+// Screenshots and checks: "Situation scenes". Needs a built dist (pnpm run build).
+//   node scripts/situation-shots.mjs
 // Serves dist with the room server (no AI key: family lines use their scripted fallback), plays seeded months in a
-// phone-sized Chromium with the real game loop running, and saves 01..06 PNGs to its evidence folder.
+// phone-sized Chromium with the real game loop running, and saves 01..06 PNGs to its output folder.
 // Checks: each mapped card switches the view to its scene and back after the choice, an unmapped card never starts a
 // fade, every view change is fully on screen within 1000 ms (card shown -> fade finished, read from the scene's own
 // change log on window.__game, the existing read-only debug object), no sampled frame during a fade is blank, the
@@ -12,7 +12,7 @@ import { chromium } from 'playwright'
 import { startServer } from '../server/index.mjs'
 import { CONFIG } from '../server/rooms.mjs'
 
-const OUT = 'production/qa/evidence/story-005-situation-scenes'
+const OUT = 'shots/situations'
 mkdirSync(OUT, { recursive: true })
 if (!existsSync('dist/index.html')) { console.error('build first: pnpm run build'); process.exit(1) }
 const json = p => JSON.parse(readFileSync(p, 'utf8'))

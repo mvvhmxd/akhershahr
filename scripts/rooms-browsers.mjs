@@ -2,7 +2,7 @@
 // Run after `pnpm run build`: `node scripts/rooms-browsers.mjs [phones=5]`.
 // Starts the room server on a free port, opens N pages at ?room=CODE&manual=1, joins, starts the month from the
 // "host" (HTTP), plays every page through window.game and reports each page's final score and any page errors.
-// Output is saved to production/qa/evidence/story-002-live-rooms/rooms-browsers.txt. Exits non-zero on any failure.
+// Output is saved to shots/rooms/rooms-browsers.txt. Exits non-zero on any failure.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { CONFIG } from '../server/rooms.mjs'
@@ -76,6 +76,6 @@ try {
 await browser.close().catch(() => {})
 await close()
 say(failures ? `\n${failures} check(s) FAILED` : '\nALL CHECKS PASSED')
-mkdirSync(new URL('../production/qa/evidence/story-002-live-rooms/', import.meta.url), { recursive: true })
-writeFileSync(new URL('../production/qa/evidence/story-002-live-rooms/rooms-browsers.txt', import.meta.url), lines.join('\n') + '\n')
+mkdirSync(new URL('../shots/rooms/', import.meta.url), { recursive: true })
+writeFileSync(new URL('../shots/rooms/rooms-browsers.txt', import.meta.url), lines.join('\n') + '\n')
 process.exit(failures ? 1 : 0)

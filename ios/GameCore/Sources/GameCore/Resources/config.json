@@ -17,7 +17,7 @@
     "who": ["mahmoud","hanan","youssef","mariam","teta","family"],
     "allowedEffects": ["health","morale","education","income","gas","busy"],
     "balance": { "runs": 400, "carefulMedianAbs": 300, "typicalDebtMin": 0.65 },
-    "defaults": { "ollamaModel": "glm-5.3-flash", "groqModel": "openai/gpt-oss-120b", "groqReasoningEffort": "low", "count": 6, "batchSize": 3, "maxTokens": 6000, "timeoutMs": 120000, "out": "src/content/cards.generated.json", "reportDir": "production/qa/evidence/story-006-ai-card-pipeline" },
+    "defaults": { "ollamaModel": "glm-5.3-flash", "groqModel": "openai/gpt-oss-120b", "groqReasoningEffort": "low", "count": 6, "batchSize": 3, "maxTokens": 6000, "timeoutMs": 120000, "out": "src/content/cards.generated.json", "reportDir": "shots/ai-cards" },
     "source": "Balance targets mirror tests/balance.test.ts (careful median within 300 of zero, typical in debt at least 65%, adaptation off). Bounds are set a little above the largest values in decisions.json so a generated card cannot out-pay or out-hurt the hand-written ones."
   },
   "ai": {
@@ -99,7 +99,7 @@
       "education": 30
     },
     "zeroPenalty": 2500,
-    "source": "Score = net money (the ending's big number) x money + each family stat (0-100, as shown) x its weight - zeroPenalty for each time a stat hit zero (the engine counts at most 2 hits per stat). Calibrated with node scripts/calibrate-score.mjs (500 seeds): one zero hit (2,500) outweighs the money-only policy's median cash lead over the careful bot (about 2,370); the careful bot outranks the richer money-only run on the same seed 99.2% of the time (comfortable 98.4%), and stat weights stay low enough that the comfortable bot (median 4,408 in debt) ranks below careful. See production/qa/evidence/story-001-wellbeing-score/calibration.md."
+    "source": "Score = net money (the ending's big number) x money + each family stat (0-100, as shown) x its weight - zeroPenalty for each time a stat hit zero (the engine counts at most 2 hits per stat). Calibrated with node scripts/calibrate-score.mjs (500 seeds): one zero hit (2,500) outweighs the money-only policy's median cash lead over the careful bot (about 2,370); the careful bot outranks the richer money-only run on the same seed 99.2% of the time (comfortable 98.4%), and stat weights stay low enough that the comfortable bot (median 4,408 in debt) ranks below careful. See docs/reports/score-calibration.md."
   },
   "credit": {
     "brotherMax": 3000,

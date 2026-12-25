@@ -1,5 +1,5 @@
-// Scenes v2 evidence: frames each situation scene against the NEW phone layout contract and saves screenshots.
-//   node scripts/scenes-v2-shots.mjs [baseUrl] [scene ...]      (default base http://127.0.0.1:3000, a running `pnpm exec vite`)
+// Situation scenes: frames each situation scene against the NEW phone layout contract and saves screenshots.
+//   node scripts/scene-shots.mjs [baseUrl] [scene ...]      (default base http://127.0.0.1:3000, a running `pnpm exec vite`)
 // Portrait sizes are shot through the real game: a seeded month is played until a card whose icon maps to the scene
 // is on screen (else the scene is forced behind whatever card is up), with the sheet capped at 42 % and the HUD at
 // 13 % of the height by an injected style (harness only, the real CSS is the lead's) and the free rect set to that
@@ -7,7 +7,7 @@
 import { mkdirSync, readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 
-const OUT = 'production/qa/evidence/scenes-v2'
+const OUT = 'shots/scenes'
 mkdirSync(OUT, { recursive: true })
 const args = process.argv.slice(2)
 const base = args[0]?.startsWith('http') ? args.shift() : 'http://127.0.0.1:3000'

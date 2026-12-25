@@ -1,12 +1,12 @@
-// Evidence: host standings and final list with a rent-unpaid player, an unranked (tuned) player,
+// Screenshots: host standings and final list with a rent-unpaid player, an unranked (tuned) player,
 // an offline phone and a player stopped mid-month. Players are driven through the HTTP API (no phone pages),
-// so each state is set exactly. Output: production/qa/evidence/story-002-live-rooms/15..17 PNGs + edge-shots.txt
+// so each state is set exactly. Output: shots/rooms/15..17 PNGs + edge-shots.txt
 import { writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { startServer } from '../server/index.mjs'
 import { CONFIG } from '../server/rooms.mjs'
 
-const OUT = 'production/qa/evidence/story-002-live-rooms'
+const OUT = 'shots/rooms'
 const lines = []
 const say = s => { lines.push(s); console.log(s) }
 let failures = 0

@@ -1,6 +1,6 @@
 // Integration check for the live-room server. Run by hand: `node scripts/rooms-smoke.mjs`.
 // Starts the server on a free port, plays a scripted room over HTTP + SSE, asserts, exits non-zero on failure.
-// Output is also saved to production/qa/evidence/story-002-live-rooms/rooms-smoke.txt.
+// Output is also saved to shots/rooms/rooms-smoke.txt.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { CONFIG } from '../server/rooms.mjs'
 import { startServer } from '../server/index.mjs'
@@ -209,6 +209,6 @@ try {
 
 await close()
 say(failures ? `\n${failures} check(s) FAILED` : '\nALL CHECKS PASSED')
-mkdirSync(new URL('../production/qa/evidence/story-002-live-rooms/', import.meta.url), { recursive: true })
-writeFileSync(new URL('../production/qa/evidence/story-002-live-rooms/rooms-smoke.txt', import.meta.url), lines.join('\n') + '\n')
+mkdirSync(new URL('../shots/rooms/', import.meta.url), { recursive: true })
+writeFileSync(new URL('../shots/rooms/rooms-smoke.txt', import.meta.url), lines.join('\n') + '\n')
 process.exit(failures ? 1 : 0)

@@ -1,7 +1,7 @@
 /**
  * Runtime media table. Vite bundles every model and font under `assets/` and gives each a
  * hashed URL, so the game loads its media from wherever it is hosted (dev server, GitHub Pages,
- * any static host), not from Manus storage.
+ * any static host).
  */
 const files = import.meta.glob<string>('../../assets/**/*.{glb,woff2}', { eager: true, query: '?url', import: 'default' })
 

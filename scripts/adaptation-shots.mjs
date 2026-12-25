@@ -1,10 +1,10 @@
-// Evidence: the ending line ("the month read you / the room as ..."), solo in Arabic and English, with adaptation
-// off (no line), and on a phone in a 2-phone room. Needs a built dist (pnpm build). Output: its evidence folder.
+// Screenshots: the ending line ("the month read you / the room as ..."), solo in Arabic and English, with adaptation
+// off (no line), and on a phone in a 2-phone room. Needs a built dist (pnpm build). Output: its output folder.
 import { chromium } from 'playwright'
 import { startServer } from '../server/index.mjs'
 import { CONFIG } from '../server/rooms.mjs'
 
-const OUT = 'production/qa/evidence/story-003-month-reads-player'
+const OUT = 'shots/adaptation'
 const { port, close } = await startServer({ port: 0, config: { ...CONFIG, rateLimit: { max: 100_000, windowMs: 10_000 } } })
 const base = `http://127.0.0.1:${port}`
 const post = async (path, body) => (await fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body ?? {}) })).json()

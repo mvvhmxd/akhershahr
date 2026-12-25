@@ -1,7 +1,7 @@
-// Evidence and checks: "Family talks back". Run after nothing else: it builds dist itself.
-//   node scripts/story4-shots.mjs
+// Screenshots and checks: "Family talks back". Run after nothing else: it builds dist itself.
+//   node scripts/family-lines-shots.mjs
 // Starts the room server with AI_BASE_URL -> a FAKE upstream (canned dignified lines) and ANTHROPIC_API_KEY=test-key,
-// drives the game in a phone-sized Chromium, and saves 01..06 PNGs to its evidence folder. Also asserts:
+// drives the game in a phone-sized Chromium, and saves 01..06 PNGs to its output folder. Also asserts:
 // same-origin /api/ai/* only, no key in requests or page text, a slow upstream never delays the game, and a month
 // played with ?ai=off and with AI on is identical (determinism).
 import { spawnSync } from 'node:child_process'
@@ -10,7 +10,7 @@ import { mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'file:///C:/Users/Mahmoud/Desktop/akhershahr/node_modules/playwright/index.mjs'
 
-const OUT = 'production/qa/evidence/story-004-family-talks-back'
+const OUT = 'shots/family-lines'
 mkdirSync(OUT, { recursive: true })
 const KEY = 'test-key-8f3a91'
 let failures = 0
