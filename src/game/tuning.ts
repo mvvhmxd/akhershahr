@@ -1,8 +1,8 @@
 import { CONFIG, DEFAULT_CONFIG } from './config'
 
 /**
- * The game's single Tweak parameter manager. The dev-only adapter in `scripts/manus-tuning`
- * reads and applies through this object; nothing else stores parameter copies.
+ * The game's single parameter manager. Everything that tunes the game reads and applies
+ * through this object; nothing else stores parameter copies.
  * Scene and UI controls apply live. Month controls wait for the next month (`activate('run')`).
  */
 type Mode = 'LIVE' | 'NEXT_RUN'

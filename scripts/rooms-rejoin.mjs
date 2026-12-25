@@ -1,11 +1,11 @@
-// Evidence: a phone plays to day 5, drops (page closed), comes back on the same browser and continues
-// from its saved day on the same room. Output: 18-phone-rejoined.png + rejoin.txt in its evidence folder.
+// Screenshots: a phone plays to day 5, drops (page closed), comes back on the same browser and continues
+// from its saved day on the same room. Output: 18-phone-rejoined.png + rejoin.txt in its output folder.
 import { writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { startServer } from '../server/index.mjs'
 import { CONFIG } from '../server/rooms.mjs'
 
-const OUT = 'production/qa/evidence/story-002-live-rooms'
+const OUT = 'shots/rooms'
 const lines = []; const say = s => { lines.push(s); console.log(s) }
 let failures = 0; const check = (ok, what) => { say(`${ok ? 'PASS' : 'FAIL'}  ${what}`); if (!ok) failures++ }
 const sleep = ms => new Promise(r => setTimeout(r, ms))

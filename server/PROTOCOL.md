@@ -18,11 +18,11 @@ All bodies are JSON (`content-type: application/json`, max 4 KB). Errors are `{ 
 | `POST /api/rooms/:code/join` | `{name, playerId?}` | 200 `{playerId, floor, seed, state}` | 404, 409 `room_full`, 409 `already_started` |
 | `POST /api/rooms/:code/start` | `{hostToken}` | 200 room state (lobby -> running) | 403 `bad_host_token`, 409 `not_in_lobby`, 409 `no_players` |
 | `POST /api/rooms/:code/finish` | `{hostToken}` | 200 room state (running -> finished) | 403, 409 `not_running` |
-| `POST /api/rooms/:code/progress` | `{playerId, day, total, tier, ranked, net, stats:{health,morale,education}, ended, features, weekStyle?}` (`features` = 9 finite numbers, the player's style-profile vector; `weekStyle` = style name the phone used for the latest week, or null) | 200 `{ok:true}` | 400 `bad_progress`, 404 `player_not_found`, 409 `not_running` / `already_ended` / `day_went_back` |
+| `POST /api/rooms/:code/progress` | `{playerId, day, total, tier, ranked, net, stats:{health,morale,education}, ended, features, weekStyle?}` (`features` = 9 finite numbers, the player's style-profile vector; `weekStyle` = style name the phone used for the latest week, or null) | 200 `{ok:true}` | 400 `bad_progress`, 404 `player_not_found`, 409 `not_running` (lobby, or finished by the host) / `already_ended` / `day_went_back` |
 
-| `POST /api/rooms/:code/week` | `{playerId, week}` (week 2..5) | 200 `{week, features}` | 400 `bad_week`, 404 `player_not_found`, 409 `not_running` |
+| `POST /api/rooms/:code/week` | `{playerId, week}` (week 2..5) | 200 `{week, features}` | 400 `bad_week`, 404 `player_not_found`, 409 `not_running` (lobby, finished by the host, or finished by itself and this player has ended) |
 
-**Room style reading.** The month adapts its random shocks from week 2 to the *room*, never to one player. Before the `nextDay` that begins week w, every phone calls `/week`. The first call for a week freezes the mean of the latest `features` of all players who have reported (players whose vector is all zeros, i.e. no choices yet, are ignored; `features: null` if none remain); every later call returns the same frozen vector. The server never classifies: each phone runs the shipped model on that vector (`classifyFeatures`), so all phones pick the same style. A phone keeps retrying about once a second while the room is live; only a gone room (404) or a room that is not running (409) makes it use `balanced`, and it then reports that as `weekStyle` (also in each player of the room state), so a mismatch is visible.
+**Room style reading.** The month adapts its random shocks from week 2 to the *room*, never to one player. Before the `nextDay` that begins week w, every phone calls `/week`. The first call for a week freezes the mean of the latest `features` of all players who have reported (players whose vector is all zeros, i.e. no choices yet, are ignored; `features: null` if none remain); every later call returns the same frozen vector. The server never classifies: each phone runs the shipped model on that vector (`classifyFeatures`), so all phones pick the same style. A phone keeps retrying about once a second while the room is live; only a gone room (404) or a room that is closed to it (409) makes it use `balanced`, and it then reports that as `weekStyle` (also in each player of the room state), so a mismatch is visible.
 
 Codes are 4 uppercase letters from `ABCDEFGHJKMNPQRSTUVWXYZ` (no I, L, O). `:code` is case-insensitive. The host reads the QR URL as `<origin>/?room=<code>`.
 
@@ -33,7 +33,7 @@ Codes are 4 uppercase letters from `ABCDEFGHJKMNPQRSTUVWXYZ` (no I, L, O). `:cod
 - `seed` is the same for everyone: server-picked integer in 1..99998 (same range as the game's `randomSeed()`).
 
 ### Progress
-The phone computes the score with `scoreRun` and reports after every day and at the end. Fields: `day` int 0..99, `total` int within +/-10,000,000, `tier` `'finished'|'rent'`, `ranked` bool (false for Tweak-tuned runs), `net` number (money saved), `stats` each 0..100, `ended` bool. Accepted only while the room is `running`, never after `ended:true`, never with a lower `day` than the last report.
+The phone computes the score with `scoreRun` and reports after every day and at the end. Fields: `day` int 0..99, `total` int within +/-10,000,000, `tier` `'finished'|'rent'`, `ranked` bool (false for Tweak-tuned runs), `net` number (money saved), `stats` each 0..100, `ended` bool. Accepted while the room is `running`, and after it finished by itself (see below); never after `ended:true`, never with a lower `day` than the last report.
 
 ## Room state (what every client receives)
 
@@ -49,8 +49,12 @@ The phone computes the score with `scoreRun` and reports after every day and at 
 
 - `players` is in join order. Before the first report a player is `day 0, total 0, tier "finished", ranked true, stats 0, ended false`.
 - `standings` lists player ids best first: players who played the whole month (`ended`, not `rent`), then players who have not ended (still playing, or stopped when the host finished), then `rent`; inside each group higher `total`, ties by lower floor; ranked players first, then unranked players (`ranked:false`) by floor. Mirrors `compareScores` in `src/sim/score.ts`; the implementation is `standings()` in `server/rooms.mjs`.
-- `connected` is true while the player's SSE stream is open or they joined/posted in the last 20 s.
-- `phase` becomes `running` on host start, and `finished` when the host posts `/finish`, or when at least one player is connected and every connected player has `ended`. A phone that was disconnected for over 20 s when the others finish does not hold the room open; it can still rejoin and see `finished`, but cannot report.
+- `connected` is true while the player's SSE stream is open or they joined, sent progress or had a stream close in the last 20 s.
+- `phase` becomes `running` on host start, and `finished` in one of two ways:
+  - **The host posts `/finish`.** Final: `/progress` and `/week` answer 409 `not_running`.
+  - **By itself**, once at least one player has ended and every other player has either ended or been away (no open stream, not seen) for `awayGraceMs` (3 minutes; longer than the 20 s behind `connected`). A backgrounded phone therefore holds the room open for that long. The server checks on every change and on its 5 s sweep, and broadcasts the finish. A player who had not ended can still come back: `/progress` and `/week` keep working for them, `standings` update and are broadcast, and the phase stays `finished`. Week readings already frozen stay frozen.
+
+  The state does not say which of the two happened.
 - The host token is never in any state.
 
 ## SSE

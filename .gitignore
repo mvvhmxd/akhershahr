@@ -18,7 +18,6 @@ shots/
 *.webm
 *.wav
 renders/
-production/video/
 
 # Logs and caches
 *.log
@@ -31,6 +30,3 @@ production/video/
 .DS_Store
 Thumbs.db
 Desktop.ini
-
-# Local preview identity written by the dev tooling
-/.manus-webdev/preview-identity.json

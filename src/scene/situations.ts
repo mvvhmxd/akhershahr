@@ -134,7 +134,7 @@ export function parseSituations(raw: unknown, timingRaw: unknown): { table: Situ
 
 type Built = { def: SceneDef; scene: THREE.Scene; camera: THREE.PerspectiveCamera; framing: Omit<Framing, 'time'>; slot: THREE.Group }
 type Actor = { root: THREE.Object3D; mixer: THREE.AnimationMixer }
-/** One requested change of view, for the evidence script: when it was asked for and when it was fully on screen. */
+/** One requested change of view, for the screenshot script: when it was asked for and when it was fully on screen. */
 export type ViewChange = { to: string; requestedAt: number; shownAt: number | null }
 
 /**

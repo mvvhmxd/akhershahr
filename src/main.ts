@@ -109,11 +109,6 @@ async function start(): Promise<void> {
   boot.classList.add('done')
   window.setTimeout(() => boot.remove(), 500)
 
-  if (import.meta.env.DEV) {
-    const [{ registerGameTuning }, { tuning }] = await Promise.all([import('../scripts/manus-tuning/adapter.js'), import('./game/tuning')])
-    await registerGameTuning(tuning)
-  }
-
   const loop = new GameLoop({
     step: () => {},
     render: (_alpha, frameSeconds) => {

@@ -1,9 +1,9 @@
-// Building (host screen) evidence: renders the dev-only preview page at 1280x800 (panel on the right) and 390x844
+// Building (host screen) screenshots: renders the dev-only preview page at 1280x800 (panel on the right) and 390x844
 // (no panel), empty, with a few floors moved in, mid move-in (zoomed, flicker) and the money-lit winner.
 //   node scripts/building-shots.mjs [baseUrl]   (a running `pnpm exec vite`)
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright'
-const OUT = 'production/qa/evidence/scenes-v2'
+const OUT = 'shots/scenes'
 mkdirSync(OUT, { recursive: true })
 const base = process.argv[2] ?? 'http://127.0.0.1:3000'
 const SHOTS = [

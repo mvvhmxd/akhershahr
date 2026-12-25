@@ -6,9 +6,9 @@ One salary. Thirty days. One family in Shubra, Cairo. You run the household mone
 
 **[Play now: a5er-elshahr.up.railway.app](https://a5er-elshahr.up.railway.app)** · Egyptian Arabic by default, English toggle in the top bar.
 
-Demo video: [link]
+Two versions share the same rules and content: a **browser game** in TypeScript and three.js, and a **native iPhone and iPad app** in SwiftUI and SceneKit.
 
-Built for AI Hackathon 2026, Track 1 (AI-driven game development).
+**Contents**: [How the AI works](#how-the-ai-works) · [Architecture](#architecture) · [iPhone and iPad app](#iphone-and-ipad-app) · [Run the web version](#run-the-web-version) · [Project structure](#project-structure) · [Credits](#credits)
 
 ## Screenshots
 
@@ -44,7 +44,7 @@ A play-style classifier watches your choices and tags you as one of four styles:
 - **Model**: multinomial logistic regression over 9 behaviour features (share of cheapest and priciest options, family spending share, borrows per choice, debt options taken, average family stat, average money, average debt, spend per choice). Inference is pure TypeScript in [src/sim/profile.ts](src/sim/profile.ts). The weights are in [src/content/styleModel.json](src/content/styleModel.json).
 - **Training**: [scripts/train-style.mjs](scripts/train-style.mjs) has four bot players (one per style) play 400 seeds each. That is 1,600 simulated months and 48,000 day-by-day samples. Evaluation uses 24,000 held-out samples from separate seeds (10001-10200).
 - **Accuracy on held-out months**: 90.4% overall, 96.2% from day 8 on.
-- **Adaptation**: from week 2, the shocks lean toward what the player has shown. Over 300 months per bot ([adapt-chart.md](production/qa/evidence/story-003-month-reads-player/adapt-chart.md)):
+- **Adaptation**: from week 2, the shocks lean toward what the player has shown. Over 300 months per bot ([report](docs/reports/adaptation.md)):
   - borrowers see more debt-pressure cards: 3.7 → 5.1 per month (+38%)
   - careful players see more family-need cards: 8.3 → 10.1 per month (+22%)
 - In a live room the room is read as a whole, so every player still gets the same month.
@@ -69,7 +69,7 @@ Reactions to hard choices, the evening line, the morning news ticker, small "hum
 4. The balance bots play 400 months per bot with the new cards in the pool, with adaptation on and off. The batch ships only if the balance targets still hold (careful player within ±300 EGP of zero, typical player in debt at least 65% of the time).
 5. Shipped cards go to `src/content/cards.generated.json` and show an "AI-written" tag in game.
 
-The last run drafted 9 cards, rejected 6 and shipped 3 ([report](production/qa/evidence/story-006-ai-card-pipeline/report.md)).
+The last run drafted 9 cards, rejected 6 and shipped 3 ([report](docs/reports/ai-cards.md)).
 
 ## Architecture
 
@@ -95,11 +95,29 @@ flowchart LR
 
 The simulation is pure and seeded: the same seed and the same choices always give the same month. All content (prices, cards, endings, scenes) is JSON under `src/content/`, validated by the test suite. The server is plain Node with no dependencies. It serves the built game, runs the rooms in memory and pushes room updates over Server-Sent Events.
 
+## iPhone and iPad app
+
+The app in [`ios/`](ios/README.md) is native: SwiftUI for the interface, SceneKit for the 3D scenes, no web view and no third-party code. It needs iOS 17 or later.
+
+| Package | What it does |
+| --- | --- |
+| `GameCore` | The rules, seeded month simulation and style classifier, ported from TypeScript |
+| `GameStage` | The apartment, building and situation scenes |
+| `GameNet` | Live rooms and the family's live lines |
+| `App` | Screens, sound, saves and share cards |
+
+The style classifier runs on the device, and solo play works offline. Parity tests replay 500 simulated months written by the TypeScript engine and compare every value with the Swift port, so both versions play the same month from the same seed. The port was written with an AI coding assistant, and these tests are how its output is checked.
+
+To run it, open `ios/App/EndOfMonth.xcodeproj` in Xcode. Steps for your own iPhone are in [ios/README.md](ios/README.md).
+
 ## Tech stack
 
-TypeScript, three.js, Vite, Vitest, Playwright (screenshots and smoke tests), a Node 22 server with no framework, Docker. Deployed on Railway.
+- **Web**: TypeScript, three.js, Vite, Vitest, Playwright for smoke tests and screenshots
+- **iOS**: Swift, SwiftUI, SceneKit, Swift Testing
+- **Server**: Node 22 with no framework, Docker, deployed on Railway
+- **AI**: a classifier trained in this repo, and Groq or Anthropic models for live text
 
-## Run locally
+## Run the web version
 
 Requires Node 22.12+ and pnpm.
 
@@ -128,9 +146,9 @@ Docker: `docker build -t end-of-the-month . && docker run -p 8787:8787 end-of-th
 | `server/` | Room server, AI proxy and tone check. Protocol in [server/PROTOCOL.md](server/PROTOCOL.md) |
 | `scripts/` | Style training, card pipeline, scene model builder, smoke and screenshot checks |
 | `tests/` | Vitest suites |
-| `assets/` | Models, audio, fonts, share image |
-| `production/qa/evidence/` | Test reports, charts and screenshots behind the numbers above |
-| `docs/` | Design notes with price sources, README screenshots |
+| `assets/` | Models, audio, fonts |
+| `ios/` | Native iPhone and iPad app: SwiftUI app and three Swift packages |
+| `docs/` | Design notes with price sources, [reports](docs/reports) behind the numbers above, README screenshots |
 
 ## Editing content
 

@@ -1,14 +1,14 @@
-// Host screen evidence. Run after `pnpm run build`: `node scripts/rooms-host-shots.mjs`.
+// Host screen screenshots. Run after `pnpm run build`: `node scripts/rooms-host-shots.mjs`.
 // Starts the room server on a free port, opens the host at 1280x720 (?host=1), opens a room, reloads the host
 // (control must survive), joins 5 headless phones one by one, starts, plays the phones via window.game with
 // different choices, finishes from the host and screenshots each stage into
-// production/qa/evidence/story-002-live-rooms/ (10..14). Page errors from every page go to host-shots.txt.
+// shots/rooms/ (10..14). Page errors from every page go to host-shots.txt.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { CONFIG } from '../server/rooms.mjs'
 import { startServer } from '../server/index.mjs'
 
-const OUT = new URL('../production/qa/evidence/story-002-live-rooms/', import.meta.url)
+const OUT = new URL('../shots/rooms/', import.meta.url)
 mkdirSync(OUT, { recursive: true })
 const shot = name => new URL(name, OUT).pathname.replace(/^\/([A-Za-z]:)/, '$1')
 const NAMES = ['Amal', 'أحمد', 'Mona', 'فاطمة الزهراء', 'Karim']

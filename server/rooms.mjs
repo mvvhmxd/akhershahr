@@ -9,6 +9,8 @@ export const CONFIG = {
   nameMax: 16,
   ttlMs: (Number(process.env.ROOM_TTL) > 0 ? Number(process.env.ROOM_TTL) : 2 * 60 * 60) * 1000,
   connectedWindowMs: 20_000,
+  // How long a player who has not ended may be away before a room stops waiting for them to finish by itself.
+  awayGraceMs: 180_000,
   maxWeek: 5,
   sweepMs: 5_000,
   keepAliveMs: 15_000,
@@ -103,12 +105,23 @@ export function createRooms({ config = CONFIG, onChange = () => {}, now = Date.n
     return { code: room.code, phase: room.phase, seed: room.seed, players, standings: standings(players) }
   }
 
-  /** Moves a running room to finished once every connected player has ended. */
-  function maybeFinish(room) {
-    if (room.phase !== 'running') return
-    const connected = [...room.players.values()].filter(isConnected)
-    if (connected.length > 0 && connected.every(p => p.ended)) room.phase = 'finished'
+  const isAway = p => !isConnected(p) && now() - p.lastSeen >= config.awayGraceMs
+
+  /** A running room is over once someone has ended and everyone else has ended or been away for the grace. */
+  const canFinish = room => {
+    if (room.phase !== 'running') return false
+    const players = [...room.players.values()]
+    return players.some(p => p.ended) && players.every(p => p.ended || isAway(p))
   }
+
+  function maybeFinish(room) {
+    if (!canFinish(room)) return
+    room.phase = 'finished'
+    room.finishedBy = 'auto'
+  }
+
+  /** Whether `p` may still play: the room is running, or it finished by itself while `p` had not ended. */
+  const isOpenFor = (room, p) => room.phase === 'running' || (room.finishedBy === 'auto' && !p.ended)
 
   const changed = room => {
     maybeFinish(room)
@@ -124,7 +137,7 @@ export function createRooms({ config = CONFIG, onChange = () => {}, now = Date.n
       if (rooms.size >= config.maxRooms) throw new RoomError(503, 'too_many_rooms')
       const room = {
         code: newCode(), hostToken: randomBytes(16).toString('hex'), seed: 1 + randomInt(config.seedMax),
-        phase: 'lobby', frozen: {}, players: new Map(), createdAt: now(), lastActivity: now(), sig: '',
+        phase: 'lobby', finishedBy: null, frozen: {}, players: new Map(), createdAt: now(), lastActivity: now(), sig: '',
       }
       rooms.set(room.code, room)
       return { code: room.code, hostToken: room.hostToken, seed: room.seed }
@@ -174,6 +187,7 @@ export function createRooms({ config = CONFIG, onChange = () => {}, now = Date.n
       checkHost(room, hostToken)
       if (room.phase !== 'running') throw new RoomError(409, 'not_running')
       room.phase = 'finished'
+      room.finishedBy = 'host'
       touch(room)
       changed(room)
       return stateOf(room)
@@ -192,7 +206,7 @@ export function createRooms({ config = CONFIG, onChange = () => {}, now = Date.n
         Array.isArray(b.features) && b.features.length === FEATURE_COUNT && b.features.every(v => isNum(v, -1e9, 1e9)) &&
         (b.weekStyle == null || (typeof b.weekStyle === 'string' && /^[a-z]{1,16}$/.test(b.weekStyle)))
       if (!ok) throw new RoomError(400, 'bad_progress')
-      if (room.phase !== 'running') throw new RoomError(409, 'not_running')
+      if (room.phase !== 'running' && room.finishedBy !== 'auto') throw new RoomError(409, 'not_running')
       if (p.ended) throw new RoomError(409, 'already_ended')
       if (b.day < p.day) throw new RoomError(409, 'day_went_back')
       Object.assign(p, {
@@ -211,9 +225,10 @@ export function createRooms({ config = CONFIG, onChange = () => {}, now = Date.n
      */
     week(c, b) {
       const room = get(c)
-      if (typeof b.playerId !== 'string' || !room.players.has(b.playerId)) throw new RoomError(404, 'player_not_found')
+      const p = typeof b.playerId === 'string' ? room.players.get(b.playerId) : undefined
+      if (!p) throw new RoomError(404, 'player_not_found')
       if (!isInt(b.week, 2, config.maxWeek)) throw new RoomError(400, 'bad_week')
-      if (room.phase !== 'running') throw new RoomError(409, 'not_running')
+      if (!isOpenFor(room, p)) throw new RoomError(409, 'not_running')
       if (!(b.week in room.frozen)) {
         const rows = [...room.players.values()].map(p => p.features).filter(f => f && f.some(v => v !== 0))
         room.frozen[b.week] = rows.length ? Array.from({ length: FEATURE_COUNT }, (_, i) => rows.reduce((n, r) => n + r[i], 0) / rows.length) : null
@@ -237,14 +252,16 @@ export function createRooms({ config = CONFIG, onChange = () => {}, now = Date.n
 
     /**
      * Periodic housekeeping: expires rooms idle longer than ttlMs (a room with an open stream counts as active,
-     * via `hasStreams`) and re-broadcasts rooms whose `connected` flags changed by timeout. Returns expired codes.
+     * via `hasStreams`), re-broadcasts rooms whose `connected` flags changed by timeout and finishes rooms whose
+     * away players have used up their grace. Returns expired codes.
      */
     sweep(hasStreams = () => false) {
       const gone = []
       for (const room of [...rooms.values()]) {
         if (hasStreams(room)) touch(room)
         if (now() - room.lastActivity > config.ttlMs) { rooms.delete(room.code); gone.push(room.code); continue }
-        if (signature(room, isConnected) !== room.sig) changed(room)
+        // A grace running out changes no `connected` flag, so it is checked for separately.
+        if (signature(room, isConnected) !== room.sig || canFinish(room)) changed(room)
       }
       return gone
     },
